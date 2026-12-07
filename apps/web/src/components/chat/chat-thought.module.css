@@ -1,0 +1,6 @@
+.thought { display: flex; flex-direction: column; gap: var(--space-2); width: calc(100% - 34px); }
+.head { display: flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.head:hover { color: var(--text-secondary); }
+.chevron { flex: none; transition: transform var(--duration-fast) var(--ease-standard); }
+.chevron[data-open] { transform: rotate(90deg); }
+.text { margin: 0; padding: var(--space-2) var(--space-3); border-left: 2px solid var(--border); color: var(--text-muted); font-size: var(--text-sm); font-style: italic; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; }

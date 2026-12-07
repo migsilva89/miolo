@@ -1,0 +1,3 @@
+.mono { color: currentColor; }
+.mono :global(path) { fill: currentColor; }
+.fallback { color: var(--text-secondary); }

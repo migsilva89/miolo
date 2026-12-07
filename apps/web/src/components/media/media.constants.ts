@@ -1,0 +1,1 @@
+export const MEDIA_THUMB_BYTES_MAX = 1024 * 1024;

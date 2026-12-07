@@ -1,0 +1,43 @@
+name: Bug report
+description: Something behaves differently from what it should
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Miolo version
+      description: Settings → About, or the update pill on the home bar.
+      placeholder: 0.1.53
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: System
+      placeholder: macOS 15.2 on Apple silicon, or Windows 11 x64
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it happens
+      description: The core, or a module (say which, and whether it is one of your own).
+    validations:
+      required: false

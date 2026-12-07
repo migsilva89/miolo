@@ -1,0 +1,49 @@
+{
+  "name": "miolo",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "modules/*",
+    "connectors/*"
+  ],
+  "scripts": {
+    "agents:sync": "bun .agents/sync.ts",
+    "service": "bun apps/service/src/main.ts",
+    "dev:stop": "bun scripts/dev-stop.ts",
+    "check": "tsc -p . && tsc -p apps/window",
+    "lint": "bun --bun oxlint -c ./oxlint.config.ts",
+    "lint:fix": "bun --bun oxlint -c ./oxlint.config.ts --fix",
+    "lint:dead": "fallow dead-code",
+    "lint:cycles": "fallow architecture --cycles --fail-on-issues",
+    "service:check": "bun scripts/service-check.ts",
+    "terminal:check": "bun scripts/terminal-check.ts",
+    "voice:check": "bun scripts/voice-check.ts",
+    "release:build": "bun scripts/release-build.ts",
+    "release": "bun scripts/release.ts",
+    "release:build:windows": "bun scripts/release-build-windows.ts",
+    "release:publish": "bun scripts/release-publish.ts"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.2",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-you-might-not-need-an-effect": "1.0.2",
+    "eslint-plugin-svg-jsx": "1.3.0",
+    "fallow": "3.34.0",
+    "oxlint": "1.85.0",
+    "oxlint-plugin-arch": "0.12.2",
+    "oxlint-tsgolint": "^7.0.2003",
+    "typescript": "^5.9.3",
+    "@miolo/contracts": "workspace:*",
+    "@miolo/core": "workspace:*",
+    "@miolo/agents": "workspace:*",
+    "@miolo/service": "workspace:*"
+  }
+}

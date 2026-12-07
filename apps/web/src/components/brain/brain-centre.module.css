@@ -1,0 +1,27 @@
+.scene { position: absolute; inset: 0; transition: opacity 1.2s, filter 1.2s; }
+.scene[data-asleep] { opacity: .35; filter: saturate(.3); pointer-events: none; }
+.anchor { position: fixed; left: 0; top: 0; z-index: 4; visibility: hidden; will-change: transform; }
+.popover {
+  position: absolute; left: 22px; top: 0; transform: translateY(-50%); visibility: visible;
+  width: 320px; padding: var(--space-4); display: grid; gap: var(--space-2);
+  background: var(--c-120f0c-a860); border: 1px solid color-mix(in srgb, var(--topic, var(--peach)) 28%, transparent);
+  border-radius: 20px; color: var(--c-efe2d0);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: pop .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes pop { from { opacity: 0; transform: translate(-6px, -50%) scale(.97); } }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.topic { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--topic, var(--peach)); }
+.topic i { width: 6px; height: 6px; border-radius: 50%; background: var(--topic, var(--peach)); }
+.close { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--c-a8998a); cursor: pointer; }
+.close:hover { background: var(--white-a060); color: var(--c-efe2d0); }
+.title { margin: 0; font-size: var(--text-base); font-weight: 500; line-height: 1.3; }
+.text { margin: 0; max-height: 40vh; overflow: auto; font-size: var(--text-sm); line-height: 1.5; color: var(--c-bfb09f); white-space: pre-wrap; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); color: var(--c-a8998a); }
+.open { padding: 0; border: 0; background: none; color: var(--topic, var(--peach)); font-size: var(--text-xs); cursor: pointer; }
+.tooltip {
+  position: fixed; z-index: 3; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  background: var(--c-14110e-a850); border: 1px solid var(--peach-a250); color: var(--c-efe2d0); font-size: var(--text-sm);
+}
+@media (prefers-reduced-motion: reduce) { .popover { animation: none; } }

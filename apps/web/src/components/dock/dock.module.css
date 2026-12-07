@@ -1,0 +1,155 @@
+/* The page fills the dock window; only the column, its menu and the chat take clicks. */
+.root { position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+
+.column { display: contents; }
+
+.place {
+  position: absolute; top: 50%; right: var(--space-2);
+  transform: translateY(-50%) scale(var(--dock-size, 1)); transform-origin: right center;
+}
+.root[data-edge="left"] .place { right: auto; left: var(--space-2); transform-origin: left center; }
+.root[data-edge="top"] .place, .root[data-edge="bottom"] .place { top: auto; right: auto; left: 50%; transform: translateX(-50%) scale(var(--dock-size, 1)); }
+.root[data-edge="top"] .place { top: var(--space-2); transform-origin: center top; }
+.root[data-edge="bottom"] .place { bottom: var(--space-2); transform-origin: center bottom; }
+
+/* The column: one shape, clipped from the strip to the dock, and sized to fit the window, by the motion loop (dock-motion.utils.ts). */
+.dock { position: relative; border-radius: var(--dock-round, 26px); pointer-events: auto; will-change: clip-path, transform; }
+.glass, .glow { position: absolute; inset: 0; border-radius: var(--dock-round, 26px); }
+.glass {
+  background: rgb(from var(--c-120f0c-a860) r g b / calc(alpha * var(--dock-glass-scale, 1))); border: 1px solid var(--white-a120);
+  box-shadow: inset 0 1px 0 var(--white-a080);
+  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+}
+/* The line: the chosen colour (violet to amber by default) at the chosen strength. It has three states: dimmed while
+   nobody needs the owner, full and still for news (a new message, a finished job), full and moving while a bot asks.
+   Only the line itself moves; nothing spreads around it. */
+.glow {
+  --dock-line-dir: 180deg;
+  --dock-a: color-mix(in oklab, var(--dock-line-a, var(--tone-violet)) var(--dock-line-alpha, 100%), transparent);
+  --dock-b: color-mix(in oklab, var(--dock-line-b, var(--tone-amber)) var(--dock-line-alpha, 100%), transparent);
+  opacity: 0; overflow: hidden;
+  background: linear-gradient(var(--dock-line-dir), var(--dock-a), var(--dock-b));
+}
+.dock[data-state="dim"] .glow { filter: saturate(.45) brightness(.65); }
+.root[data-edge="top"] .glow, .root[data-edge="bottom"] .glow { --dock-line-dir: 90deg; }
+.dock:not([data-strip]) .glow { display: none; }
+
+/* Asks · Pulse: the line brightens and fades slowly. */
+.dock[data-state="asks"][data-ask-style="pulse"] .glow { animation: dock-line 2.8s ease-in-out infinite; }
+@keyframes dock-line { 50% { filter: brightness(1.3); } }
+
+/* Asks · Running light: a bright band runs along the visible strip, eased, every two seconds. */
+.dock[data-state="asks"][data-ask-style="light"] .glow::after {
+  --dock-run: calc(var(--dock-strip-length) / 3);
+  content: ""; position: absolute; left: 0; right: 0; top: calc(50% - var(--dock-strip-length) / 2); height: var(--dock-strip-length);
+  background: linear-gradient(transparent, var(--white-a800), transparent) no-repeat;
+  background-size: 100% var(--dock-run); background-position: 0 calc(-1 * var(--dock-run));
+  animation: dock-run 2s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+@keyframes dock-run { to { background-position: 0 calc(var(--dock-strip-length) + var(--dock-run)); } }
+.root:is([data-edge="top"], [data-edge="bottom"]) .dock[data-state="asks"][data-ask-style="light"] .glow::after {
+  top: 0; bottom: 0; left: calc(50% - var(--dock-strip-length) / 2); right: auto; width: var(--dock-strip-length); height: auto;
+  background-image: linear-gradient(90deg, transparent, var(--white-a800), transparent);
+  background-size: var(--dock-run) 100%; background-position: calc(-1 * var(--dock-run)) 0; animation-name: dock-run-row;
+}
+@keyframes dock-run-row { to { background-position: calc(var(--dock-strip-length) + var(--dock-run)) 0; } }
+
+/* Asks · Flowing colours: the line's colours, and a light one of the first, flow slowly along it. */
+.dock[data-state="asks"][data-ask-style="flow"] .glow {
+  background: linear-gradient(var(--dock-line-dir), var(--dock-a), var(--dock-b), color-mix(in oklab, var(--dock-a) 55%, white), var(--dock-a));
+  background-size: 100% 300%; animation: dock-flow 3s linear infinite;
+}
+@keyframes dock-flow { to { background-position: 0 -150%; } }
+.root:is([data-edge="top"], [data-edge="bottom"]) .dock[data-state="asks"][data-ask-style="flow"] .glow { background-size: 300% 100%; animation-name: dock-flow-row; }
+@keyframes dock-flow-row { to { background-position: -150% 0; } }
+
+
+.items { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2); }
+.items > * { display: grid; place-items: center; will-change: transform, opacity, filter; transform-origin: right center; }
+.root[data-edge="left"] .items > * { transform-origin: left center; }
+.root[data-edge="top"] .items, .root[data-edge="bottom"] .items { flex-direction: row; }
+.root[data-edge="top"] .items > * { transform-origin: center top; }
+.root[data-edge="bottom"] .items > * { transform-origin: center bottom; }
+
+.brain {
+  position: relative; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
+  background: radial-gradient(circle at 50% 45%, var(--c-14100c-a700), transparent 70%);
+}
+.scene { position: absolute; inset: -6px; pointer-events: none; }
+.anchor { position: fixed; left: 0; top: 0; visibility: hidden; }
+
+.line { display: block; width: 24px; height: 1px; background: var(--white-a120); }
+.root[data-edge="top"] .line, .root[data-edge="bottom"] .line { width: 1px; height: 24px; }
+
+.face {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 15px;
+  background: var(--white-a050); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard);
+}
+.face:hover, .face[aria-pressed="true"] { background: var(--white-a090); }
+.face[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--white-a350); }
+
+/* Busy: a thin bar running under the face. */
+.face[data-busy]::after {
+  content: ""; position: absolute; left: 9px; right: 9px; bottom: 3px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--tone-violet), transparent) var(--white-a120);
+  background-size: 200% 100%; animation: dock-busy 1.2s linear infinite;
+}
+@keyframes dock-busy { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.badge {
+  position: absolute; top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box;
+  border: 2px solid var(--c-14110e-a900); border-radius: var(--radius-pill);
+  font: 700 9.5px/11px var(--font-body); text-align: center; color: var(--black);
+  animation: dock-pop var(--dock-pop-ms) var(--dock-pop) both; animation-name: dock-pop;
+}
+.asks { background: var(--tone-amber); box-shadow: 0 0 10px var(--tone-amber); animation: dock-pop var(--dock-pop-ms) var(--dock-pop) both, dock-breathe 2.4s ease-in-out var(--dock-pop-ms) infinite; animation-name: dock-pop, dock-breathe; }
+.unread { width: 12px; min-width: 12px; height: 12px; padding: 0; background: var(--tone-sky); }
+.failed { background: var(--tone-rose); }
+.done { background: var(--tone-green); }
+@keyframes dock-pop { from { transform: scale(0); } }
+@keyframes dock-breathe { 50% { box-shadow: 0 0 18px 3px var(--tone-amber); } }
+
+
+.add {
+  display: grid; place-items: center; width: 44px; height: 30px; padding: 0; border: 1px dashed var(--white-a220); border-radius: 12px;
+  background: none; color: var(--text-muted); cursor: pointer;
+}
+.add:hover { color: var(--foreground); border-color: var(--white-a350); }
+.root[data-edge="top"] .add, .root[data-edge="bottom"] .add { width: 30px; height: 44px; }
+
+.menu {
+  position: absolute; z-index: 2; display: grid; min-width: 150px; max-width: 260px; max-height: 60vh; overflow: auto; padding: var(--space-1);
+  border-radius: 14px; background: rgb(from var(--c-120f0c-a860) r g b / calc(alpha * var(--dock-glass-scale, 1)));
+  border: 1px solid var(--white-a120); box-shadow: 0 12px 32px var(--black-a550);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); pointer-events: auto;
+  animation: dock-in var(--dock-pop-ms) var(--dock-pop) both; animation-name: dock-in;
+}
+.menu button {
+  padding: 7px 10px; border: 0; border-radius: 10px; background: none; color: var(--foreground);
+  font: 500 var(--text-sm) var(--font-body); text-align: left; cursor: pointer;
+}
+.menu button:hover { background: var(--white-a090); }
+.empty { margin: 0; padding: 7px 10px; font-size: var(--text-sm); color: var(--text-muted); }
+
+.chat { animation: dock-in var(--dock-pop-ms) var(--dock-pop) both; animation-name: dock-in; }
+.chatGlass.chatGlass { --surface-raised: rgb(from var(--window) r g b / calc(alpha * var(--dock-glass-scale, 1))); }
+.chatLeaving { animation: dock-out 200ms var(--ease-exit) forwards; animation-name: dock-out; }
+@keyframes dock-in { from { opacity: 0; transform: scale(.8); filter: blur(12px); } }
+@keyframes dock-out { to { opacity: 0; transform: scale(.9); filter: blur(8px); } }
+
+/* "Animate" off works as reduced motion does: every change is instant. */
+.root[data-still] :is(.badge, .asks, .menu, .glow) { animation: none; }
+.root[data-still] :is(.face[data-busy], .glow)::after { animation: none; }
+/* Still, a bot asking keeps the line full and a little brighter than news, so the two stay apart without motion. */
+.root[data-still] .dock[data-state="asks"][data-ask-style] .glow {
+  animation: none; filter: brightness(1.25); background: linear-gradient(var(--dock-line-dir), var(--dock-a), var(--dock-b));
+}
+.root[data-still] .dock[data-state="asks"] .glow::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .face[data-busy]::after, .badge, .asks, .menu, .chat, .chatLeaving, .glow, .glow::after { animation: none; }
+  .root .dock[data-state="asks"][data-ask-style] .glow {
+    animation: none; filter: brightness(1.25); background: linear-gradient(var(--dock-line-dir), var(--dock-a), var(--dock-b));
+  }
+  .root .dock[data-state="asks"] .glow::after { display: none; }
+}

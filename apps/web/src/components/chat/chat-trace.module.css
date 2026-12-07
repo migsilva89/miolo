@@ -1,0 +1,42 @@
+.trace { container-type: inline-size; }
+.note { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.figures { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 0 var(--space-3); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.figures > div { padding: var(--space-2) var(--space-3); border-left: 1px solid var(--line); }
+.figures > div:first-child { border-left: 0; }
+.figures dt { color: var(--text-secondary); font-size: var(--text-xs); }
+.figures dd { margin: 2px 0 0; color: var(--foreground); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+.figures dd[data-bad] { color: var(--rose); }
+.steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.step { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(180px, 36%) 1fr; align-items: center; gap: var(--space-3); min-height: 36px; padding: 0 var(--space-2); border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); text-align: left; }
+button.row:not(:disabled) { cursor: pointer; }
+button.row:hover:not(:disabled) { background: var(--control-hover); }
+.label { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--foreground); }
+.label svg { flex-shrink: 0; }
+.name { min-width: 3.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chevron { flex-shrink: 0; transition: transform var(--duration-fast) var(--ease-standard); }
+.chevron[data-open] { transform: rotate(90deg); }
+.chevronSpace { width: 12px; flex-shrink: 0; }
+.track { position: relative; display: flex; align-items: center; height: 100%; min-height: 36px; margin-right: 128px; }
+.bar { position: absolute; left: var(--start); width: var(--width); height: 10px; border-radius: 999px; background: var(--text-secondary); opacity: .7; }
+.bar[data-kind='model'], .bar[data-kind='all'] { background: var(--foreground); opacity: .55; }
+.bar[data-status='failed'] { background: var(--rose); opacity: 1; }
+.time { position: absolute; left: calc(var(--start, 0%) + var(--width, 0%)); display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.judged { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: color-mix(in oklab, var(--mint) 22%, transparent); color: var(--mint); font-style: normal; }
+.judged[data-asked] { background: color-mix(in oklab, var(--text-secondary) 18%, transparent); color: var(--text-secondary); }
+.slowest { padding: 1px 6px; border-radius: 6px; background: color-mix(in oklab, var(--peach) 22%, transparent); color: var(--peach); font-style: normal; }
+.detail { display: grid; gap: 4px; padding: 0 var(--space-3) var(--space-3) calc(var(--space-3) + 18px); color: var(--text-secondary); font-size: var(--text-xs); }
+.detail pre { margin: 0; padding: var(--space-2); border-radius: 8px; background: var(--control); color: var(--foreground); white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
+.legend { display: flex; justify-content: flex-end; gap: var(--space-3); margin: var(--space-3) 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 6px; margin-right: 6px; border-radius: 999px; background: var(--text-secondary); vertical-align: middle; }
+.legend [data-kind='model']::before { background: var(--foreground); opacity: .55; }
+.legend [data-kind='failed']::before { background: var(--rose); }
+/* A narrow pane: the figures wrap to three columns and the bars keep most of the row. */
+@container (max-width: 520px) {
+  .figures { grid-template-columns: repeat(3, 1fr); }
+  .figures > div:nth-child(4) { border-left: 0; }
+  .figures > div:nth-child(n + 4) { border-top: 1px solid var(--line); }
+  .row { grid-template-columns: minmax(0, 42%) 1fr; gap: var(--space-2); }
+  .track { margin-right: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }

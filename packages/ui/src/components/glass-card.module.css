@@ -1,0 +1,38 @@
+.card {
+  position: relative;
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; width: max-content;
+  border-radius: 18px; color: var(--white-a920); text-align: left; font: inherit; cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 0 var(--white-a080), 0 8px 28px -14px color-mix(in oklab, var(--space-colour, transparent) min(100%, calc(70% * var(--space-tint, 1))), transparent), 0 12px 40px -12px var(--black-a700);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  transition: background .3s, border-color .3s, transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+  animation: rise .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+.card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(120deg, color-mix(in oklab, var(--space-colour, transparent) calc(7% * var(--space-tint, 1)), transparent), transparent 55%); pointer-events: none; }
+.card:hover { background: var(--card-hover); border-color: var(--card-border-hover); transform: translateY(-2px); }
+.card:active { transform: scale(.98); }
+.card[data-off] { opacity: .45; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+.icon {
+  position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+  border-radius: 12px; background: var(--white-a060); color: var(--white-a800);
+  font-size: var(--text-sm); font-weight: 500;
+}
+
+.text { display: grid; gap: 2px; min-width: 0; max-width: 200px; }
+.title { font-size: var(--text-sm); font-weight: 500; letter-spacing: -0.01em; }
+.reason { font-size: var(--text-xs); color: var(--white-a500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.go { flex: none; margin-left: 6px; color: var(--white-a350); transition: color .3s, transform .3s; }
+.card:hover .go { color: var(--white-a800); transform: translate(1px, -1px); }
+
+.card[data-level="needs-you"] { --state: var(--peach); border-color: var(--peach-a380); box-shadow: inset 0 1px 0 var(--white-a080), inset 0 0 18px var(--peach-a080), 0 8px 28px -14px color-mix(in oklab, var(--space-colour, transparent) min(100%, calc(70% * var(--space-tint, 1))), transparent), 0 12px 40px -12px var(--black-a700); }
+.card[data-level="broken"] { --state: var(--rose); border-color: var(--rose-a450); box-shadow: inset 0 1px 0 var(--white-a080), inset 0 0 20px var(--rose-a100), 0 8px 28px -14px color-mix(in oklab, var(--space-colour, transparent) min(100%, calc(70% * var(--space-tint, 1))), transparent), 0 12px 40px -12px var(--black-a700); }
+.card[data-level="busy"] { --state: var(--mint); border-color: var(--mint-a260); }
+.card[data-level="needs-you"] .reason, .card[data-level="broken"] .reason { color: var(--state); }
+
+@media (prefers-reduced-motion: reduce) { .card { animation: none; transition: none; } }

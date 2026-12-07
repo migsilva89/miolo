@@ -1,0 +1,8 @@
+/* The one look every Miolo window shares: the warm surface and border, and a plain dark backdrop. */
+.frame { --surface-raised: var(--window); --border: var(--line); padding: 0; overflow: hidden; }
+.frame.frame { border-color: var(--white-a100); }
+.backdrop { background: var(--c-060606-a720); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* The corner a window is dragged by to any size (use-window-size.ts keeps it). */
+.grip { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none;
+  background: radial-gradient(circle, var(--text-secondary) 1px, transparent 1.5px) 0 0 / 5px 5px; opacity: .35; mask: linear-gradient(135deg, transparent 50%, var(--black) 50%); }
+.grip:hover { opacity: .8; }

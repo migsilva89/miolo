@@ -1,0 +1,9 @@
+.ask {
+  position: fixed; z-index: 60; display: grid; gap: var(--space-2); width: max-content; max-width: min(320px, calc(100vw - 16px));
+  padding: 12px; border: 1px solid var(--white-a100); border-radius: 14px; background: var(--c-1f1a15); box-shadow: 0 16px 40px -12px var(--black-a700);
+}
+.askButtons { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.question { flex: 1; min-width: 0; color: var(--foreground); font-size: var(--text-sm); line-height: 1.4; }
+.links { display: contents; }
+.linkMenu { position: fixed; z-index: 50; width: 0; height: 0; }
+.linkAnchor { display: block; width: 0; height: 0; }

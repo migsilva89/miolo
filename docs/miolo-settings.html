@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miolo settings, drawn simply</title>
+<style>
+  :root { --bg:#070707; --line:#242424; --text:#ece9e4; --sec:#a8a39c; --muted:#6c6762; --amber:#f2c28b; --green:#8fe0b4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 80px; }
+  .hero { text-align: center; margin-bottom: 36px; }
+  .hero h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -.03em; }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p { margin: 10px auto 0; max-width: 640px; color: var(--sec); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  figure { margin: 0; }
+  figcaption { margin: 10px 4px 0; color: var(--sec); font-size: 14px; }
+  figcaption b { color: var(--text); }
+  .win { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+         background: radial-gradient(400px 260px at 50% 55%, #17120c, #080808 70%); display: grid; place-items: center; }
+  .dlg { width: 88%; height: 84%; display: grid; grid-template-columns: 150px 1fr; border-radius: 18px; overflow: hidden;
+         background: rgb(16 14 12 / .97); border: 1px solid rgb(242 194 139 / .18); }
+  .rail { padding: 16px 10px; border-right: 1px solid rgb(255 255 255 / .06); display: grid; align-content: start; gap: 2px; }
+  .rail h3 { margin: 0 8px 10px; font-size: 13px; font-weight: 600; }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; font-size: 12px; color: var(--sec); }
+  .tab i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid currentColor; opacity: .7; }
+  .tab.on { background: rgb(255 255 255 / .06); color: var(--text); }
+  .pane { padding: 18px 20px; display: grid; align-content: start; gap: 12px; overflow: hidden; }
+  .pane h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .pane p { margin: -6px 0 0; font-size: 11.5px; color: var(--sec); }
+  .rows { border-top: 1px solid rgb(255 255 255 / .06); }
+  .row { display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid rgb(255 255 255 / .06); font-size: 12px; }
+  .row .t { flex: 1; display: grid; }
+  .row .t span { color: var(--sec); font-size: 10.5px; }
+  .logo { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08); font-size: 11px; }
+  .btn { padding: 4px 10px; border-radius: 999px; font-size: 11px; background: rgb(255 255 255 / .08); }
+  .btn.primary { background: #efe9e1; color: #111; font-weight: 600; }
+  .ok { color: var(--green); font-size: 11px; }
+  .dd { padding: 4px 10px; border-radius: 999px; font-size: 11px; border: 1px solid rgb(255 255 255 / .1); }
+  .sw { width: 26px; height: 15px; border-radius: 999px; background: var(--green); position: relative; }
+  .sw::after { content: ""; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+  .sw.off { background: #333; } .sw.off::after { right: auto; left: 2px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .note { margin: 34px auto 0; max-width: 820px; padding: 14px 16px; border: 1px solid #1b1b1b; border-radius: 14px; background: #0b0b0b; color: var(--sec); font-size: 14px; }
+  .note b { color: var(--text); }
+  .end { margin-top: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>Settings, as one <em>dialog</em> with tabs</h1>
+    <p>The same family as the welcome: a fixed-size dialog over the home screen, tabs on the left, compact rows on the right. Opened from the gear.</p>
+  </div>
+
+  <div class="grid">
+    <figure>
+      <div class="win"><div class="dlg">
+        <nav class="rail"><h3>Settings</h3>
+          <span class="tab on"><i></i>AI</span><span class="tab"><i></i>Spaces</span><span class="tab"><i></i>General</span><span class="tab"><i></i>About</span>
+        </nav>
+        <section class="pane">
+          <h2>AI</h2><p>The models your bots think with. Kept on this computer only.</p>
+          <div class="rows">
+            <div class="row"><span class="logo" style="color:#d97757">✳</span><span class="t">Anthropic<span>Connected</span></span><span class="ok">✓</span><span class="btn">Sign out</span></div>
+            <div class="row"><span class="logo">◎</span><span class="t">OpenAI<span>Sign in with your account</span></span><span class="btn">Sign in</span></div>
+            <div class="row"><span class="t">Another provider<span>OpenRouter, xAI, Copilot…</span></span><span class="dd">More ⌄</span></div>
+            <div class="row"><span class="t">Default model<span>Every bot uses it unless you pick another</span></span><span class="dd">Claude Sonnet 5.5 ⌄</span></div>
+          </div>
+        </section>
+      </div></div>
+      <figcaption><b>AI.</b> Providers as rows with their logos; the long list hides under “More”. The same as the welcome’s AI step.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="win"><div class="dlg">
+        <nav class="rail"><h3>Settings</h3>
+          <span class="tab"><i></i>AI</span><span class="tab on"><i></i>Spaces</span><span class="tab"><i></i>General</span><span class="tab"><i></i>About</span>
+        </nav>
+        <section class="pane">
+          <h2>Spaces</h2><p>Everything Miolo looks after. Each has its own settings and bots.</p>
+          <div class="rows">
+            <div class="row"><span class="dot" style="background:#f2c28b"></span><span class="t">Hello<span>Hello · 1 bot</span></span><span class="sw"></span><span class="btn">Open</span></div>
+            <div class="row"><span class="dot" style="background:#8fe0b4"></span><span class="t">Hello 2<span>Hello · turned off</span></span><span class="sw off"></span><span class="btn">Open</span></div>
+          </div>
+          <span class="btn primary" style="justify-self:start">+ Add a space</span>
+        </section>
+      </div></div>
+      <figcaption><b>Spaces.</b> All spaces in one list: on/off, open its settings, add one. Rename and remove stay inside each space.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="win"><div class="dlg">
+        <nav class="rail"><h3>Settings</h3>
+          <span class="tab"><i></i>AI</span><span class="tab"><i></i>Spaces</span><span class="tab on"><i></i>General</span><span class="tab"><i></i>About</span>
+        </nav>
+        <section class="pane">
+          <h2>General</h2><p>This computer’s Miolo.</p>
+          <div class="rows">
+            <div class="row"><span class="t">Data folder<span>~/Library/Application Support/Miolo</span></span><span class="btn">Show</span></div>
+            <div class="row"><span class="t">Start with the computer<span>Keep the service running after login</span></span><span class="sw"></span></div>
+            <div class="row"><span class="t">Welcome<span>Walk through the first steps again</span></span><span class="btn">Show again</span></div>
+          </div>
+        </section>
+      </div></div>
+      <figcaption><b>General.</b> Where the data lives, starting with the computer, and the welcome again.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="win"><div class="dlg">
+        <nav class="rail"><h3>Settings</h3>
+          <span class="tab"><i></i>AI</span><span class="tab"><i></i>Spaces</span><span class="tab"><i></i>General</span><span class="tab on"><i></i>About</span>
+        </nav>
+        <section class="pane">
+          <h2>About</h2><p>Miolo, Portuguese for “brains” and “the core”.</p>
+          <div class="rows">
+            <div class="row"><span class="t">Version<span>0.1.0 · up to date</span></span></div>
+            <div class="row"><span class="t">Modules installed<span>Hello</span></span></div>
+            <div class="row"><span class="t">Source<span>github.com/…/miolo</span></span><span class="btn">Open</span></div>
+          </div>
+        </section>
+      </div></div>
+      <figcaption><b>About.</b> Version, installed modules, where the code lives.</figcaption>
+    </figure>
+  </div>
+
+  <div class="note"><b>Later tabs</b> come with their features: Skills and MCP servers (next spec), Memory (where bots save), Appearance. A tab only appears when it has something real in it.</div>
+  <p class="end">A sketch for discussion, 2026-11-11. Not built yet.</p>
+</main>
+</body>
+</html>

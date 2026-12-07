@@ -1,0 +1,1 @@
+export const ALARM_MAX_DELAY_MS = 2_147_483_647;

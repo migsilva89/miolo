@@ -1,0 +1,2 @@
+.faces { display: flex; flex: none; }
+.faces > * + * { margin-left: -5px; }

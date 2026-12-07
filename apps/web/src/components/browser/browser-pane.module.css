@@ -1,0 +1,42 @@
+.root { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.head { display: flex; align-items: center; gap: 2px; height: 42px; flex-shrink: 0; padding: 0 var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+.tabs { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tab { display: inline-flex; align-items: center; flex: 0 1 200px; min-width: 64px; height: 30px; border-radius: 10px; color: var(--text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tab:hover { background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.tab[data-active] { background: var(--surface-muted); color: var(--foreground); }
+.tabPick { display: inline-flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; height: 100%; padding: 0 var(--space-1) 0 var(--space-3); border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.tabName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabClose { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; margin-right: 4px; border: 0; border-radius: 6px; background: none; color: var(--text-secondary); cursor: pointer; opacity: 0; }
+.tab:hover .tabClose, .tab[data-active] .tabClose { opacity: 1; }
+.tabClose:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 80%, white 6%); }
+.bar { display: flex; align-items: center; gap: 2px; flex-shrink: 0; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2); border-bottom: 1px solid var(--border-subtle); }
+.tool { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tool:hover:not(:disabled) { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.tool:disabled { opacity: .4; cursor: default; }
+.addressBox { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; height: 30px; margin: 0 var(--space-1); padding: 0 4px 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control);
+  background: var(--surface-muted); }
+.addressBox:focus-within { border-color: var(--border-strong); }
+.address { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); outline: none; }
+.address::placeholder { color: var(--text-secondary); }
+.page { flex: 1; min-height: 0; background: var(--c-151515); }
+.note { margin: 0; padding: var(--space-4) var(--space-5); color: var(--text-secondary); font-size: var(--text-sm); }
+/* A tab a bot is using right now is underlined in the bot's colour; the bar above the page says who and lets the owner take over. */
+.tab[data-driven] { box-shadow: inset 0 -2px 0 var(--bot, var(--accent)); }
+.driver { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-2); margin: var(--space-2) var(--space-2) 0; padding: 4px 4px 4px var(--space-2); border: 1px solid color-mix(in oklab, var(--bot, var(--accent)) 45%, transparent); border-radius: 999px;
+  background: color-mix(in oklab, var(--bot, var(--accent)) 14%, var(--window)); color: var(--foreground); font-size: var(--text-xs); }
+.driverText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.takeOver { flex-shrink: 0; height: 24px; padding: 0 var(--space-3); border: 0; border-radius: 999px; background: var(--control-active); color: var(--foreground); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.takeOver:hover { background: var(--control-hover); }
+.starred { fill: var(--peach); color: var(--peach); }
+.bookmarks { display: flex; align-items: center; gap: 2px; flex-shrink: 0; min-height: 30px; padding: 2px var(--space-2); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border-subtle); }
+.bookmark { display: inline-flex; align-items: center; gap: 6px; max-width: 180px; height: 24px; padding: 0 var(--space-2); flex-shrink: 0; border: 0; border-radius: 7px; background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.bookmark:hover, .bookmark[data-state='open'] { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.bookmark[data-dragged] { opacity: .4; }
+.bookmarkName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bookmarkRename { width: 160px; height: 24px; padding: 0 var(--space-2); border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-muted); color: var(--foreground); font: inherit; font-size: var(--text-xs); outline: none; }
+.download { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 260px; height: 26px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--success) 14%, transparent); color: var(--success); font-size: var(--text-xs); }
+.download[data-state='saving'] { background: var(--surface-muted); color: var(--text-secondary); }
+.download[data-state='failed'] { background: color-mix(in oklab, var(--danger) 14%, transparent); color: var(--danger); }
+.downloadText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

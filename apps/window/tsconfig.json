@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "electrobun": ["./.hutch/devkit/api/sdks/main/index.ts"],
+      "electrobun/main": ["./.hutch/devkit/api/sdks/main/index.ts"]
+    }
+  },
+  "include": ["src", "electrobun.config.ts", "../../packages/agents/src/types/markdown.d.ts", "../../packages/agents/src/types/sherpa-onnx-node.d.ts"],
+  "exclude": ["node_modules", ".hutch", "build", "artifacts"]
+}

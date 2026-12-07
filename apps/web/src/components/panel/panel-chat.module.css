@@ -1,0 +1,27 @@
+.question { display: grid; min-width: 0; max-width: 100%; box-sizing: border-box; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--accent); border-radius: 1.25rem; background: var(--surface-muted); }
+.questionText { margin: 0; color: var(--foreground); font-size: var(--text-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+.questionActions { display: flex; min-width: 0; flex-wrap: wrap; gap: var(--space-2); }
+.choice {
+  max-width: 100%; min-height: var(--control-height-sm); padding: 6px var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1.35;
+  text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+}
+.choice:hover { border-color: var(--accent); }
+.choice[aria-pressed="true"] { color: var(--background); background: var(--foreground); border-color: var(--foreground); }
+.choice[data-other] { border-style: dashed; background: transparent; color: var(--text-secondary); }
+.other {
+  min-height: 36px; max-height: 200px; padding: 7px var(--space-3); overflow-y: auto; border-radius: 10px; border: 1px solid var(--white-a100);
+  background: var(--white-a030); color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: 1.45; resize: none;
+}
+.other:focus { outline: none; border-color: var(--accent); }
+.secret {
+  height: 36px; padding: 0 var(--space-3); border-radius: 10px; border: 1px solid var(--white-a100);
+  background: var(--white-a030); color: var(--foreground); font: inherit; font-size: var(--text-sm);
+}
+.attachmentImage { display: block; max-width: 100%; max-height: 220px; border-radius: var(--radius-control); object-fit: contain; }
+.attachmentFile { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.reader { width: min(760px, 92vw); }
+.readerText { max-height: 70vh; overflow: auto; }
+.readerPlain { margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.readerActions { display: flex; justify-content: flex-end; padding-top: var(--space-3); }
+.attachmentGone { color: var(--text-muted); text-decoration: line-through; }

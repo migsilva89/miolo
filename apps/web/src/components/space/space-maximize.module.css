@@ -1,0 +1,5 @@
+.maximize { display: grid; flex-shrink: 0; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.maximize:hover { color: var(--foreground); background: var(--control-hover); }
+.maximize[aria-pressed='true'] { background: var(--control-active); color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .maximize { transition: none; } }

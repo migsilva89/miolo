@@ -1,0 +1,8 @@
+{
+  "name": "@miolo/connector-monday",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@miolo/module-kit": "workspace:*"
+  }
+}

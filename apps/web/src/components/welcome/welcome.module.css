@@ -1,0 +1,4 @@
+/* The welcome covers the whole page on the home's black, above the home and its tools. */
+.screen { position: fixed; inset: 0; z-index: 50; width: auto; max-width: none; height: auto; max-height: none; margin: 0; padding: 0; border: 0; background: var(--c-060606); color: var(--foreground); }
+/* The welcome covers the home's bar, so its top strip moves the window; each page's own top bar sits above it and drags too. */
+.drag { position: fixed; top: 0; left: 0; right: 0; z-index: 1; height: 52px; -webkit-app-region: drag; }

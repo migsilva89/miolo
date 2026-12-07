@@ -1,0 +1,43 @@
+/* The microphone in the writing box, its live wave while recording, and the first-use chooser. */
+.voice { display: inline-flex; align-items: center; gap: var(--space-2); }
+.mic { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.mic:hover:not(:disabled) { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.mic:disabled { opacity: .5; cursor: default; }
+.mic[data-phase='recording'] { border-color: color-mix(in oklab, var(--danger) 55%, transparent); background: color-mix(in oklab, var(--danger) 22%, transparent); color: var(--danger); }
+.mic[data-phase='starting'] { border-color: color-mix(in oklab, var(--warning) 55%, transparent); color: var(--warning); animation: chat-voice-wake 700ms ease-in-out infinite alternate; }
+@keyframes chat-voice-wake { to { opacity: .55; } }
+.live { display: inline-flex; align-items: center; gap: var(--space-2); }
+.wave { display: inline-flex; align-items: center; gap: 3px; height: 20px; }
+.wave i { width: 3px; border-radius: 2px; background: var(--danger); transition: height 80ms linear; }
+.clock { color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.spin { animation: chat-voice-spin 900ms linear infinite; }
+@keyframes chat-voice-spin { to { transform: rotate(360deg); } }
+.popover { width: min(380px, calc(100vw - 32px)); }
+.choose { display: grid; gap: var(--space-3); }
+.chooseTitle { margin: 0 0 2px; color: var(--foreground); font-size: var(--text-sm); font-weight: 600; }
+.chooseNote { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.45; }
+.options { display: grid; gap: var(--space-1); }
+.option { position: relative; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--border); border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.option:hover { background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.option:has(.radio:focus-visible) { outline: 2px solid var(--ring, var(--accent)); outline-offset: 1px; }
+.option:has(.radio:checked) { border-color: var(--foreground); box-shadow: 0 0 0 1px var(--foreground); }
+.logo { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--surface-muted); }
+.optionText { display: grid; gap: 2px; min-width: 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.4; }
+.optionText b { display: flex; align-items: center; gap: 6px; color: var(--foreground); font-size: var(--text-sm); font-weight: 600; }
+.pill { padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); font-size: 11px; font-weight: 500; }
+.pill[data-ready] { border-color: color-mix(in oklab, var(--success) 50%, transparent); color: var(--success); }
+.key { display: grid; gap: var(--space-2); }
+.models { display: grid; gap: var(--space-1); padding-left: var(--space-4); }
+.link { justify-self: start; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--text-xs); text-decoration: underline; cursor: pointer; }
+.progress { display: grid; gap: 6px; }
+.bar { height: 6px; overflow: hidden; border-radius: 6px; background: var(--surface-muted); }
+.bar i { display: block; height: 100%; background: var(--success); transition: width 300ms linear; }
+.speakFailure { max-width: 320px; overflow: hidden; color: var(--danger); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.failure { margin: 0; color: var(--danger); font-size: var(--text-xs); }
+.actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+@media (prefers-reduced-motion: reduce) {
+  .spin, .mic[data-phase='starting'] { animation: none; }
+  .wave i, .mic { transition: none; }
+}

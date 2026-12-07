@@ -1,0 +1,8 @@
+.meter { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin-right: 4px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.meter:hover:not(:disabled) { background: var(--control-hover); }
+.meter:disabled { cursor: default; }
+.track { stroke: var(--line); }
+.fill { stroke: var(--text-secondary); stroke-linecap: round; transition: stroke-dashoffset var(--duration-fast) var(--ease-standard); }
+.meter[data-level='warn'] .fill { stroke: var(--peach); }
+.meter[data-level='full'] .fill { stroke: var(--rose); }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }

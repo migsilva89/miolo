@@ -1,0 +1,76 @@
+# Checks Miolo on Windows: the core runs, and an Electrobun window opens and talks to Bun.
+# Run by hand (Actions → windows-check → Run workflow), for example before a release: Windows minutes cost double,
+# and running on every push used up the account's monthly allowance. Pull requests are checked locally with the gate.
+name: windows-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - name: Prepare the window's Electrobun SDK
+        working-directory: apps/window
+        run: bunx electrobun prepare
+      - run: bun run check
+      - run: bun run lint
+      - run: bun run lint:dead
+      - run: bun run lint:cycles
+      - run: bun run service:check
+      - run: bun run terminal:check
+      - run: bun run voice:check
+
+  window:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - name: Prepare the window's Electrobun SDK
+        working-directory: apps/window
+        run: bunx electrobun prepare
+      - name: Open the window, let it start the service, and photograph it
+        working-directory: apps/window
+        shell: pwsh
+        run: |
+          $env:MIOLO_DATA_DIR = Join-Path $env:RUNNER_TEMP 'miolo'
+          $lock = Join-Path $env:MIOLO_DATA_DIR 'service.json'
+          $window = Start-Process -FilePath bunx -ArgumentList 'electrobun','dev' -RedirectStandardOutput window.log -RedirectStandardError window-err.log -PassThru -NoNewWindow
+          for ($i = 0; $i -lt 120 -and -not (Test-Path $lock); $i++) { Start-Sleep -Seconds 2 }
+          if (-not (Test-Path $lock)) { Get-Content window.log, window-err.log -ErrorAction SilentlyContinue; throw 'The window did not start the service' }
+          Start-Sleep -Seconds 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("$PWD\screen.png")
+          $service = Get-Content $lock | ConvertFrom-Json
+          $rpc = "http://127.0.0.1:$($service.port)/rpc"
+          $auth = @{ authorization = "Bearer $($service.token)" }
+          $empty = Invoke-RestMethod -Method Post -Uri "$rpc/instances/list" -Headers $auth -ContentType 'application/json' -Body '{}'
+          Invoke-RestMethod -Method Post -Uri "$rpc/instances/add" -Headers $auth -ContentType 'application/json' -Body '{"json":{"module":"hello"}}' | Out-Null
+          $listed = Invoke-RestMethod -Method Post -Uri "$rpc/instances/list" -Headers $auth -ContentType 'application/json' -Body '{}'
+          $listed | ConvertTo-Json -Depth 6
+          Stop-Process -Id $window.Id -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $service.pid -Force -ErrorAction SilentlyContinue
+          if (@($empty.json).Count -ne 0) { throw 'A new data folder did not start empty' }
+          if (-not ($listed.json | Where-Object { $_.module -eq 'hello' -and $_.state.level -ne 'broken' })) { throw 'The service started by the window did not add and list hello' }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: window-windows
+          path: |
+            apps/window/screen.png
+            apps/window/window.log
+            apps/window/window-err.log

@@ -1,0 +1,17 @@
+.stage { position: relative; height: 100dvh; overflow: hidden; background: var(--c-060606); }
+.centre {
+  position: absolute; left: 50%; top: 50%; width: min(46vw, 46vh); aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--peach-a140), var(--peach-a050) 40%, transparent 70%);
+  animation: glow 6s ease-in-out infinite;
+}
+@keyframes glow { 50% { opacity: .65; transform: translate(-50%, -50%) scale(.96); } }
+.bar {
+  position: absolute; z-index: 5; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
+  height: 52px; padding: 0 var(--space-5) 0 88px;
+  -webkit-app-region: drag;
+}
+.limits { position: absolute; z-index: 5; right: var(--space-5); bottom: var(--space-5); display: flex; gap: var(--space-2); }
+.empty { position: absolute; z-index: 4; left: 50%; bottom: var(--space-8); transform: translateX(-50%); color: var(--white-a450); font-size: var(--text-sm); }
+@media (prefers-reduced-motion: reduce) { .centre { animation: none; } }

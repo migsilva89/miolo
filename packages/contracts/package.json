@@ -1,0 +1,7 @@
+{
+  "name": "@miolo/contracts",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/entry.universal.ts" },
+  "dependencies": { "@miolo/errors": "workspace:*", "@orpc/contract": "2.0.0-beta.39", "zod": "^4.1.12" }
+}

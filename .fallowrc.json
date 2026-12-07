@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "entry": [
+    "apps/service/src/main.ts",
+    "apps/web/src/application/main.tsx",
+    "apps/window/electrobun.config.ts",
+    "apps/window/src/main.ts",
+    "apps/window/scripts/*.ts",
+    "modules/*/*.ts",
+    "modules/*/*.tsx",
+    "connectors/*/connector.ts",
+    "scripts/*.ts",
+    "apps/web/index.html",
+    "apps/web/assets/sw.js"
+  ],
+  "ignorePatterns": [
+    "references/**",
+    ".agents/**",
+    ".claude/**",
+    "**/.hutch/**",
+    "**/build/**",
+    "**/.cottontail-tmp/**"
+  ],
+  "ignoreDependencies": [
+    "oxlint-tsgolint",
+    "typescript"
+  ],
+  "rules": {
+    "unused-files": "error",
+    "unused-exports": "error",
+    "unused-types": "warn",
+    "unused-dependencies": "warn",
+    "unused-dev-dependencies": "warn",
+    "unresolved-imports": "warn",
+    "unlisted-dependencies": "warn",
+    "circular-dependencies": "error",
+    "boundary-violation": "error",
+    "stale-suppressions": "warn"
+  },
+  "workspaces": {
+    "patterns": [
+      "apps/*",
+      "packages/*",
+      "modules/*"
+    ]
+  },
+  "ignoreExports": [
+    {
+      "file": "packages/ui/src/components/arc/**",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/brain/hub/**",
+      "exports": [
+        "*"
+      ]
+    }
+  ]
+}

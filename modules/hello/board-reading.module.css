@@ -1,0 +1,66 @@
+/* Material: pop paper (miolo-taste/materials). Warm paper, a thick curved ink contour with a hard offset shadow,
+   Libre Franklin throughout, one accent for what to read first. Miolo's frame keeps its radii. */
+.root {
+  --background: oklch(97.5% 0.025 85); --surface: oklch(100% 0 0); --surface-muted: oklch(95% 0.02 85);
+  --surface-raised: oklch(100% 0 0);
+  --foreground: oklch(17% 0 0); --text-secondary: oklch(32% 0 0); --text-muted: oklch(44% 0 0);
+  --border: oklch(17% 0 0); --border-strong: oklch(17% 0 0); --border-subtle: oklch(88% 0.02 85);
+  --accent: oklch(54% 0.25 293); --accent-strong: oklch(48% 0.25 293); --accent-foreground: oklch(100% 0 0); --accent-subtle: oklch(54% 0.25 293 / .12);
+  --focus-outline: oklch(54% 0.25 293);
+  --success: oklch(52% 0.14 155); --danger: oklch(55% 0.21 15); --warning: oklch(60% 0.15 60);
+  --font-display: "Libre Franklin", ui-sans-serif, sans-serif; --font-body: var(--font-display);
+  --font-accent: var(--font-display);
+  --contour: 2.5px; --lift: 4px;
+  --tracking-display: -0.03em;
+  color-scheme: light;
+  container-type: inline-size;
+  display: grid; gap: var(--space-4); padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-panel); background: var(--background); color: var(--foreground);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.5;
+}
+.root a { color: var(--accent); text-decoration: underline 1px; text-underline-offset: 0.16em; }
+.root a:hover { text-decoration-thickness: 2px; }
+.masthead { display: grid; gap: var(--space-2); }
+.dateline { margin: 0; color: var(--text-muted); font-weight: 500; }
+.state { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1.05; }
+.count { font-size: 1.5em; }
+.double { display: none; }
+.lead { display: grid; gap: var(--space-2); padding: var(--space-5) var(--space-6); border: var(--contour) solid var(--border-strong); border-radius: var(--radius-panel); background: var(--accent); color: var(--accent-foreground); box-shadow: 5px 5px 0 var(--border-strong); }
+.lead .kicker, .lead .standfirst, .lead .byline, .lead .agate, .lead a { color: var(--accent-foreground); }
+.lead .standfirst { opacity: .92; }
+.lead .byline { opacity: .82; }
+.lead .leadTitle, .lead .leadTitle a { color: var(--accent-foreground); font-size: var(--text-3xl); font-weight: 900; }
+.kicker { margin: 0; color: var(--accent); font-weight: 500; }
+.leadTitle { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.root .leadTitle a { color: var(--foreground); text-decoration: none; }
+.root .leadTitle a:hover { text-decoration: underline 2px var(--accent); }
+.standfirst { margin: 0; color: var(--text-secondary); font-size: 1.0625rem; }
+.byline { margin: 0; color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; }
+.agate { font-family: var(--font-accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-4); }
+.column { padding: var(--space-4) var(--space-5); border: var(--contour) solid var(--border-strong); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--lift) var(--lift) 0 var(--border-strong); }
+.columnHead { margin: 0 0 var(--space-1); font-family: var(--font-display); font-size: var(--text-base); font-weight: 700; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto 2.5rem 28px; align-items: center; gap: var(--space-3); min-height: 40px; border-bottom: 1px solid var(--border-subtle); }
+.row[data-read] .headline { color: var(--text-muted); text-decoration: line-through 1px; }
+.root .headline { overflow: hidden; color: var(--foreground); font-weight: 500; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.root .headline:hover { text-decoration: underline 1px var(--accent); }
+.source { color: var(--text-muted); font-size: var(--text-sm); white-space: nowrap; }
+.row .agate { text-align: right; }
+.mark { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+.mark:hover:not(:disabled) { color: var(--foreground); background: var(--surface); }
+.mark:disabled { color: var(--success); cursor: default; }
+.folded, .quietLine { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.notice { margin: 0; padding: var(--space-2) var(--space-3); background: var(--foreground); color: var(--background); font-size: var(--text-sm); }
+.root .notice a { color: var(--background); }
+.quiet { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6); border: var(--contour) dashed var(--border-strong); border-radius: var(--radius-panel); }
+.quiet p { margin: 0; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); }
+@container (max-width: 640px) {
+  .column + .column { padding-left: 0; border-left: 0; }
+  .source { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr) 2.5rem 28px; }
+  .state { font-size: var(--text-2xl); }
+  .leadTitle { font-size: var(--text-xl); }
+}
+.root > [role="group"] { justify-self: start; }

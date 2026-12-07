@@ -1,0 +1,8 @@
+/* Expand and close at the top right of a window with its own header, after a divider (Workflows, Notes). */
+.bar { display: flex; align-items: center; gap: 2px; }
+.divider { width: 1px; height: 18px; margin: 0 var(--space-1); background: var(--white-a120); }
+.control {
+  display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: var(--radius-control);
+  background: none; color: var(--text-secondary); cursor: pointer;
+}
+.control:hover { background: var(--white-a060); color: var(--foreground); }

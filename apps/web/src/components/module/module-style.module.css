@@ -1,0 +1,3 @@
+.scope { display: contents; }
+.portal { position: relative; z-index: 55; }
+.portal[data-style] { font-family: var(--font-body); color: var(--foreground); }

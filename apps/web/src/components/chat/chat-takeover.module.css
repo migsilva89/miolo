@@ -1,0 +1,4 @@
+/* The card a bot shows when a page needs the owner: the site, what to do there, and Continue. */
+.host { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.hostName { color: var(--foreground); font-weight: 600; }
+.hint { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }

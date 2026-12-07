@@ -1,0 +1,14 @@
+.faces { position: absolute; z-index: 1; top: -20px; left: 14px; display: flex; gap: 0; pointer-events: auto; }
+.face + .face { margin-left: -6px; }
+.face {
+  position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 2px 6px var(--black-a550));
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.face:hover { transform: translateY(-2px) scale(1.08); }
+.unread {
+  position: absolute; inset: -3px; border: 1.5px solid var(--face, var(--peach)); border-radius: 50%; pointer-events: none;
+  animation: face-unread 2.8s ease-out infinite;
+}
+@keyframes face-unread { 0% { opacity: .75; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.32); } }
+@media (prefers-reduced-motion: reduce) { .unread { animation: none; opacity: .6; } }

@@ -1,0 +1,12 @@
+.tool { position: relative; display: inline-flex; flex-shrink: 0; }
+.pick { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 32px; height: 32px; padding: 0 9px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.pick:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.tool[data-shown] .pick { padding: 0 12px 0 10px; background: var(--control-active); color: var(--foreground); }
+.name { line-height: 1; }
+.dot { position: absolute; bottom: -3px; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--text-secondary); transform: translateX(-50%); pointer-events: none; }
+.tool[data-shown] .dot { background: var(--foreground); }
+.close { position: absolute; top: -5px; right: -5px; display: none; place-items: center; width: 16px; height: 16px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+.close:hover { color: var(--foreground); background: var(--surface-muted); }
+.tool:hover .close, .close:focus-visible { display: grid; }
+@media (prefers-reduced-motion: reduce) { .pick { transition: none; } }

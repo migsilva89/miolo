@@ -1,0 +1,61 @@
+# Changelog
+
+Changes people who use Miolo will notice, newest first.
+
+## Unreleased
+
+- **See what an update brings before you restart.** The update pill on the home bar has a "What's new" link
+  that lists the new version's changes, and every version you skipped.
+
+## 0.1.53
+
+- **Conversation tabs can be dragged into any order.** Drop a tab on another to move it there; a faint
+  line shows where it will land. The order survives a restart, and new conversations go to the end.
+- **OpenRouter shows up in Auto access as soon as you connect it.** Before, Settings had to be closed
+  and reopened.
+
+## 0.1.52
+
+- **Notes.** A Notes button on the home screen opens your own notes, written by hand with no model:
+  groups, search, pins, Recently Deleted, images, and formatting as you type. Option+Shift+N
+  (Alt+Shift+N on Windows) opens a quick-note bar above any app. Bots can search and read notes;
+  letting a bot add one is a switch per bot, off by default.
+- **A new Auto access level.** A bot on Auto asks Jev, a safety checker, about each write it would
+  otherwise ask you about, and goes ahead only when Jev is at least 90% sure it is safe and what you
+  asked for. Bots, spaces, system commands, the terminal and Miolo's data folder always ask you. Choose
+  where Jev comes from and write your own "Allow automatically" and "Ask first" rules in Settings, AI.
+- **A usage board** shows what Miolo and each bot have used.
+- **Bots can take a picture of their own browser tab** and show it in the chat (macOS for now).
+- **A bot can read another bot's conversation without waking it**, when you name it in the chat as
+  `<Bot>/t-<n>`. Before, it had to ask the other bot, which cost a model call and gave only a summary.
+- **Model errors are short.** A failed reply showed the provider's whole error, with a stack trace and
+  paths on your computer; now the chat shows one readable sentence.
+- **Miolo opens at once on the phone.** It used to show a white screen while the computer was slow to
+  answer. The page is much smaller and kept on the phone, and says "Reconnecting to your computer…"
+  until the computer answers.
+- **Remove works for every custom module**, including ones a bot made or that were added from a folder,
+  and warns first when it will delete the module's folder.
+- **The video reader is sturdier.** It keeps what it already read when a step fails or time runs out,
+  and tries the next caption track.
+
+## 0.1.51
+
+- **A thread's menu opens where you right-click it.** It used to land far down and to the right, and
+  long thread names were cut off.
+
+## 0.1.50
+
+- **A space that stops answering starts again on its own.** Miolo stopped such a space and left it broken
+  until it was reloaded by hand, and reopening the window did not help, because the service kept running.
+  Now it starts again after ten seconds, up to three times in half an hour, and each stop is written to
+  `logs/modules.jsonl` in the data folder with the time and the computer's load.
+
+## 0.1.49
+
+- **Bots can use their stored secrets over HTTPS again.** The app carried Bun 1.4.0, with which the secret
+  proxy answered a bot's HTTPS request and then never finished it. Miolo now ships Electrobun 2.0.8, which
+  carries Bun 1.4.4. Affected macOS and Windows.
+- **Miolo no longer fills the disk on macOS.** Chromium copied the whole app into a hidden temporary folder
+  at every launch and removed the copy only on a clean exit, so force-quits and crashes left several hundred
+  MB each, many GB over a few days. The copy is now turned off, and leftover copies are deleted when Miolo
+  starts.

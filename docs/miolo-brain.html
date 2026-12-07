@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miolo's brain, drawn simply</title>
+<style>
+  :root { --bg:#070707; --line:#242424; --soft:#1b1b1b; --text:#ece9e4; --sec:#a8a39c; --muted:#6c6762;
+          --amber:#f2c28b; --green:#8fe0b4; --blue:#9fb6f0; --violet:#c3a6f2; --red:#f28b8b; --pink:#f2a6c8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content:""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(900px 480px at 50% -140px, rgb(242 194 139 / .1), transparent 70%); }
+  main { position: relative; max-width: 1080px; margin: 0 auto; padding: 64px 32px 80px; }
+  .hero { text-align: center; margin-bottom: 56px; }
+  .hero h1 { margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -.03em; line-height: 1.08; }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p { margin: 14px auto 0; max-width: 600px; color: var(--sec); font-size: 17px; }
+  .scene { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; padding: 36px; margin-bottom: 22px;
+           border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(180deg, #121212, #0c0c0c); }
+  .scene.flip { grid-template-columns: 1.25fr 1fr; }
+  .scene.flip .words { order: 2; }
+  .step { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(242 194 139 / .12); color: var(--amber); font-weight: 600; font-size: 13px; }
+  .words h2 { margin: 14px 0 10px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+  .words p { margin: 0 0 10px; color: var(--sec); font-size: 15.5px; }
+  .words .means { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #0a0a0a; border: 1px solid var(--soft); font-size: 14px; color: var(--sec); }
+  .words .means b { color: var(--text); font-weight: 600; }
+  .art { display: grid; place-items: center; min-height: 300px; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: Inter, -apple-system, system-ui, sans-serif; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: -30px 0 40px; color: var(--sec); font-size: 13px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { stroke-opacity: .25; } 50% { stroke-opacity: 1; } }
+  @media (max-width: 900px) { main { padding: 40px 18px; } .hero h1 { font-size: 32px; } .scene, .scene.flip { grid-template-columns: 1fr; padding: 24px; } .scene.flip .words { order: 0; } }
+  .end { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>The brain is a <em>map</em> of everything<br>Miolo has and does.</h1>
+    <p>Everyone has a brain, from the first card. Cards, bots, routines, the files bots write and the notes they keep are all points. Memory modules add theirs.</p>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#f2c28b"></i>card</span>
+    <span><i style="background:#8fe0b4"></i>bot</span>
+    <span><i style="background:#9fb6f0"></i>routine</span>
+    <span><i style="background:#c3a6f2"></i>file a bot wrote</span>
+    <span><i style="background:#f2a6c8"></i>note</span>
+    <span><i style="background:#6c6762"></i>from a memory module</span>
+  </div>
+
+  <!-- 1 day one -->
+  <section class="scene">
+    <div class="words">
+      <span class="step">1</span>
+      <h2>Day one: one card, one bot, two points.</h2>
+      <p>A friend with no second brain adds a GitHub card and makes a bot, “Reviewer”.</p>
+      <p>The brain already shows them: the card is a branch from the centre, the bot a branch from its card.</p>
+      <div class="means"><b>Nothing to install.</b> The core draws its own cards and bots.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 480 320">
+        <defs>
+          <radialGradient id="glow"><stop offset="0" stop-color="#f2c28b" stop-opacity=".45"/><stop offset=".5" stop-color="#f2c28b" stop-opacity=".08"/><stop offset="1" stop-color="#f2c28b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="240" cy="170" r="110" fill="url(#glow)"/>
+        <circle cx="240" cy="170" r="6" fill="#f2c28b" opacity=".6"/>
+        <g stroke="#3a3530" fill="none" stroke-width="1.5"><path d="M240 170 C 220 140, 200 120, 190 110"/><path d="M190 110 C 170 140, 165 170, 160 190"/></g>
+        <circle cx="190" cy="110" r="7" fill="#f2c28b"/>
+        <circle cx="160" cy="190" r="6" fill="#8fe0b4"/>
+        <g font-size="12" fill="#ece9e4"><text x="202" y="106">GitHub</text><text x="100" y="208">Reviewer</text></g>
+        <g transform="translate(20,20)" font-size="11"><rect width="128" height="34" rx="11" fill="#141210" stroke="#f2c28b" stroke-opacity=".5"/><text x="12" y="21" fill="#f2c28b">⑂</text><text x="28" y="21" fill="#ece9e4">GitHub · 8 open</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2 a week later -->
+  <section class="scene flip">
+    <div class="words">
+      <span class="step">2</span>
+      <h2>A week later: it grew by being used.</h2>
+      <p>Reviewer got a 9:00 routine. It wrote two reports into its folder. Once, the friend said “save this”, and a note was kept.</p>
+      <p>Each is a point on Reviewer’s branch. A second bot, “Triager”, has its own. While a bot works, its wire lights up.</p>
+      <div class="means"><b>Nothing is copied.</b> Miolo reads each thing where it already is: <code>miolo.json</code>, the bot’s settings, the bot’s folder.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 480 320">
+        <circle cx="240" cy="170" r="120" fill="url(#glow)"/>
+        <circle cx="240" cy="170" r="6" fill="#f2c28b" opacity=".6"/>
+        <g stroke="#3a3530" fill="none" stroke-width="1.5">
+          <path d="M240 170 C 220 140, 200 120, 190 110"/>
+          <path d="M190 110 C 230 90, 280 90, 310 100"/>
+          <path d="M310 100 C 330 80, 350 70, 372 66"/><path d="M310 100 C 340 110, 360 120, 380 128"/>
+        </g>
+        <path class="pulse" d="M190 110 C 170 140, 165 170, 160 190" stroke="#8fe0b4" stroke-width="2" fill="none"/>
+        <g stroke="#3a3530" fill="none" stroke-width="1.2">
+          <path d="M160 190 C 130 200, 110 210, 92 214"/>
+          <path d="M160 190 C 150 220, 140 240, 130 258"/>
+          <path d="M160 190 C 175 225, 190 245, 205 262"/>
+          <path d="M160 190 C 190 200, 215 215, 236 228"/>
+        </g>
+        <circle cx="190" cy="110" r="7" fill="#f2c28b"/>
+        <circle cx="160" cy="190" r="6" fill="#8fe0b4"/><circle cx="310" cy="100" r="6" fill="#8fe0b4"/>
+        <circle cx="92" cy="214" r="4.5" fill="#9fb6f0"/>
+        <circle cx="130" cy="258" r="4.5" fill="#c3a6f2"/><circle cx="205" cy="262" r="4.5" fill="#c3a6f2"/>
+        <circle cx="236" cy="228" r="4.5" fill="#f2a6c8"/>
+        <circle cx="372" cy="66" r="4.5" fill="#9fb6f0"/><circle cx="380" cy="128" r="4.5" fill="#c3a6f2"/>
+        <g font-size="11" fill="#a8a39c">
+          <text x="202" y="104" fill="#ece9e4" font-size="12">GitHub</text>
+          <text x="104" y="186" fill="#ece9e4" font-size="12">Reviewer</text><text x="300" y="88" fill="#ece9e4" font-size="12">Triager</text>
+          <text x="22" y="218">every day 9:00</text>
+          <text x="70" y="280">report-12.md</text><text x="182" y="284">report-13.md</text>
+          <text x="244" y="232">“no merge without tests”</text>
+          <text x="382" y="62">hourly</text><text x="390" y="132">triage.md</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3 with memory modules -->
+  <section class="scene">
+    <div class="words">
+      <span class="step">3</span>
+      <h2>Memory modules add their points.</h2>
+      <p>Someone who keeps a notes folder (an Obsidian vault, for example) adds the <code>notes</code> card: every note is a light, every <code>[[link]]</code> a fibre, as in the first hub.</p>
+      <p>Someone else adds a vector database module. Both at once is fine: each memory is a card.</p>
+      <div class="means"><b>Modular:</b> the core says what a point is (a name, a kind, its links). Modules only add points.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 480 320">
+        <circle cx="240" cy="170" r="130" fill="url(#glow)"/>
+        <g fill="#6c6762">
+          <circle cx="300" cy="200" r="3"/><circle cx="320" cy="170" r="3"/><circle cx="345" cy="210" r="3"/><circle cx="330" cy="240" r="3"/><circle cx="290" cy="240" r="3"/><circle cx="365" cy="180" r="3"/><circle cx="375" cy="230" r="3"/><circle cx="310" cy="270" r="3"/><circle cx="350" cy="265" r="3"/><circle cx="280" cy="215" r="3"/>
+        </g>
+        <g stroke="#6c6762" stroke-opacity=".5" fill="none"><path d="M300 200 L320 170 L345 210 L330 240 L290 240 Z"/><path d="M345 210 L365 180 M345 210 L375 230 L350 265 L310 270 L290 240 M280 215 L300 200"/></g>
+        <g stroke="#3a3530" fill="none" stroke-width="1.5"><path d="M240 170 C 220 140, 200 120, 190 110"/><path d="M190 110 C 170 140, 165 170, 160 190"/><path d="M240 170 C 270 160, 300 160, 320 170"/></g>
+        <path d="M236 228 C 260 230, 275 222, 280 215" stroke="#f2a6c8" stroke-opacity=".6" stroke-dasharray="3 3" fill="none"/>
+        <circle cx="190" cy="110" r="7" fill="#f2c28b"/><circle cx="160" cy="190" r="6" fill="#8fe0b4"/>
+        <circle cx="236" cy="228" r="4.5" fill="#f2a6c8"/>
+        <circle cx="240" cy="170" r="6" fill="#f2c28b" opacity=".6"/>
+        <g font-size="12" fill="#ece9e4"><text x="202" y="104">GitHub</text><text x="104" y="186">Reviewer</text><text x="330" y="150">notes · 120 notes</text></g>
+        <g font-size="11" fill="#a8a39c"><text x="150" y="250">a saved note links to</text><text x="150" y="264">a note in the folder</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 4 how it works -->
+  <section class="scene flip">
+    <div class="words">
+      <span class="step">4</span>
+      <h2>One index: the brain draws it, bots search it.</h2>
+      <p>When the service starts, the core asks every source “what do you have?” and keeps the answer as an index. A change updates only its piece.</p>
+      <p>Nothing is remembered on its own: each bot has its conversation and its folder, and saves only when asked, where its settings say. But every bot can search the whole index.</p>
+      <div class="means"><b>Bots keep where you tell them. Everyone reads everything. The brain shows it all.</b></div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 480 320">
+        <g font-size="11.5">
+          <g transform="translate(10,20)"><rect width="150" height="32" rx="10" fill="#141210" stroke="#f2c28b" stroke-opacity=".5"/><text x="12" y="20" fill="#ece9e4">cards, bots · miolo.json</text></g>
+          <g transform="translate(10,64)"><rect width="150" height="32" rx="10" fill="#10141a" stroke="#9fb6f0" stroke-opacity=".5"/><text x="12" y="20" fill="#ece9e4">routines · bot settings</text></g>
+          <g transform="translate(10,108)"><rect width="150" height="32" rx="10" fill="#15101a" stroke="#c3a6f2" stroke-opacity=".5"/><text x="12" y="20" fill="#ece9e4">files · each bot's folder</text></g>
+          <g transform="translate(10,152)"><rect width="150" height="32" rx="10" fill="#1a1015" stroke="#f2a6c8" stroke-opacity=".5"/><text x="12" y="20" fill="#ece9e4">notes · “save this”</text></g>
+          <g transform="translate(10,196)"><rect width="150" height="32" rx="10" fill="#121212" stroke="#6c6762"/><text x="12" y="20" fill="#ece9e4">memory modules</text></g>
+        </g>
+        <g stroke="#3a3530" fill="none"><path d="M160 36 C 200 36, 200 120, 230 125"/><path d="M160 80 C 200 80, 200 122, 230 127"/><path d="M160 124 H230"/><path d="M160 168 C 200 168, 200 132, 230 131"/><path d="M160 212 C 200 212, 200 136, 230 133"/></g>
+        <rect x="230" y="100" width="90" height="56" rx="14" fill="#1c160f" stroke="#f2c28b"/>
+        <text x="275" y="133" text-anchor="middle" font-size="13" fill="#f2c28b">index</text>
+        <g stroke="#f2c28b" stroke-opacity=".6" fill="none"><path d="M320 118 C 350 110, 370 80, 390 70"/><path d="M320 140 C 350 150, 370 190, 390 205"/></g>
+        <circle cx="420" cy="62" r="28" fill="url(#glow)"/><text x="420" y="104" text-anchor="middle" font-size="12" fill="#ece9e4">the brain draws it</text>
+        <circle cx="420" cy="210" r="10" fill="#8fe0b4"/><text x="420" y="240" text-anchor="middle" font-size="12" fill="#ece9e4">bots search it</text>
+        <text x="420" y="256" text-anchor="middle" font-size="11" fill="#a8a39c">“what is there about tests?”</text>
+      </svg>
+    </div>
+  </section>
+
+  <p class="end">A sketch for discussion, 2026-11-11. Not built yet.</p>
+</main>
+</body>
+</html>

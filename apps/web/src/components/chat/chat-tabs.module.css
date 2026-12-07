@@ -1,0 +1,82 @@
+/* The conversations of one bot, drawn like the space's pane tabs. */
+.strip { container-type: inline-size; display: flex; flex-shrink: 0; align-items: center; gap: 2px; min-width: 0; width: 100%; max-width: var(--chat-max, none); margin-inline: auto; padding: 0 var(--space-3); box-sizing: border-box; }
+.tabs { display: flex; flex: 0 1 auto; gap: 2px; min-width: 0; overflow: hidden; }
+.tab { display: inline-flex; flex: 0 1 auto; min-width: 76px; max-width: 180px; align-items: center; height: 28px; border-radius: 9px; color: var(--text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tab:hover { color: var(--foreground); background: var(--control-hover); }
+.tab:has(.action) .name { padding-right: 2px; }
+.action { display: grid; flex-shrink: 0; place-items: center; width: 20px; height: 20px; margin-right: 5px; border: 0; border-radius: 6px; background: none; color: var(--text-secondary); cursor: pointer; opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.tab:hover .action, .action:focus-visible, .action[data-state='open'] { opacity: 1; }
+.action:hover, .action[data-state='open'] { color: var(--danger); background: var(--control-hover); }
+.action[data-safe]:hover, .action[data-safe][data-state='open'] { color: var(--foreground); }
+.confirmMenu { width: 300px; padding: 0; overflow: hidden; }
+.tab[data-dragged] { opacity: .4; }
+.tab[data-drop='before'] { box-shadow: inset 1.5px 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+.tab[data-drop='after'] { box-shadow: inset -1.5px 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+.tab[data-shown] { flex-shrink: 0; background: var(--control-active); color: var(--foreground); }
+.name { display: inline-flex; min-width: 0; align-items: center; gap: 6px; height: 100%; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-sm); white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.name svg { flex-shrink: 0; }
+.name:focus-visible { outline: none; }
+.tab:has(.name:focus-visible) { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.label { min-width: 2ch; overflow: hidden; text-overflow: ellipsis; }
+.busy { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--bot, var(--accent)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--bot, var(--accent)) 25%, transparent); }
+.rename { min-width: 0; max-width: 150px; height: 20px; margin: 0 -3px; padding: 0 3px; border: 0; border-radius: 5px; outline: 1px solid var(--border-strong); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.tool { display: grid; flex-shrink: 0; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tool:hover { color: var(--foreground); background: var(--control-hover); }
+.failure { margin: 0 0 0 var(--space-2); overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; text-overflow: ellipsis; }
+.more { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 28px; padding: 0 7px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.more:hover, .more[data-state='open'] { color: var(--foreground); background: var(--control-hover); }
+.count { white-space: nowrap; }
+.menu { width: 300px; max-height: 360px; padding: 4px; overflow-y: auto; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: 4px; min-height: 32px; padding-right: 4px; border-radius: 8px; color: var(--text-secondary); }
+.row:hover { background: var(--control-hover); color: var(--foreground); }
+.row[data-shown] { color: var(--foreground); background: var(--control-active); }
+.rowOpen { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-sm); text-align: start; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.rowOpen svg { flex-shrink: 0; }
+.rowRename { flex: 1; min-width: 0; height: 22px; margin: 0 -4px; padding: 0 4px; border: 0; border-radius: 5px; outline: 1px solid var(--border-strong); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.rowName { flex: 1; min-width: 0; overflow: hidden; padding-left: 0; font-size: var(--text-sm); white-space: nowrap; text-overflow: ellipsis; }
+.rowTool { display: grid; flex-shrink: 0; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: none; color: var(--text-secondary); cursor: pointer; opacity: 0; }
+.row:hover .rowTool, .rowTool:focus-visible { opacity: 1; }
+.rowTool:hover { color: var(--danger); background: var(--control-hover); }
+.rowTool[data-safe]:hover { color: var(--foreground); }
+.row:has(.confirm), .row:has(.confirm):hover { padding: 0; background: var(--surface-muted); }
+.confirm { display: grid; gap: var(--space-3); width: 100%; padding: var(--space-3); }
+.confirmText { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.confirmText b { color: var(--foreground); font-weight: 600; }
+.confirmActions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .tab, .tool, .more, .action { transition: none; } }
+.end { display: flex; align-items: center; margin-left: auto; }
+.todos { flex-shrink: 0; min-width: 14px; padding: 0 4px; border-radius: 999px; background: var(--surface-muted); color: var(--text-muted); font-size: 11px; line-height: 16px; text-align: center; }
+/* The mini chat on the home screen: the same tabs, smaller. */
+.strip[data-compact] { padding: 0; }
+.strip[data-compact] .tab { min-width: 56px; max-width: 120px; height: 24px; border-radius: 7px; }
+.strip[data-compact] .name { gap: 5px; padding: 0 7px; font-size: var(--text-xs); }
+.strip[data-compact] .tool, .strip[data-compact] .more { height: 24px; }
+.strip[data-compact] .tool { width: 24px; }
+.strip[data-compact] .action { width: 16px; height: 16px; margin-right: 3px; }
+
+/* On a phone: every recent conversation is a pill you can swipe through, nothing is cut off; rename and delete live in "All conversations". */
+@media (pointer: coarse) and (max-width: 640px) {
+  .strip { gap: var(--space-1); padding: 0 var(--space-1); }
+  .tabs { flex: 1 1 auto; gap: var(--space-1); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .tab { flex-shrink: 0; min-width: 0; max-width: 200px; height: 32px; border: 1px solid var(--card-border); border-radius: var(--radius-pill); scroll-snap-align: start; }
+  .tab[data-shown] { border-color: transparent; }
+  .action { display: none; }
+  .name, .tab:has(.action) .name { padding: 0 12px; }
+  .more, .tool { height: 32px; border: 1px solid var(--card-border); border-radius: var(--radius-pill); }
+  .tool { width: 32px; }
+  .menu { width: min(92vw, 380px); max-height: 60vh; }
+  .rowTool { opacity: 1; }
+}
+/* "With other bots": threads this bot opened with others, or others opened with it. */
+.section { margin: var(--space-2) 8px 2px; color: var(--text-muted); font-size: var(--text-xs); }
+.rowWith { flex-shrink: 0; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
+
+.section[data-fold] { display: block; width: calc(100% - 16px); padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-xs); text-align: start; cursor: pointer; }
+.section[data-fold]:hover { color: var(--foreground); }

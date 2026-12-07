@@ -1,0 +1,6 @@
+.limit { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--card-border); border-radius: 50%; background: var(--control); color: var(--white-a750); font: inherit; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ring { position: absolute; inset: 1px; }
+.track { stroke: var(--line); }
+.fill { stroke: var(--text-secondary); stroke-linecap: round; }
+.limit[data-level='warn'] .fill { stroke: var(--peach); }
+.limit[data-level='full'] .fill { stroke: var(--rose); }

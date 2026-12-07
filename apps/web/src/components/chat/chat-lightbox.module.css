@@ -1,0 +1,11 @@
+/* The lightbox: a chat image opened large over a dark backdrop. The close button, Esc, or a click anywhere closes it. */
+.trigger { display: block; max-width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.backdrop { background: var(--c-060606-a720); }
+/* The content fills the window, so a click anywhere lands on it and closes, and the close button sits in the window's corner. */
+.content { display: grid; place-items: center; width: 100vw; max-width: none; height: 100vh; max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: zoom-out; }
+.large { display: block; max-width: 92vw; max-height: 88vh; border-radius: var(--radius-panel); object-fit: contain; }
+.close {
+  position: absolute; top: var(--space-5); right: var(--space-5); display: grid; place-items: center; width: 36px; height: 36px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface-raised); color: var(--foreground); cursor: pointer;
+}
+.close:hover { background: var(--surface-muted); }

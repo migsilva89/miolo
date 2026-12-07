@@ -1,0 +1,10 @@
+.signIn { display: grid; gap: var(--space-2); justify-items: start; }
+.status { color: var(--text-secondary); font-size: var(--text-sm); }
+.code { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); }
+.code a { color: var(--foreground); overflow-wrap: anywhere; }
+.userCode { font-size: var(--text-lg); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: var(--space-2); }
+.error { margin: 0; color: var(--danger); font-size: var(--text-sm); }
+.found { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-muted); font-size: var(--text-sm); }
+.token { display: flex; align-items: end; gap: var(--space-2); }
+.link { padding: 0; border: 0; background: none; color: var(--text-secondary); font-size: var(--text-sm); text-decoration: underline; cursor: pointer; }

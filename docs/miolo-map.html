@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miolo — how it fits together</title>
+<style>
+  :root { --bg:#070707; --card:#111; --raise:#181818; --line:#242424; --soft:#1c1c1c; --text:#ece9e4; --sec:#a8a39c; --muted:#6c6762;
+          --amber:#f2c28b; --amberbg:rgb(242 194 139 / .1); --blue:#9fb6f0; --bluebg:rgb(159 182 240 / .1); --green:#8fe0b4; --greenbg:rgb(143 224 180 / .1); --violet:#c3a6f2; --violetbg:rgb(195 166 242 / .1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content:""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(800px 420px at 50% -100px, rgb(242 194 139 / .08), transparent 70%); }
+  main { position: relative; max-width: 1240px; margin: 0 auto; padding: 56px 32px 72px; }
+  h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
+  .lede { margin: 6px 0 36px; color: var(--sec); font-size: 16px; }
+  .legend { display: flex; gap: 18px; margin: -18px 0 30px; color: var(--muted); font-size: 12.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; }
+
+  .box { border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(180deg, #131313, #0d0d0d); padding: 22px; }
+  .tag { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .tag b { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--raise); color: var(--text); font-size: 11px; letter-spacing: 0; }
+  h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; }
+  .note { margin: 0 0 16px; color: var(--sec); font-size: 13.5px; }
+
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 10px; background: var(--raise); border: 1px solid var(--soft); font-size: 13px; color: var(--sec); }
+  .chip.core { background: var(--amberbg); color: var(--amber); border-color: transparent; }
+  .chip.agent { background: var(--bluebg); color: var(--blue); border-color: transparent; }
+  .chip.mod { background: var(--greenbg); color: var(--green); border-color: transparent; }
+  .chip.inst { background: transparent; border-style: dashed; color: var(--sec); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .arrow { display: grid; place-items: center; color: var(--muted); font-size: 12px; gap: 2px; }
+  .arrow::before { content: ""; width: 1px; height: 26px; background: linear-gradient(var(--line), #3a3a3a); }
+  .arrow.h { grid-auto-flow: column; }
+  .arrow.h::before { width: 26px; height: 1px; }
+
+  /* 1. layers */
+  .top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .layer { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: #0c0c0c; }
+  .layer b { display: block; font-weight: 600; }
+  .layer span { color: var(--muted); font-size: 13px; }
+
+  /* 2. core */
+  .core { margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .piece { border-radius: 14px; padding: 14px; background: #0c0c0c; border: 1px solid var(--soft); }
+  .piece b { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; }
+  .piece b i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--amber)); }
+  .piece span { display: block; margin-top: 4px; color: var(--sec); font-size: 12.5px; }
+
+  /* 3. modules */
+  .mods { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-top: 16px; }
+  .types { display: grid; gap: 8px; }
+  .type { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #0c0c0c; border: 1px solid var(--soft); }
+  .type > b { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .type > b i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .builder { border-color: rgb(195 166 242 / .35); background: linear-gradient(180deg, rgb(195 166 242 / .06), #0c0c0c); }
+  .builder > b i { background: var(--violet); }
+
+  /* 4. inside a module */
+  .anat { display: grid; gap: 6px; }
+  .part { display: grid; grid-template-columns: 30px 1fr auto; white-space: nowrap; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #0c0c0c; border: 1px solid var(--soft); font-size: 13px; }
+  .part code { font: 12px "SF Mono", ui-monospace, Menlo, monospace; color: var(--muted); }
+  .sw { width: 28px; height: 16px; border-radius: 99px; background: #262626; position: relative; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #555; }
+  .sw.on { background: rgb(143 224 180 / .35); }
+  .sw.on::after { left: 14px; background: var(--green); }
+  .part.req { border-color: rgb(242 194 139 / .3); }
+  .part.req .sw { background: rgb(242 194 139 / .3); } .part.req .sw::after { left: 14px; background: var(--amber); }
+
+  /* 5. agent */
+  .agentgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+  .ac { border-radius: 14px; padding: 14px; background: #0c0c0c; border: 1px solid var(--soft); }
+  .ac h3 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; }
+  .ac ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 12.5px; color: var(--sec); }
+  .ac li { padding-left: 14px; position: relative; }
+  .ac li::before { content: "•"; color: var(--blue); position: absolute; left: 0; }
+  .ac li b { color: var(--text); font-weight: 500; }
+
+  .row { display: grid; gap: 16px; margin-top: 16px; }
+  .two { grid-template-columns: 1fr 1fr; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Miolo — how it fits together</h1>
+  <p class="lede">A small core. Modules built from optional parts, each turned on once or many times.</p>
+  <div class="legend">
+    <span><i style="background:var(--amber)"></i>core</span>
+    <span><i style="background:var(--green)"></i>modules</span>
+    <span><i style="background:var(--blue)"></i>agents</span>
+    <span><i style="background:var(--violet)"></i>Builder</span>
+  </div>
+
+  <!-- 1 + 2 core -->
+  <section class="box">
+    <span class="tag"><b>1</b>The app</span>
+    <div class="top">
+      <div class="layer"><b>Window</b><span>draws only: cards, side panel with Board | Agent, toolbar, bell, settings</span></div>
+      <div class="layer"><b>Service</b><span>always running, even with the window closed: data, agents, routines</span></div>
+    </div>
+    <div class="core">
+      <div class="piece"><b><i></i>Module loader</b><span>finds modules, turns them on and off, checks permissions</span></div>
+      <div class="piece"><b><i></i>Instances</b><span>one module turned on many times, each with its own settings</span></div>
+      <div class="piece"><b><i></i>Settings · secrets · storage</b><span>a separate space for each instance</span></div>
+      <div class="piece"><b><i></i>Events &amp; slots</b><span>modules talk without knowing each other; the brain spot in the middle is a slot</span></div>
+      <div class="piece"><b><i></i>Card states</b><span>broken, needs you, busy, calm → the bell</span></div>
+      <div class="piece"><b><i style="--c:var(--blue)"></i>Agent engine</b><span>pi · Claude and GPT · permission modes · questions</span></div>
+      <div class="piece"><b><i style="--c:var(--blue)"></i>Routines</b><span>wake at the right time, sleep without spending</span></div>
+      <div class="piece"><b><i style="--c:var(--blue)"></i>Skill library</b><span>shared skills, MCP and instructions any agent may take</span></div>
+    </div>
+  </section>
+
+  <div class="arrow">everything else is a module</div>
+
+  <!-- 3 + 4 modules -->
+  <section class="mods">
+    <div class="box">
+      <span class="tag"><b>2</b>Modules and their instances</span>
+      <h2>A module is a type. An instance is one copy turned on.</h2>
+      <p class="note">The core ships empty: official modules come from their own repo, custom ones from their own folder or repo.</p>
+      <div class="types">
+        <div class="type"><b><i></i>Brain</b><div class="chips"><span class="chip inst">Personal</span><span class="chip inst">Work</span><span class="chip inst">Project</span></div></div>
+        <div class="type"><b><i></i>Mail</b><div class="chips"><span class="chip inst">Personal</span><span class="chip inst">Side project</span></div></div>
+        <div class="type"><b><i></i>Machines</b><div class="chips"><span class="chip inst">Mac + server · Ops agent</span></div></div>
+        <div class="type"><b><i></i>Saved</b><div class="chips"><span class="chip inst">Links</span></div></div>
+        <div class="type"><b><i></i>Main agent</b><div class="chips"><span class="chip inst">uses every module's tools</span></div></div>
+        <div class="type"><b><i></i>ClickUp · Jira</b><div class="chips"><span class="chip inst">made by Builder</span></div></div>
+        <div class="type builder"><b><i></i>Builder</b><div class="chips"><span class="chip inst">its agent writes new modules, you approve them</span></div></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <span class="tag"><b>3</b>Inside a module</span>
+      <h2>Take only the parts you need</h2>
+      <p class="note">A part is on when its file exists. Example: Machines.</p>
+      <div class="anat">
+        <div class="part req"><i class="sw"></i><span>Identity and permissions</span><code>module.ts</code></div>
+        <div class="part"><i class="sw on"></i><span>Card on the home screen</span><code>card · state</code></div>
+        <div class="part"><i class="sw on"></i><span>Board panel</span><code>board</code></div>
+        <div class="part"><i class="sw on"></i><span>Tools for agents</span><code>tools</code></div>
+        <div class="part"><i class="sw on"></i><span>Its own agent</span><code>agent/</code></div>
+        <div class="part"><i class="sw on"></i><span>Routines</span><code>routines</code></div>
+        <div class="part"><i class="sw"></i><span>Memory</span><code>memory</code></div>
+        <div class="part"><i class="sw on"></i><span>Settings</span><code>settings</code></div>
+        <div class="part"><i class="sw"></i><span>Talks to other modules</span><code>events · slots</code></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="arrow">when a module has an agent</div>
+
+  <!-- 5 agent -->
+  <section class="box">
+    <span class="tag"><b>4</b>An agent</span>
+    <h2>What every agent is made of</h2>
+    <div class="agentgrid">
+      <div class="ac"><h3>Model</h3><ul><li><b>Claude</b> or <b>GPT</b></li><li>a fallback if the first fails</li><li>its whole conversation kept</li></ul></div>
+      <div class="ac"><h3>Permission</h3><ul><li>read-only · ask · auto · full</li><li>“ask”: a change shows as a question on the card</li></ul></div>
+      <div class="ac"><h3>Skills</h3><ul><li><b>its own</b>, in the module</li><li><b>shared</b>, from the library: none, a list, or all</li><li>a list by default: each skill costs every turn</li></ul></div>
+      <div class="ac"><h3>Routines</h3><ul><li><b>built in</b> by the module (“check at 22:00”)</li><li><b>added</b> later by you or the agent</li><li>per instance</li></ul></div>
+    </div>
+    <div class="row two">
+      <div class="ac"><h3>Memory</h3><ul><li><b>its own data</b>: what it needs to work</li><li><b>its conversation</b>: everything said to it</li><li><b>long-term</b>: picks a Brain instance to read and write, or none</li></ul></div>
+      <div class="ac"><h3>Reaches the rest through</h3><ul><li>its module's <b>tools</b></li><li><b>events</b> from other modules</li><li>the <b>main agent</b>, which sees everything</li></ul></div>
+    </div>
+  </section>
+
+  <footer>Draft · 10 Nov 2026</footer>
+</main>
+</body>
+</html>

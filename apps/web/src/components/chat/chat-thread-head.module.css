@@ -1,0 +1,11 @@
+.head { display: flex; flex-shrink: 0; align-items: center; gap: 8px; width: 100%; max-width: var(--chat-max, none); margin-inline: auto; padding: 6px var(--space-3); box-sizing: border-box; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: var(--text-sm); }
+.icon { flex-shrink: 0; }
+.name { min-width: 0; overflow: hidden; color: var(--foreground); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.rename { min-width: 0; max-width: 220px; height: 22px; padding: 0 4px; border: 0; border-radius: 5px; outline: 1px solid var(--border-strong); background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.with { flex-shrink: 0; white-space: nowrap; }
+.id { flex-shrink: 0; padding: 1px 6px; border-radius: 6px; background: var(--surface-muted); color: var(--text-secondary); font-family: var(--font-mono, monospace); font-size: var(--text-xs); white-space: nowrap; }
+.said { color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.actions { display: flex; flex-shrink: 0; gap: 2px; margin-left: auto; }
+.action { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: none; color: var(--text-secondary); cursor: pointer; }
+.action:hover { color: var(--foreground); background: var(--control-hover); }
+.action[data-danger]:hover { color: var(--danger); }

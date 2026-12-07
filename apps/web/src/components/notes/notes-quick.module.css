@@ -1,0 +1,16 @@
+/* The quick note: one glass bar near the top of the screen, like Spotlight; the rest of its window is transparent. */
+.quick {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  margin: 12px; padding: 14px 16px; border-radius: 14px;
+  background: color-mix(in oklab, var(--c-121110) 78%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid var(--white-a100);
+  box-shadow: 0 18px 50px var(--black-a550), inset 0 1px 0 var(--white-a060);
+}
+.icon { flex: none; margin-top: 3px; color: var(--peach); }
+.icon:last-child { color: var(--text-muted); margin-top: 5px; }
+.field {
+  flex: 1; min-width: 0; resize: none; border: 0; outline: 0; padding: 0; background: transparent;
+  color: var(--foreground); font: inherit; font-size: var(--text-lg); line-height: 1.4;
+}
+.field::placeholder { color: var(--text-muted); }

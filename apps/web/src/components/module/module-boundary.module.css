@@ -1,0 +1,4 @@
+.failure {
+  margin: 0; padding: 10px 14px; border-radius: 18px; font-size: var(--text-xs);
+  color: var(--rose); background: var(--rose-a080); border: 1px solid var(--rose-a200);
+}

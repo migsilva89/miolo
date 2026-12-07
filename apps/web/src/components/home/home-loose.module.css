@@ -1,0 +1,15 @@
+.loose { display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--white-a920); font: inherit; cursor: inherit; animation: rise .8s cubic-bezier(.2, .8, .2, 1) both; }
+.ring {
+  position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: radial-gradient(circle, var(--white-a070), var(--white-a015));
+  border: 1px solid var(--white-a120);
+  box-shadow: inset 0 1px 0 var(--white-a080), 0 12px 40px -12px var(--black-a700);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  transition: border-color .3s, transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.loose:hover .ring { border-color: var(--white-a220); transform: translateY(-2px); }
+.loose[data-asking] .ring { border-color: var(--white-a220); box-shadow: inset 0 0 18px var(--peach-a100), 0 12px 40px -12px var(--black-a700); }
+.name { font-size: var(--text-sm); font-weight: 500; letter-spacing: -0.01em; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .loose, .ring { animation: none; transition: none; } }

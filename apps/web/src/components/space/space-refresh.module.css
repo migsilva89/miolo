@@ -1,0 +1,4 @@
+.refresh:disabled { cursor: default; }
+.refresh[data-busy] svg { animation: space-refresh-spin .8s linear infinite; }
+@keyframes space-refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .refresh[data-busy] svg { animation: none; } }

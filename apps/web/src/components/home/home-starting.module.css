@@ -1,0 +1,16 @@
+/* Until the home's first data arrives: the dot with the brain's five colours orbiting it, no words. */
+.starting { margin: 0; position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 28px; background: var(--c-060606); transition: opacity .5s ease; -webkit-app-region: drag; }
+.starting[data-leaving] { opacity: 0; pointer-events: none; }
+.orb { position: relative; width: 120px; height: 120px; }
+.core { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff6ea; box-shadow: 0 0 22px 6px rgb(217 180 138 / .35); animation: home-starting-pulse 1.8s ease-in-out infinite; }
+.ring { position: absolute; inset: 0; animation: home-starting-spin 2.4s linear infinite; }
+.ring i { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--orbit); box-shadow: 0 0 12px 2px var(--orbit); opacity: 0; animation: home-starting-orbit 2.4s cubic-bezier(.6, 0, .4, 1) infinite; }
+.ring i[data-area='amber'] { --orbit: #f2c28b; }
+.ring i[data-area='rose'] { --orbit: #f29a9a; animation-delay: -.48s; }
+.ring i[data-area='mint'] { --orbit: #8fe0b4; animation-delay: -.96s; }
+.ring i[data-area='sky'] { --orbit: #8fb8f5; animation-delay: -1.44s; }
+.ring i[data-area='lilac'] { --orbit: #c6a6f5; animation-delay: -1.92s; }
+@keyframes home-starting-spin { to { transform: rotate(360deg); } }
+@keyframes home-starting-pulse { 50% { transform: scale(1.35); box-shadow: 0 0 30px 10px rgb(217 180 138 / .45); } }
+@keyframes home-starting-orbit { 0% { transform: rotate(0deg) translateX(14px) scale(.4); opacity: 0; } 25% { opacity: 1; } 50% { transform: rotate(180deg) translateX(46px) scale(1); opacity: 1; } 100% { transform: rotate(360deg) translateX(14px) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ring, .ring i, .core { animation: none; } .ring i { opacity: .8; } }

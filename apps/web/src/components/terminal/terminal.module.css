@@ -1,0 +1,26 @@
+.strip { display: flex; flex-direction: column; min-height: 0; height: 100%; background: var(--background); }
+.bar { display: flex; align-items: center; gap: 2px; height: 42px; flex-shrink: 0; padding: 0 var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+.tabs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tab {
+  display: inline-flex; flex-shrink: 0; align-items: center; gap: var(--space-2); height: 30px; padding: 0 var(--space-1) 0 var(--space-3); border-radius: 10px;
+  color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer;
+}
+.tab:hover { background: color-mix(in oklab, var(--surface-muted) 60%, transparent); color: var(--foreground); }
+.tab[aria-selected='true'] { background: var(--surface-muted); color: var(--foreground); }
+.tabClose { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; opacity: 0; }
+.tab:hover .tabClose, .tab[aria-selected='true'] .tabClose { opacity: 1; }
+.tabClose:hover { background: var(--surface-raised); color: var(--foreground); }
+.ask { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle); background: color-mix(in oklab, var(--danger) 7%, transparent); }
+.askText { flex: 1; min-width: 0; font-size: var(--text-sm); }
+.none { flex: 1; display: grid; place-items: center; }
+.folder { color: var(--text-muted); font-size: var(--text-xs); }
+.grow { flex: 1; }
+.tool {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.tool:hover { background: var(--surface-muted); color: var(--foreground); }
+.view { flex: 1; min-height: 0; padding: var(--space-2) var(--space-3); }
+.view :global(.xterm) { height: 100%; }
+.view :global(.xterm-viewport) { background: transparent !important; }
+.failure { margin: 0; padding: var(--space-3) var(--space-4); color: var(--danger); font-size: var(--text-sm); }

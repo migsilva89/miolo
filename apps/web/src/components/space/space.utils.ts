@@ -1,0 +1,201 @@
+import { BOT_NO_SPACE } from '@miolo/contracts';
+import { rpc } from '../../services/rpc/rpc.client';
+import { SPACE_TABS, spaceLast } from '../../types/space.types';
+import type { ChatSpaces } from '../../types/chat.types';
+import type * as SpaceTypes from '../../types/space.types';
+import type { BotTarget, InstanceSummary } from '@miolo/contracts';
+import type { ViewAskOptions } from '@miolo/module-kit';
+
+export function spaceWindowBots(space: InstanceSummary, view: SpaceTypes.SpaceView, instances: InstanceSummary[]) {
+  const isLoose = space.id === BOT_NO_SPACE;
+  const bots = isLoose ? space.bots.filter((bot) => bot.id === view.botId) : space.bots;
+  const bot = bots.find((candidate) => candidate.id === view.botId) ?? bots.at(0) ?? null;
+  const managed = isLoose && bot ? instances.filter((other) => bot.spaces.includes(other.id)) : [];
+
+  const isPage = view.pane === 'space';
+  const botPane = view.pane === 'bot' && !(view.botPane === 'new' && isLoose) ? view.botPane ?? 'settings' : null;
+  const isChatShown = bot !== null && view.isChatHidden !== true && !isPage;
+  const isTerminalShown = view.isTerminal === true && !isPage && !(isLoose && !bot);
+  const spaceLabel = isLoose ? 'Without a space' : space.label;
+  const pane = isChatShown || view.pane ? view.pane : 'board';
+
+  const shown = managed.find((candidate) => candidate.id === view.shownSpaceId) ?? managed.at(0) ?? null;
+
+  const isBleed = pane !== 'board' && pane !== 'spaces';
+
+  const isAlone = isLoose && bot === null;
+
+  return { isAlone, isLoose, bots, bot, managed, shown, isPage, isChatShown, isTerminalShown, spaceLabel, pane, botPane, isBleed };
+}
+
+export function spaceWindowPaneClose(isLoose: boolean, isBotless: boolean, isChatShown: boolean, set: (change: Partial<SpaceTypes.SpaceView>) => void) {
+  if (isLoose && isBotless) {
+    return undefined;
+  }
+
+  return () => set(isChatShown ? { pane: null } : { pane: null, isChatHidden: false });
+}
+
+export function spaceWindowKind(space: InstanceSummary | null, view: SpaceTypes.SpaceView | null, instances: InstanceSummary[]) {
+  if (!space || !view) {
+    return 'wide';
+  }
+
+  const { isChatShown, pane } = spaceWindowBots(space, view, instances);
+
+  return isChatShown && pane === null && view.isTerminal !== true ? 'chat' : 'wide';
+}
+
+const SPACE_LAST_KEY = 'miolo.spaceLast';
+
+function spaceLastAll() {
+  try {
+    return spaceLast.parse(JSON.parse(localStorage.getItem(SPACE_LAST_KEY) ?? '{}'));
+  } catch {
+    return spaceLast.parse({});
+  }
+}
+
+export function spaceAskTarget(instances: InstanceSummary[], bot: string | undefined): BotTarget | null {
+  const wanted = bot?.trim().toLowerCase();
+
+  if (!wanted) {
+    return null;
+  }
+
+  const found = instances.flatMap((instance) => instance.bots.map((each) => ({ instanceId: instance.id, bot: each })))
+    .find((entry) => entry.bot.id.toLowerCase() === wanted || entry.bot.name.toLowerCase() === wanted);
+
+  return found ? { instanceId: found.instanceId, botId: found.bot.id } : null;
+}
+
+export function spaceAskOther(instances: InstanceSummary[], text: string, options: ViewAskOptions | undefined, onView: SpaceTypes.SpaceViewSet): boolean {
+  const other = spaceAskTarget(instances, options?.bot);
+
+  if (!other) {
+    return false;
+  }
+
+  void rpc.bots.send({ ...other, text }).catch(() => undefined);
+  onView({
+    ...other,
+    pane: null,
+    isExpanded: false,
+    isChatHidden: false,
+  });
+
+  return true;
+}
+
+export function spaceLastSave(view: SpaceTypes.SpaceView) {
+  const pane = view.pane === 'board' || view.pane === 'web' || view.pane === 'artifacts' || view.pane === 'whiteboards' || view.pane === 'media' ? view.pane : null;
+
+  localStorage.setItem(SPACE_LAST_KEY, JSON.stringify({
+    ...spaceLastAll(),
+    [view.instanceId]: { botId: view.botId, isChatHidden: view.isChatHidden === true, pane, panes: (view.panes ?? []).filter((tab) => tab !== 'bot') },
+  }));
+}
+
+export function spaceLastView(instanceId: string): SpaceTypes.SpaceView {
+  const all = spaceLastAll();
+  const last = Object.hasOwn(all, instanceId) ? all[instanceId] : null;
+
+  return {
+    instanceId,
+    botId: last?.botId ?? null,
+    pane: last ? last.pane : 'board',
+    panes: last?.panes ?? [],
+    isExpanded: false,
+    isChatHidden: last ? last.isChatHidden : true,
+  };
+}
+
+export function spaceTabOf(pane: SpaceTypes.SpacePane | null): SpaceTypes.SpaceTab | null {
+  if (pane === 'media') {
+    return 'artifacts';
+  }
+
+  return SPACE_TABS.find((tab) => tab === pane) ?? null;
+}
+
+export function spaceTabsOpen(view: SpaceTypes.SpaceView, pane: SpaceTypes.SpacePane | null): SpaceTypes.SpaceTab[] {
+  const open = view.panes ?? [];
+  const shown = spaceTabOf(pane);
+
+  return shown === null || open.includes(shown) ? open : [...open, shown];
+}
+
+export function spaceTabOpen(view: SpaceTypes.SpaceView, pane: SpaceTypes.SpacePane | null, next: SpaceTypes.SpacePane): Partial<SpaceTypes.SpaceView> {
+  const open = spaceTabsOpen(view, pane);
+  const tab = spaceTabOf(next);
+
+  return { pane: next, panes: tab === null || open.includes(tab) ? open : [...open, tab] };
+}
+
+export function spaceTabClose(
+  view: SpaceTypes.SpaceView,
+  pane: SpaceTypes.SpacePane | null,
+  tab: SpaceTypes.SpaceTab,
+  isChatShown: boolean,
+): Partial<SpaceTypes.SpaceView> {
+  const open = spaceTabsOpen(view, pane);
+  const at = open.indexOf(tab);
+  const left = open.filter((candidate) => candidate !== tab);
+  const botPane = tab === 'bot' ? null : view.botPane;
+
+  if (left.length === 0) {
+    const closed = { pane: null, panes: [], botPane };
+
+    return isChatShown ? closed : { ...closed, isChatHidden: false };
+  }
+
+  if (spaceTabOf(pane) !== tab) {
+    return { panes: left, botPane };
+  }
+
+  return { panes: left, botPane, pane: left[Math.max(0, at - 1)] ?? null };
+}
+
+export function spaceTabPane(tab: SpaceTypes.SpaceTab, pane: SpaceTypes.SpacePane | null): SpaceTypes.SpacePane {
+  return tab === 'artifacts' && pane === 'media' ? 'media' : tab;
+}
+
+export function spaceChatSpaces(
+  { isLoose, managed, pane, shown }: { isLoose: boolean; managed: InstanceSummary[]; pane: SpaceTypes.SpaceView['pane']; shown: InstanceSummary | null },
+  set: (change: Partial<SpaceTypes.SpaceView>) => void,
+): ChatSpaces | undefined {
+  if (!isLoose || managed.length === 0) {
+    return undefined;
+  }
+
+  const shownId = pane === 'spaces' ? shown?.id ?? null : null;
+
+  return {
+    managed,
+    shownId,
+    onShow: (shownSpaceId) => set(shownSpaceId === shownId ? { pane: null } : { pane: 'spaces', shownSpaceId }),
+  };
+}
+
+const spaceBoardRunners = new Map<string, SpaceTypes.SpaceBoardRunner>();
+
+export function spaceBoardRunner(instanceId: string): SpaceTypes.SpaceBoardRunner {
+  const known = spaceBoardRunners.get(instanceId);
+
+  if (known) {
+    return known;
+  }
+
+  const runner: SpaceTypes.SpaceBoardRunner = {
+    work: null,
+    run: async (tool: string, input?: Record<string, string | number | boolean>) => (runner.work ? runner.work(tool, input) : { status: 'failed', reason: 'The Board is not open.' }),
+  };
+
+  spaceBoardRunners.set(instanceId, runner);
+
+  return runner;
+}
+
+export function spaceBoardWork(instanceId: string, work: SpaceTypes.SpaceBoardRunner['work']): void {
+  spaceBoardRunner(instanceId).work = work;
+}

@@ -1,0 +1,15 @@
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px;
+  border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text-secondary);
+  font: inherit; font-size: var(--text-xs); font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.chip:hover, .chip[data-state='open'] { background: var(--control-hover); color: var(--foreground); }
+.panel { display: grid; gap: var(--space-2); min-width: 240px; max-width: 320px; }
+.title { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: center; gap: var(--space-2); min-height: 28px; font-size: var(--text-sm); }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.when { flex: none; color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.skip { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--text-secondary); cursor: pointer; }
+.skip:hover { background: var(--control-hover); color: var(--foreground); }

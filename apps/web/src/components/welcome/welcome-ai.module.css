@@ -1,0 +1,47 @@
+/* The AI step: the bots' faces asleep until an AI is connected, one compact row per main provider, then the others and the model. */
+.faces { display: flex; justify-content: center; align-items: flex-end; gap: 18px; height: 56px; margin-bottom: var(--space-5); }
+.face { display: flex; animation: welcome-ai-pop 520ms cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: 120ms; }
+.face:nth-child(2) { animation-delay: 180ms; }
+.face:nth-child(3) { animation-delay: 240ms; }
+.face:nth-child(4) { animation-delay: 300ms; }
+.face:nth-child(5) { animation-delay: 360ms; }
+.face:nth-child(6) { animation-delay: 420ms; }
+.faces[data-awake] .face { animation: welcome-ai-hop 560ms var(--ease-standard) both; animation-name: welcome-ai-hop; }
+.faces[data-awake] .face:nth-child(2) { animation-delay: 70ms; }
+.faces[data-awake] .face:nth-child(3) { animation-delay: 140ms; }
+.faces[data-awake] .face:nth-child(4) { animation-delay: 210ms; }
+.faces[data-awake] .face:nth-child(5) { animation-delay: 280ms; }
+.faces[data-awake] .face:nth-child(6) { animation-delay: 350ms; }
+@keyframes welcome-ai-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-12px) scale(1.08); } 70% { transform: translateY(0) scale(.96); } }
+.rows, .others, .model { width: min(560px, 100%); margin-inline: auto; }
+.rows { flex-shrink: 0; display: grid; overflow: hidden; border: 1px solid var(--c-2a2622); border-radius: 16px; background: var(--c-121110); }
+.row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 18px; }
+.row + .row { border-top: 1px solid var(--white-a050); }
+.text { display: grid; gap: 2px; min-width: 0; margin-right: auto; }
+.text b, .model b { display: block; font-size: 15px; font-weight: 600; }
+.text small, .model small { display: block; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.text .waiting { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.waiting a { color: var(--text-muted); text-decoration: underline; }
+.waiting a:hover { color: var(--foreground); }
+.spin { flex-shrink: 0; width: 10px; height: 10px; border: 1.5px solid var(--c-3a3730); border-top-color: var(--foreground); border-radius: 50%; animation: welcome-ai-spin .8s linear infinite; }
+@keyframes welcome-ai-spin { to { transform: rotate(360deg); } }
+.logo, .logoSmall { display: grid; place-items: center; flex-shrink: 0; background: var(--c-1c1916); }
+.logo { width: 36px; height: 36px; border-radius: 11px; }
+.logoSmall { width: 30px; height: 30px; border-radius: 9px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--c-5fc4a4-a350); border-radius: 999px; color: var(--c-5fc4a4); font-size: 11px; }
+.others { flex-shrink: 0; overflow: hidden; border: 1px solid var(--c-2a2622); border-radius: 16px; }
+.others > .other:last-child { border-bottom: 0; }
+.other { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--white-a050); font-size: var(--text-sm); }
+.other b { font-weight: 500; }
+.other > :last-child { margin-left: auto; }
+.model { flex-shrink: 0; display: flex; align-items: center; gap: 14px; box-sizing: border-box; min-height: 62px; padding: 12px 18px; border: 1px solid var(--c-2a2622); border-radius: 16px; background: var(--c-121110); }
+.model > span:nth-child(2) { min-width: 0; margin-right: auto; }
+.info { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--white-a060); color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+.error { margin: 0; color: var(--danger); font-size: var(--text-sm); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .faces[data-awake] .face { animation: none; } .spin { animation-duration: 2.4s; } }
+@keyframes welcome-ai-pop { from { opacity: 0; transform: scale(.3) translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .face { animation: none; } }
+.row { animation: welcome-ai-rise .6s cubic-bezier(.2, .9, .3, 1) both; animation-delay: 320ms; }
+.row + .row { animation-delay: 400ms; }
+@keyframes welcome-ai-rise { from { opacity: 0; transform: translateX(-10px); } }
+@media (prefers-reduced-motion: reduce) { .row { animation: none; } }

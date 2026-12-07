@@ -1,0 +1,7 @@
+.tabs { display: flex; flex: none; gap: var(--space-1); }
+.tab {
+  padding: 5px 10px; border: 0; border-radius: var(--radius-control);
+  background: none; color: var(--text-muted); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+}
+.tab:hover { color: var(--foreground); }
+.tab[aria-selected='true'] { background: var(--control-active); color: var(--foreground); }

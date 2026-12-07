@@ -1,0 +1,20 @@
+/* A small live view of the bot's browser, floating over the space while the Web pane is closed. The page in the middle is the native view; the head and the foot stay outside it so they always take clicks. */
+.root { position: absolute; right: var(--float-right); top: var(--float-top); z-index: 20; width: 280px; overflow: hidden; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); box-shadow: var(--shadow-floating); animation: floatIn var(--duration-spring) var(--ease-spring); animation-name: floatIn; }
+.root[data-resizing] { user-select: none; }
+@keyframes floatIn { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+.head { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 6px 0 10px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: var(--text-xs); cursor: grab; touch-action: none; }
+.root[data-resizing] .head { cursor: grabbing; }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; color: var(--success); font-size: 11px; }
+.live::before { width: 6px; height: 6px; border-radius: 50%; background: currentcolor; animation: livePulse 1.4s ease-in-out infinite; content: ''; }
+.live[data-waiting] { color: var(--text-secondary); }
+.live[data-waiting]::before { animation: none; }
+.live[data-done] { color: var(--text-muted); }
+.live[data-done]::before { animation: none; }
+@keyframes livePulse { 50% { opacity: .3; } }
+.tool { display: grid; flex-shrink: 0; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+.tool:hover { background: var(--surface-muted); color: var(--foreground); }
+.page { display: block; width: 100%; height: 158px; padding: 0; border: 0; background: var(--c-151515); cursor: pointer; }
+.foot { margin: 0; padding: var(--space-2) 10px; overflow: hidden; color: var(--text-secondary); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .root, .live::before { animation: none; } }

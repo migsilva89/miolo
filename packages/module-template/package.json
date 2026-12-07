@@ -1,0 +1,26 @@
+{
+  "name": "@miolo/module-template",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./module": "./module.ts",
+    "./settings": "./settings.ts",
+    "./state": "./state.ts",
+    "./tools": "./tools.ts",
+    "./results": "./results.tsx",
+    "./card": "./card.tsx",
+    "./board": "./board.tsx",
+    "./peek": "./peek.tsx"
+  },
+  "dependencies": {
+    "@miolo/module-kit": "workspace:*",
+    "zod": "^4.1.12",
+    "@miolo/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0"
+  }
+}

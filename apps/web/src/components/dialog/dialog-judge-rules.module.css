@@ -1,0 +1,7 @@
+.rules { display: grid; gap: var(--space-3); }
+.title { margin: 0; font-size: var(--text-sm); font-weight: 500; }
+.when { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
+.behavior { flex: none; color: var(--text-secondary); font-size: var(--text-xs); }
+.icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--text-secondary); cursor: pointer; }
+.icon:hover { background: var(--white-a060); color: var(--foreground); }
+.icon[data-danger]:hover { color: var(--danger); }

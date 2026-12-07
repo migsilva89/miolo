@@ -1,0 +1,50 @@
+.window { --base-w: 88vw; --base-h: 88dvh; --min-w: 720px; --min-h: 520px; --gap: 64px;
+  /* A chat alone takes 64% of the screen; everything else (Board, settings) 88%. A size dragged by the owner is kept. */
+  width: min(calc(100vw - var(--gap)), max(var(--min-w), var(--space-w, var(--base-w)))); height: min(calc(100dvh - var(--gap)), max(var(--min-h), var(--space-h, var(--base-h))));
+  max-height: none; display: flex; flex-direction: column; overflow: hidden;
+  transition: width var(--duration-spring) var(--ease-spring), height var(--duration-spring) var(--ease-spring); }
+.window[data-size='chat'] { --base-w: 64vw; }
+.window[data-resizing] { transition: none; user-select: none; }
+.window[data-resizing] iframe { pointer-events: none; }
+.window[data-expanded] { width: calc(100vw - var(--space-6)); height: calc(100dvh - var(--space-6)); }
+.body { flex: 1; min-height: 0; padding: 0; display: flex; }
+/* Miolo keeps the Board's frame: whatever a module paints on its outer element is clipped to the 34 px shell. The shell fills
+   the pane and passes that height on, so a Board sized to 100 % still fills it and a shorter one still reaches the bottom. */
+.shell { display: flex; flex: 1 0 0; flex-direction: column; border-radius: var(--radius-surface); overflow: clip; }
+.shell > * { flex-grow: 1; }
+.bar { display: flex; align-items: center; gap: 2px; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); min-height: 52px; }
+.title { display: inline-flex; align-items: center; gap: 8px; padding: 0 var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.botName { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.botName:hover { background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.botName[aria-pressed='true'] { background: var(--control-active); }
+.model { display: inline-flex; align-items: center; }
+.model[data-shown] > button { background: var(--control-active); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--border); }
+.grow { flex: 1; }
+.divider { width: 1px; height: 18px; background: var(--border); margin: 0 var(--space-1); }
+.tool { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.tool:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.tool[aria-pressed='true'] { background: var(--control-active); color: var(--foreground); }
+.layout { container-type: inline-size; display: flex; flex: 1; min-width: 0; min-height: 0; }
+.chat, .pane, .paneOnly { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: var(--space-4) var(--space-5); box-sizing: border-box; }
+.pane, .paneOnly { padding: 0; }
+.chat { --chat-edge: var(--space-5); position: relative; flex: 1; min-width: 320px; animation: chatIn var(--duration-spring) var(--ease-spring); animation-name: chatIn; }
+.chat:last-child { --chat-max: 760px; }
+.pane, .paneOnly, .page { animation: paneIn var(--duration-spring) var(--ease-spring); animation-name: paneIn; }
+@keyframes chatIn { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes paneIn { from { opacity: 0; transform: translateX(16px); } }
+.pane { flex: 1 1 0; min-width: 360px; background: var(--window-side); }
+.botTab { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; padding: var(--space-4) var(--space-5); overflow-y: auto; box-sizing: border-box; }
+.botTab > * { flex-shrink: 0; }
+/* A saved width shrinks with the window once the chat is at its minimum; the pane stops at 360 pixels. */
+.pane[data-sized] { flex: 0 1 var(--pane-w); }
+.paneOnly, .pane { overflow: hidden; }
+/* A 1px line with a clear 5px grab border each side, so the browser's native page can leave a hole for all of it (data-browser-mask). */
+.handle { position: relative; z-index: 1; flex-shrink: 0; box-sizing: content-box; width: 1px; margin: 0 -5px; padding: 0; border: 0 solid transparent; border-inline-width: 5px;
+  background: var(--border-subtle); background-clip: padding-box; cursor: col-resize; outline: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+.handle:hover, .handle:focus-visible, .handle:active { background-color: var(--border-strong); }
+.paneOnly { --window-side: var(--window); flex: 1; }
+.page { display: flex; flex: 1; min-width: 0; min-height: 0; }
+.empty { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+@media (prefers-reduced-motion: reduce) { .window { transition: none; } .chat, .pane, .paneOnly, .page { animation: none; } }
+.paneOnly > *, .pane > * { flex-shrink: 0; }

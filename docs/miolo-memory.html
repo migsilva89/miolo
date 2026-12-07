@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miolo — how memory flows</title>
+<style>
+  :root { --bg:#070707; --line:#242424; --soft:#1b1b1b; --text:#ece9e4; --sec:#a8a39c; --muted:#6c6762;
+          --amber:#f2c28b; --green:#8fe0b4; --blue:#9fb6f0; --violet:#c3a6f2; --red:#f28b8b; --pink:#f2a6c8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content:""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(900px 480px at 50% -140px, rgb(242 194 139 / .1), transparent 70%); }
+  main { position: relative; max-width: 1080px; margin: 0 auto; padding: 64px 32px 80px; }
+  .hero { text-align: center; margin-bottom: 56px; }
+  .hero h1 { margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -.03em; line-height: 1.08; }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p { margin: 14px auto 0; max-width: 560px; color: var(--sec); font-size: 17px; }
+
+  .scene { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; padding: 36px; margin-bottom: 22px;
+           border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(180deg, #121212, #0c0c0c); break-inside: avoid; }
+  .scene.flip { grid-template-columns: 1.25fr 1fr; }
+  .scene.flip .words { order: 2; }
+  .step { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(242 194 139 / .12); color: var(--amber); font-weight: 600; font-size: 13px; }
+  .words h2 { margin: 14px 0 10px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+  .words p { margin: 0 0 10px; color: var(--sec); font-size: 15.5px; }
+  .words .means { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #0a0a0a; border: 1px solid var(--soft); font-size: 14px; color: var(--sec); }
+  .words .means b { color: var(--text); font-weight: 600; }
+  .art { display: grid; place-items: center; min-height: 300px; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: Inter, -apple-system, system-ui, sans-serif; }
+
+  .end { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; }
+  .ex { padding: 16px; border-radius: 18px; background: #101010; border: 1px solid var(--line); }
+  .ex h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .ex p { margin: 0; color: var(--sec); font-size: 13.5px; }
+  .ex .note { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgb(242 194 139 / .07); border: 1px solid rgb(242 194 139 / .18); color: #efe2d0; font-size: 12.5px; }
+  .open { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; width: 100%; }
+  .open li { padding: 14px 16px; border-radius: 16px; background: #101010; border: 1px solid var(--line); color: var(--sec); font-size: 14px; }
+  .open li b { color: var(--text); }
+  @media print { @page { size: 1180px 1700px; margin: 0; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } body::before { position: absolute; } .scene { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>Bots remember their chat.<br><em>Memory stores</em> remember for good.</h1>
+    <p>How memory works in Miolo, in six pictures. Draft.</p>
+  </div>
+
+  <section class="scene">
+    <div class="words">
+      <span class="step">1</span>
+      <h2>A card can have a bot.</h2>
+      <p>You open a card and talk to its bot. The bot looks after that card: the Jira bot knows tickets, the Machines bot knows disks.</p>
+      <p>Each bot keeps <b>its own chat</b>. Close the app, come back tomorrow, the chat is still there.</p>
+      <div class="means"><b>Words:</b> bot = the agent inside a card. Chat = everything you and that bot said.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 260"><g font-size="13" text-anchor="middle">
+        <g transform="translate(20,20)"><rect width="180" height="90" rx="16" fill="#141414" stroke="#2a3346"/><text x="90.0" y="43.0" fill="#ece9e4">🎫 Jira card</text><text x="90.0" y="61.0" font-size="11" fill="#6c6762">its bot: tickets</text></g>
+        <g transform="translate(240,20)"><rect width="180" height="90" rx="16" fill="#141414" stroke="#2a3346"/><text x="90.0" y="43.0" fill="#ece9e4">🖥 Machines card</text><text x="90.0" y="61.0" font-size="11" fill="#6c6762">its bot: disks</text></g>
+        <g transform="translate(20,150)"><rect width="180" height="90" rx="16" fill="#141414" stroke="#2a2a2a"/><text x="90.0" y="43.0" fill="#ece9e4">💬 Jira chat</text><text x="90.0" y="61.0" font-size="11" fill="#6c6762">kept by the Jira bot</text></g>
+        <g transform="translate(240,150)"><rect width="180" height="90" rx="16" fill="#141414" stroke="#2a2a2a"/><text x="90.0" y="43.0" fill="#ece9e4">💬 Machines chat</text><text x="90.0" y="61.0" font-size="11" fill="#6c6762">kept by the Machines bot</text></g>
+      </g><g stroke="#3a3530" stroke-width="1.5"><path d="M110 110 V150"/><path d="M330 110 V150"/></g></svg>
+    </div>
+  </section>
+
+  <section class="scene flip">
+    <div class="words">
+      <span class="step">2</span>
+      <h2>Three kinds of memory.</h2>
+      <p><b style="color:var(--blue)">Chat</b> — what you said to one bot. Gets summarised when it grows.</p>
+      <p><b style="color:var(--green)">Card data</b> — what the card needs to work: tickets already seen, last disk reading. Changes every day.</p>
+      <p><b style="color:var(--amber)">Memory store</b> — decisions and why, kept for good. Any bot can read it.</p>
+      <div class="means"><b>Rule:</b> facts that change every day are card data. Decisions and their reasons go to a memory store.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 240"><g font-size="13" text-anchor="middle">
+        <g transform="translate(10,20)"><rect width="200" height="90" rx="16" fill="#141414" stroke="#2a3346"/><text x="100.0" y="43.0" fill="#ece9e4">💬 chat</text><text x="100.0" y="61.0" font-size="11" fill="#6c6762">one per bot</text></g>
+        <g transform="translate(230,20)"><rect width="200" height="90" rx="16" fill="#141414" stroke="#24382e"/><text x="100.0" y="43.0" fill="#ece9e4">▤ card data</text><text x="100.0" y="61.0" font-size="11" fill="#6c6762">one per card</text></g>
+        <g transform="translate(110,140)"><rect width="220" height="90" rx="16" fill="#17130e" stroke="#4a3a24"/><text x="110.0" y="43.0" fill="#f2c28b">◉ memory store</text><text x="110.0" y="61.0" font-size="11" fill="#6c6762">for good · shared by bots</text></g>
+      </g></svg>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="words">
+      <span class="step">3</span>
+      <h2>A memory store is a plug.</h2>
+      <p>Miolo does not decide where long memory lives. You plug in the store you want, as a module.</p>
+      <p>A folder of markdown notes (an Obsidian vault, for example). A vector database. Several at once. Or none.</p>
+      <div class="means"><b>In the app:</b> any module that can <b>search</b>, <b>read</b> and <b>save</b> notes is a memory store. Each bot is told which store it uses.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 260"><g font-size="13" text-anchor="middle">
+        <g transform="translate(130,10)"><rect width="180" height="70" rx="16" fill="#17130e" stroke="#4a3a24"/><text x="90.0" y="33.0" fill="#f2c28b">🔌 memory store</text><text x="90.0" y="51.0" font-size="11" fill="#6c6762">search · read · save</text></g>
+        <g transform="translate(0,170)"><rect width="135" height="80" rx="16" fill="#141414" stroke="#2a2a2a"/><text x="67.5" y="38.0" fill="#ece9e4">📁 markdown</text><text x="67.5" y="56.0" font-size="11" fill="#6c6762">Obsidian, a notes folder</text></g>
+        <g transform="translate(152,170)"><rect width="135" height="80" rx="16" fill="#141414" stroke="#2a2a2a"/><text x="67.5" y="38.0" fill="#ece9e4">🧮 vector DB</text><text x="67.5" y="56.0" font-size="11" fill="#6c6762">search by meaning</text></g>
+        <g transform="translate(304,170)"><rect width="135" height="80" rx="16" fill="#141414" stroke="#2a2a2a"/><text x="67.5" y="38.0" fill="#ece9e4">∅ none</text><text x="67.5" y="56.0" font-size="11" fill="#6c6762">bots only chat</text></g>
+      </g><g stroke="#3a3530" stroke-width="1.5" fill="none"><path d="M220 80 C 220 130, 67 130, 67 170"/><path d="M220 80 V170"/><path d="M220 80 C 220 130, 371 130, 371 170"/></g></svg>
+    </div>
+  </section>
+
+  <section class="scene flip">
+    <div class="words">
+      <span class="step">4</span>
+      <h2>A chat becomes a note.</h2>
+      <p>You ask the Jira bot why a ticket is blocked. The answer is in its chat.</p>
+      <p>Later the chat is <b>distilled</b>: what is worth keeping becomes one short note in the memory store.</p>
+      <p>Next week the Agenda bot reads that note. It already knows.</p>
+      <div class="means"><b>Words:</b> distil = read a chat, keep only the decisions and why, as a note.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 460 280">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3a3530"/></marker></defs>
+        <g stroke="#3a3530" stroke-width="1.5" fill="none" marker-end="url(#a)"><path d="M150 60 H200"/><path d="M335 60 C 410 60, 410 210, 335 220"/><path d="M200 220 H150"/></g>
+        <g font-size="12.5" text-anchor="middle">
+          <g transform="translate(10,25)"><rect width="140" height="70" rx="16" fill="#141414" stroke="#2a3346"/><text x="70.0" y="33.0" fill="#ece9e4">💬 Jira bot</text><text x="70.0" y="51.0" font-size="11" fill="#6c6762">you ask why</text></g>
+          <g transform="translate(200,25)"><rect width="135" height="70" rx="16" fill="#141414" stroke="#2a2a2a"/><text x="67.5" y="33.0" fill="#ece9e4">⏳ distil</text><text x="67.5" y="51.0" font-size="11" fill="#6c6762">keep what lasts</text></g>
+          <g transform="translate(200,185)"><rect width="135" height="70" rx="16" fill="#17130e" stroke="#4a3a24"/><text x="67.5" y="33.0" fill="#f2c28b">◉ note</text><text x="67.5" y="51.0" font-size="11" fill="#6c6762">in the store</text></g>
+          <g transform="translate(10,185)"><rect width="140" height="70" rx="16" fill="#141414" stroke="#2a3346"/><text x="70.0" y="33.0" fill="#ece9e4">💬 Agenda bot</text><text x="70.0" y="51.0" font-size="11" fill="#6c6762">reads the note</text></g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="words">
+      <span class="step">5</span>
+      <h2>Same pattern, every bot.</h2>
+      <p>You ask a bot. What lasts becomes a note.</p>
+    </div>
+    <div class="art">
+      <div class="grid4">
+        <div class="ex"><h3>🎫 Jira bot</h3><p>“Why is this ticket blocked?”</p><div class="note">Waiting for the new API; the old one is being retired.</div></div>
+        <div class="ex"><h3>📅 Agenda bot</h3><p>“Why did I move the review?”</p><div class="note">Reviews are on Thursdays, after the release.</div></div>
+        <div class="ex"><h3>👥 People bot</h3><p>“What did I agree with the designer?”</p><div class="note">Designer owns the icons; drafts by the 20th.</div></div>
+        <div class="ex"><h3>🖥 Machines bot</h3><p>“Why did the disk fill up?”</p><div class="note">Backups were never pruned; keep 7 days.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene flip">
+    <div class="words">
+      <span class="step">6</span>
+      <h2>Each computer is its own Miolo.</h2>
+      <p>The home Mac runs one Miolo, the work PC another. Each has its own cards, bots, chats and memory stores.</p>
+      <p>They share nothing but module <b>code</b>. A note made at work never reaches home.</p>
+      <div class="means"><b>Example:</b> home uses a markdown folder; work uses a vector database of the team's notes. Same Miolo, different plugs.</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 280"><g font-size="12.5" text-anchor="middle">
+        <g transform="translate(10,10)"><rect width="190" height="260" rx="20" fill="#101010" stroke="#2a2a2a"/><text x="95" y="32" fill="#ece9e4">🏠 home Mac</text></g>
+        <g transform="translate(240,10)"><rect width="190" height="260" rx="20" fill="#101010" stroke="#2a2a2a"/><text x="95" y="32" fill="#ece9e4">🏢 work PC</text></g>
+        <g transform="translate(30,55)"><rect width="150" height="50" rx="16" fill="#141414" stroke="#2a3346"/><text x="75.0" y="23.0" fill="#ece9e4">💬 Machines bot</text><text x="75.0" y="41.0" font-size="11" fill="#6c6762"></text></g>
+        <g transform="translate(30,115)"><rect width="150" height="50" rx="16" fill="#141414" stroke="#2a3346"/><text x="75.0" y="23.0" fill="#ece9e4">💬 Agenda bot</text><text x="75.0" y="41.0" font-size="11" fill="#6c6762"></text></g>
+        <g transform="translate(30,190)"><rect width="150" height="62" rx="16" fill="#17130e" stroke="#4a3a24"/><text x="75.0" y="29.0" fill="#f2c28b">📁 markdown</text><text x="75.0" y="47.0" font-size="11" fill="#6c6762">your notes</text></g>
+        <g transform="translate(260,55)"><rect width="150" height="50" rx="16" fill="#141414" stroke="#2a3346"/><text x="75.0" y="23.0" fill="#ece9e4">💬 Jira bot</text><text x="75.0" y="41.0" font-size="11" fill="#6c6762"></text></g>
+        <g transform="translate(260,115)"><rect width="150" height="50" rx="16" fill="#141414" stroke="#2a3346"/><text x="75.0" y="23.0" fill="#ece9e4">💬 People bot</text><text x="75.0" y="41.0" font-size="11" fill="#6c6762"></text></g>
+        <g transform="translate(260,190)"><rect width="150" height="62" rx="16" fill="#0e1317" stroke="#24324a"/><text x="75.0" y="29.0" fill="#9fb6f0">🧮 vector DB</text><text x="75.0" y="47.0" font-size="11" fill="#6c6762">team notes</text></g>
+      </g><path d="M205 140 H235" stroke="#f28b8b" stroke-width="1.5"/><text x="220" y="133" font-size="14" fill="#f28b8b" text-anchor="middle">✕</text></svg>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="words">
+      <span class="step">7</span>
+      <h2>Still to decide.</h2>
+      <p>None of these change how it is built. They can wait until the first memory store module.</p>
+    </div>
+    <div class="art">
+      <ul class="open">
+        <li><b>When to distil.</b> Every night, when you press a button, or when the bot thinks it learned something?</li>
+        <li><b>Who approves a note.</b> Saved at once, or shown to you first?</li>
+        <li><b>What a bot reads.</b> The whole store, or only notes about its card?</li>
+        <li><b>Order.</b> First memory store right after bots, or after the Machines card?</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="end">Draft · 10 Nov 2026 · design in .agents/references/architecture.md, “Memory”</p>
+</main>
+</body>
+</html>

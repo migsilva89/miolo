@@ -1,0 +1,16 @@
+.column { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.topWrap { position: relative; display: flex; flex: 1; flex-direction: column; height: 100%; min-height: 0; }
+.column .topWrap { height: auto; }
+.top { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-height: 0; padding: var(--space-4) var(--space-5); overflow: auto; box-sizing: border-box; }
+.top[data-bleed] { gap: 0; padding: 0; overflow: hidden; }
+/* The pane's tools float in its top-right corner (36px: their 30px buttons, padding and border), so a pane without a
+   header of its own starts below them and no Board, whatever its module, can put anything under them. */
+.top[data-corner]:not([data-bleed]) { padding-top: calc(var(--space-2) * 2 + 36px); }
+.top > * { flex-shrink: 0; }
+.top[data-bleed] > * { flex-shrink: 1; min-height: 0; }
+.bottom { flex-shrink: 0; min-height: 0; }
+.full { height: 100%; min-height: 0; }
+/* The line is the divider itself; its grab area is a clear border below it. The browser's native page leaves a hole for it (data-browser-mask). */
+.divider { position: relative; z-index: 1; flex-shrink: 0; box-sizing: content-box; height: 1px; margin: 0 0 -10px; padding: 0; border: 0; border-bottom: 10px solid transparent;
+  background: var(--border-subtle); background-clip: padding-box; cursor: row-resize; touch-action: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+.divider:hover, .divider:active { background-color: var(--border-strong); }

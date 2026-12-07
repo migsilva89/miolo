@@ -1,0 +1,2 @@
+.face { display: block; flex: none; overflow: visible; transition: opacity var(--duration-standard) var(--ease-standard); }
+.face[data-mood='asleep'] { opacity: .55; }

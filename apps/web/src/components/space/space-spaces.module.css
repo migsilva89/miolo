@@ -1,0 +1,7 @@
+.root { display: flex; flex-direction: column; gap: var(--space-4); min-height: 0; }
+.head { display: flex; align-items: baseline; gap: var(--space-3); min-width: 0; }
+.name { margin: 0; font-size: var(--text-lg); font-weight: 600; letter-spacing: -.02em; }
+.reason { min-width: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; text-overflow: ellipsis; }
+.open { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; flex-shrink: 0; padding: 0; border: 0; background: none; color: var(--peach); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.open:hover { text-decoration: underline; }
+

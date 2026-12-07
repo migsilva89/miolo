@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miolo's first run, drawn simply</title>
+<style>
+  :root { --bg:#070707; --line:#242424; --soft:#1b1b1b; --text:#ece9e4; --sec:#a8a39c; --muted:#6c6762;
+          --amber:#f2c28b; --green:#8fe0b4; --blue:#9fb6f0; --violet:#c3a6f2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content:""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(900px 480px at 50% -140px, rgb(242 194 139 / .1), transparent 70%); }
+  main { position: relative; max-width: 1100px; margin: 0 auto; padding: 56px 28px 80px; }
+  .hero { text-align: center; margin-bottom: 40px; }
+  .hero h1 { margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p { margin: 12px auto 0; max-width: 620px; color: var(--sec); font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 30px; } }
+  figure { margin: 0; }
+  figcaption { margin: 12px 4px 0; color: var(--sec); font-size: 14px; }
+  figcaption b { color: var(--text); font-weight: 600; }
+  /* a window */
+  .win { position: relative; aspect-ratio: 4 / 3.3; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+         background: radial-gradient(420px 260px at 50% 55%, #1c160f, #0a0a0a 70%); }
+  .dots { position: absolute; top: 12px; left: 14px; display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2a; }
+  .progress { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .progress i { width: 22px; height: 4px; border-radius: 4px; background: #2a2622; }
+  .progress i.on { background: var(--amber); }
+  .sheet { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 70%; padding: 18px 20px 16px;
+           border-radius: 20px; background: rgb(18 15 12 / .9); border: 1px solid rgb(242 194 139 / .22); }
+  .step { font-size: 11px; color: var(--amber); letter-spacing: .04em; text-transform: uppercase; }
+  .sheet h2 { margin: 6px 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .sheet p { margin: 0 0 14px; color: var(--sec); font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid #2c2824; background: #121110; font-size: 13px; }
+  .opt.sel { border-color: var(--amber); background: #1c160f; }
+  .opt small { color: var(--muted); }
+  .badge { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; background: #221d18; color: var(--amber); }
+  .field { margin-top: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid #2c2824; background: #0d0c0b; color: var(--sec); font-size: 13px; }
+  .field b { color: var(--text); font-weight: 500; }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .skip { color: var(--muted); font-size: 12px; }
+  .btn { padding: 8px 16px; border-radius: 999px; background: #efe9e1; color: #111; font-size: 13px; font-weight: 600; }
+  .face { width: 34px; height: 34px; border-radius: 50%; background: var(--green); position: relative; }
+  .face::before, .face::after { content:""; position: absolute; top: 12px; width: 4px; height: 6px; border-radius: 2px; background: #10241a; }
+  .face::before { left: 11px; } .face::after { right: 11px; }
+  .faces { display: flex; gap: 8px; align-items: center; }
+  .faces span { width: 22px; height: 22px; border-radius: 50%; opacity: .5; }
+  .done svg { width: 100%; height: 100%; }
+  .note { margin: 40px auto 0; max-width: 760px; padding: 16px 18px; border: 1px solid var(--soft); border-radius: 16px; background: #0b0b0b; color: var(--sec); font-size: 14px; }
+  .note b { color: var(--text); }
+  .end { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>The first time Miolo opens:<br><em>four steps</em>, then your brain.</h1>
+    <p>Miolo starts empty. A short welcome connects a model, adds the first card and makes the first bot. It never shows again.</p>
+  </div>
+
+  <div class="grid">
+    <figure>
+      <div class="win">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="progress"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="sheet">
+          <span class="step">Step 1 of 4</span>
+          <h2>Connect a model</h2>
+          <p>Your bots think with it. You sign in with your own account; nothing is shared.</p>
+          <div class="row">
+            <span class="opt sel"><span class="badge">A</span>Anthropic <small>Claude</small></span>
+            <span class="opt"><span class="badge">O</span>OpenAI <small>ChatGPT</small></span>
+          </div>
+          <div class="actions"><span class="skip">Skip for now</span><span class="btn">Sign in</span></div>
+        </div>
+      </div>
+      <figcaption><b>1. A model.</b> The same sign-in as in General settings, so the bots can answer.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="win">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="progress"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="sheet">
+          <span class="step">Step 2 of 4</span>
+          <h2>Add your first card</h2>
+          <p>A card is one thing Miolo looks after. You can add more later with +.</p>
+          <div class="row">
+            <span class="opt sel"><span class="badge">⑂</span>GitHub</span>
+            <span class="opt"><span class="badge">✎</span>Notes</span>
+            <span class="opt"><span class="badge">☺</span>Hello</span>
+          </div>
+          <div class="field">GitHub · <b>Found octocat on this computer.</b> &nbsp;Use it</div>
+          <div class="actions"><span class="skip">Skip for now</span><span class="btn">Add card</span></div>
+        </div>
+      </div>
+      <figcaption><b>2. A card.</b> Picked from the installed modules, and connected on the spot (sign in, token, or an account found here).</figcaption>
+    </figure>
+
+    <figure>
+      <div class="win">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="sheet">
+          <span class="step">Step 3 of 4</span>
+          <h2>Make its first bot</h2>
+          <p>A bot looks after the card, with the card’s tools. It saves things only when you ask.</p>
+          <div class="faces"><span class="face"></span><span style="background:#c3a6f2"></span><span style="background:#f2c28b"></span><span style="background:#9fb6f0"></span></div>
+          <div class="field">Name · <b>Reviewer</b></div>
+          <div class="field">Instructions · <b>Review my pull requests, strictly.</b></div>
+          <div class="actions"><span class="skip">Skip for now</span><span class="btn">Create bot</span></div>
+        </div>
+      </div>
+      <figcaption><b>3. A bot.</b> Name, face and instructions, the same form as “+ Bot”.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="win done">
+        <svg viewBox="0 0 640 420">
+          <defs><radialGradient id="g"><stop offset="0" stop-color="#f2c28b" stop-opacity=".35"/><stop offset=".6" stop-color="#f2c28b" stop-opacity=".05"/><stop offset="1" stop-color="#f2c28b" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="320" cy="215" r="150" fill="url(#g)"/>
+          <g stroke="#3a3128" stroke-opacity=".7" fill="none">
+            <path d="M220 160 C 260 120, 330 110, 400 140"/><path d="M200 230 C 240 300, 360 320, 440 270"/><path d="M260 190 L 300 240 L 360 200 L 410 230"/>
+          </g>
+          <path d="M300 200 C 330 215, 345 240, 352 262" stroke="#8fe0b4" stroke-width="2" fill="none"/>
+          <circle cx="300" cy="200" r="11" fill="#f2c28b"/><text x="316" y="196" fill="#f2c28b" font-size="14">GitHub</text>
+          <circle cx="352" cy="262" r="7.5" fill="#8fe0b4"/><text x="366" y="266" fill="#8fe0b4" font-size="13">Reviewer</text>
+          <g transform="translate(232,352)"><rect width="176" height="40" rx="13" fill="#141210" stroke="#f2c28b" stroke-opacity=".5"/><text x="16" y="25" fill="#f2c28b" font-size="13">⑂</text><text x="36" y="25" fill="#ece9e4" font-size="13">GitHub · 8 open</text></g>
+          <path d="M320 352 V 300" stroke="#3a3530"/>
+          <g transform="translate(150,30)"><rect width="340" height="44" rx="14" fill="rgb(18 15 12 / .9)" stroke="#f2c28b" stroke-opacity=".3"/><text x="170" y="27" text-anchor="middle" fill="#ece9e4" font-size="13">You’re set. Tell Reviewer “save this” to grow your brain.</text></g>
+        </svg>
+      </div>
+      <figcaption><b>4. Your brain.</b> The home screen opens with the card and the bot as the first two points, already linked.</figcaption>
+    </figure>
+  </div>
+
+  <div class="note"><b>Any step can be skipped.</b> Skipping everything lands on the empty home screen with “Add a card with the + at the top”. The welcome is shown once; it remembers when it was finished.</div>
+
+  <p class="end">A sketch for discussion, 2026-11-11. Not built yet.</p>
+</main>
+</body>
+</html>

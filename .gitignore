@@ -1,0 +1,19 @@
+node_modules/
+/references/
+.DS_Store
+dist/
+build/
+*.log
+.env
+.env.*
+.fallow/
+/connector-ids.json
+
+.local/
+
+# Signing material never belongs in the repository
+*.p12
+*.pem
+*.cer
+*.mobileprovision
+*.provisionprofile

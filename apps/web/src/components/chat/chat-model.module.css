@@ -1,0 +1,19 @@
+/* The model and effort pill at the top of a bot's chat, and its menu. */
+.pill { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 240px; height: 26px; padding: 0 9px; border: 0; border-radius: 999px; background: var(--control); color: var(--text-secondary); font: inherit; font-size: var(--text-xs); font-weight: 500; cursor: pointer; }
+.pill:hover, .pill[data-state='open'] { background: var(--control-hover); color: var(--foreground); }
+.pillName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pillEffort { flex: none; white-space: nowrap; }
+.pill > svg { flex: none; }
+.menu { display: flex; flex-direction: column; width: 340px; max-width: calc(100vw - 24px); padding: 6px; }
+.label { margin: 0; padding: 6px 8px 4px; color: var(--text-muted); font-size: var(--text-xs); }
+.models { display: grid; grid-template-columns: minmax(0, 1fr); max-height: 240px; overflow-y: auto; }
+.item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.item:hover { background: var(--control-hover); }
+.item[aria-pressed='true'] { background: var(--control); }
+.itemName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.itemNote { flex: none; color: var(--text-muted); font-size: var(--text-xs); }
+.effort { margin: 0 6px 4px; }
+.failure { margin: 4px 8px 0; color: var(--danger); font-size: var(--text-xs); }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 8px 4px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: var(--text-xs); }
+.foot > span { flex: 1; min-width: 0; }
+.link { flex: none; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

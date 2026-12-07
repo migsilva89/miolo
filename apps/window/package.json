@@ -1,0 +1,12 @@
+{
+  "name": "@miolo/window",
+  "private": true,
+  "version": "0.1.53",
+  "type": "module",
+  "scripts": {
+    "dev": "electrobun dev",
+    "build": "electrobun build"
+  },
+  "dependencies": { "@miolo/contracts": "workspace:*", "@miolo/core": "workspace:*", "zod": "^4.1.12" },
+  "devDependencies": { "electrobun": "2.0.8" }
+}

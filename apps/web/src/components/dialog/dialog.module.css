@@ -1,0 +1,46 @@
+.dialog.dialog {
+  width: min(880px, calc(100vw - 48px)); height: min(560px, calc(100dvh - 96px));
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+}
+@media (max-width: 760px) { .dialog.dialog { grid-template-columns: 1fr; } }
+.main { display: flex; flex-direction: column; min-height: 0; }
+.body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-8); }
+.head { display: grid; gap: var(--space-2); }
+.title { margin: 0; font-size: var(--text-lg); font-weight: 600; letter-spacing: -.02em; }
+.text { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+.badge { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--white-a080); background: var(--white-a040); color: var(--text-secondary); }
+.rows { display: grid; border-top: 1px solid var(--line); }
+.rowItem { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.rowText { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: var(--text-sm); }
+.rowText span { color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.4; }
+.ok { display: inline-flex; align-items: center; gap: 4px; color: var(--mint); font-size: var(--text-xs); }
+.session { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-4); border-radius: 14px; border: 1px solid var(--white-a080); background: var(--white-a030); font-size: var(--text-sm); }
+.session a { color: var(--foreground); }
+.inline { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.error { margin: 0; color: var(--danger); font-size: var(--text-sm); }
+.dialog.settings { grid-template-columns: 180px minmax(0, 1fr); }
+.rail { display: flex; flex-direction: column; gap: 2px; padding: var(--space-6) var(--space-3); border-right: 1px solid var(--line); }
+.railTitle { margin: 0 var(--space-3) var(--space-3); font-size: var(--text-sm); font-weight: 600; }
+.tab { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); padding: 7px var(--space-3); border-radius: 10px;
+  color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer; }
+.tab:hover { color: var(--foreground); }
+.tab[aria-selected='true'] { background: var(--white-a060); color: var(--foreground); }
+.close { position: absolute; z-index: 3; top: var(--space-4); right: var(--space-4); width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-secondary); cursor: pointer; }
+.expand { position: absolute; z-index: 3; top: var(--space-4); right: calc(var(--space-4) + 32px); width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-secondary); cursor: pointer; }
+.expand:hover { background: var(--white-a060); color: var(--foreground); }
+.dialog.dialog[data-expanded] { width: calc(100vw - var(--space-6)); height: calc(100dvh - var(--space-6)); }
+.close:hover { background: var(--white-a060); color: var(--foreground); }
+.toggle {
+  appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 22px; margin: 0; border-radius: 11px;
+  background: var(--white-a100); border: 1px solid var(--white-a120); cursor: pointer; transition: background-color .15s;
+}
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--foreground); transition: transform .15s; }
+.toggle:checked { background: var(--success, var(--mint)); border-color: transparent; }
+.toggle:checked::after { transform: translateX(14px); background: var(--white); }
+.toggle:disabled { opacity: .4; cursor: default; }
+.dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--peach); }
+.dot[data-level='calm'] { background: var(--mint); }
+.dot[data-level='broken'] { background: var(--danger, var(--rose)); }
+.mono { font-family: var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere; }

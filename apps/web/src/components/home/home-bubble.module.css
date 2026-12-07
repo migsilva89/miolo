@@ -1,0 +1,16 @@
+.bubble {
+  position: absolute; bottom: calc(100% + 8px); left: -4px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 7px; max-width: 240px; padding: 5px 11px 5px 9px;
+  border: 1px solid var(--white-a090); border-radius: 999px;
+  background: color-mix(in oklab, var(--c-1f1a15) 78%, transparent);
+  box-shadow: inset 0 1px 0 var(--white-a060), 0 14px 30px -12px var(--black-a700);
+  backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+  color: var(--white-a800); font-size: 11.5px; line-height: 1.3; white-space: nowrap; pointer-events: none;
+  animation: bubble-in .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--bubble, var(--white-a500)); box-shadow: 0 0 8px var(--bubble, transparent); }
+.bubble[data-kind='ask'] .dot { background: var(--peach); box-shadow: 0 0 8px var(--peach); }
+.name { flex: none; font-weight: 600; color: color-mix(in oklab, var(--bubble, var(--white)) 55%, var(--white)); }
+.text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }

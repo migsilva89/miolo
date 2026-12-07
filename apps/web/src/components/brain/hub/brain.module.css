@@ -1,0 +1,18 @@
+.canvas { position: absolute; inset: 0; touch-action: none; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+.label {
+  position: fixed; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font-family: var(--font-body); transition: opacity .3s;
+}
+.area { font-size: var(--text-xs); letter-spacing: .02em; color: var(--topic); opacity: .9; text-shadow: 0 0 6px var(--black-a900); }
+.focus {
+  font-size: var(--text-sm); color: var(--c-fff1dc); padding: 3px 10px; border-radius: var(--radius-pill);
+  background: var(--c-14100c-a700); border: 1px solid var(--c-fff1dc-a300);
+}
+.near {
+  pointer-events: auto; cursor: pointer; font: inherit; font-size: var(--text-xs);
+  color: var(--topic); background: var(--c-0e0c0a-a600); border: 1px solid color-mix(in srgb, var(--topic) 30%, transparent);
+  padding: 2px 8px; border-radius: var(--radius-pill);
+}
+.near:hover { color: var(--c-fff6ea); border-color: color-mix(in srgb, var(--topic) 70%, transparent); }

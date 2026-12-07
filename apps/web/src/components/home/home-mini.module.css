@@ -1,0 +1,12 @@
+.mini { --surface-raised: var(--window); --border: var(--line); position: relative; width: clamp(320px, var(--mini-w, 360px), 80vw); height: clamp(240px, var(--mini-h, 400px), 80dvh); max-width: calc(100vw - 20px); padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.head { display: flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--border); cursor: grab; touch-action: none; user-select: none; }
+.head[data-fixed] { cursor: default; }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: 500; }
+.icon { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer; }
+.icon:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.body { display: flex; flex: 1; min-height: 0; padding: var(--space-3); box-sizing: border-box; }
+/* The corner grip resizes the panel; drawn like the space window's grip. */
+.grip { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; cursor: nwse-resize; touch-action: none;
+  background: radial-gradient(circle, var(--text-secondary) 1px, transparent 1.5px) 0 0 / 5px 5px; opacity: .35; mask: linear-gradient(135deg, transparent 50%, var(--black) 50%); }
+.grip:hover { opacity: .8; }
+.mini.mini { border-color: var(--white-a160); }

@@ -1,0 +1,8 @@
+.look { position: fixed; top: 0; left: -12000px; display: grid; gap: 40px; pointer-events: none; }
+.card { width: 360px; padding: 12px; background: var(--background); }
+.peek { width: 420px; padding: 12px; border-radius: 16px; background: var(--surface); }
+.board { width: 1000px; height: 700px; overflow: hidden; padding: var(--space-4); background: var(--background); }
+.phone { width: 390px; height: 844px; overflow: hidden; padding: var(--space-3); background: var(--background); }
+.pane { width: 600px; height: 800px; overflow: hidden; padding: var(--space-4); background: var(--background); }
+.wide { width: 1280px; height: 800px; overflow: hidden; padding: var(--space-4); background: var(--background); }
+.look *, .look *::before, .look *::after { transition: none !important; animation-duration: 0s !important; }

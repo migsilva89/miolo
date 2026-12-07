@@ -1,0 +1,8 @@
+/* The chat backdrops: quiet washes and patterns drawn from the bot's colour (--bot); each stays well below the text. */
+.layer { --bot-wash: color-mix(in oklab, var(--bot, var(--accent)) var(--backdrop-wash, 14%), transparent); --bot-faint: color-mix(in oklab, var(--bot, var(--accent)) var(--backdrop-faint, 7%), transparent); --bot-line: color-mix(in oklab, var(--bot, var(--accent)) var(--backdrop-line, 10%), transparent); }
+.layer[data-backdrop='aurora'] { background-image: radial-gradient(60% 45% at 15% 0%, var(--bot-wash), transparent 70%), radial-gradient(50% 40% at 100% 20%, var(--bot-faint), transparent 70%); }
+.layer[data-backdrop='dots'] { background-image: radial-gradient(circle at 1px 1px, var(--bot-line) 1px, transparent 1.4px); background-size: 18px 18px; }
+.layer[data-backdrop='grid'] { background-image: linear-gradient(var(--bot-faint) 1px, transparent 1px), linear-gradient(90deg, var(--bot-faint) 1px, transparent 1px); background-size: 28px 28px; }
+.layer[data-backdrop='lines'] { background-image: repeating-linear-gradient(135deg, var(--bot-faint) 0 1px, transparent 1px 14px); }
+.layer[data-backdrop='glow'] { background-image: radial-gradient(70% 50% at 50% 100%, var(--bot-wash), transparent 75%); }
+.layer[data-backdrop='dusk'] { background-image: linear-gradient(180deg, transparent 30%, var(--bot-faint) 70%, var(--bot-wash)); }

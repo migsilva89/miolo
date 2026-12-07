@@ -1,0 +1,16 @@
+/* A bot's settings on the phone: a sheet from the bottom with what makes sense to change away from the computer. */
+.backdrop { background: var(--c-060606-a720); }
+.sheet { position: fixed; top: auto; right: 0; bottom: 0; left: 0; width: auto; max-width: none; padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); border-radius: var(--radius-surface) var(--radius-surface) 0 0; transform: none; }
+.list { overflow: hidden; border: 1px solid var(--card-border); border-radius: var(--radius-panel); background: var(--card); }
+.row { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.name { flex: 1; font-weight: 600; }
+.note { color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); }
+.select { flex: none; max-width: 45%; padding: var(--space-1) var(--space-2); border: 1px solid var(--card-border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.switch { flex: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 999px; background: var(--white-a160); appearance: none; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-c8c8c8); transition: transform var(--duration-fast) var(--ease-standard); }
+.switch:checked { background: var(--success); }
+.switch:checked::after { background: var(--white); transform: translateX(16px); }
+.failure { margin: var(--space-3) var(--space-1) 0; color: var(--danger); font-size: var(--text-sm); }
+.more { margin: var(--space-3) var(--space-1) 0; color: var(--text-muted); font-size: var(--text-xs); }

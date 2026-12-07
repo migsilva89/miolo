@@ -1,0 +1,10 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #060606; color: var(--foreground); }
+html[data-surface="dock"], html[data-surface="dock"] body { background: transparent; overflow: hidden; }
+body { font-family: "Geist Variable", system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: transparent padding-box; }
+:hover::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--foreground) 16%, transparent); }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklab, var(--foreground) 32%, transparent); }
+option, optgroup { background-color: var(--surface-raised); color: var(--foreground); }

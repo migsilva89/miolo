@@ -1,0 +1,11 @@
+.spaces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--space-2); font-size: var(--text-xs); }
+.label { color: var(--text-secondary); opacity: .7; }
+.space {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px;
+  border: 1px solid var(--border); border-radius: 999px; background: color-mix(in oklab, var(--surface-muted) 50%, transparent);
+  color: var(--text-secondary); font: inherit; font-size: var(--text-xs); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.space:hover { background: var(--surface-muted); color: var(--foreground); }
+.space[aria-pressed='true'] { border-color: color-mix(in oklab, var(--space, var(--white)) 55%, var(--border)); color: var(--foreground); }
+.dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--space, var(--white-a350)); }
