@@ -41,3 +41,10 @@ body:
       description: The core, or a module (say which, and whether it is one of your own).
     validations:
       required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+      description: When you can. Drag them in here. Show made-up data only, never tokens, keys, real mail or real conversations.
+    validations:
+      required: false
