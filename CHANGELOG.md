@@ -2,8 +2,12 @@
 
 Changes people who use Miolo will notice, newest first.
 
-## Unreleased
+## 0.1.54
 
+- **Updates now come from Miolo's public repository** (github.com/migsilva89/miolo). Nothing to do: this
+  version moves there by itself, and every later version arrives from there.
+- **Connect GitHub with a short code.** Miolo shows a code, copies it and opens GitHub; paste it and allow.
+  A bot already connected to GitHub stays connected.
 - **See what an update brings before you restart.** The update pill on the home bar has a "What's new" link
   that lists the new version's changes, and every version you skipped.
 

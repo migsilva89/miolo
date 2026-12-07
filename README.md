@@ -16,8 +16,8 @@
   <img src="https://img.shields.io/badge/Bun-1.4-orange?style=flat-square" alt="Bun 1.4">
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/licence-MIT-lightgrey?style=flat-square" alt="MIT licence">
-  <a href="https://github.com/migsilva89/miolo-releases/releases/latest">
-    <img src="https://img.shields.io/github/v/release/migsilva89/miolo-releases?style=flat-square" alt="Latest release">
+  <a href="https://github.com/migsilva89/miolo/releases/latest">
+    <img src="https://img.shields.io/github/v/release/migsilva89/miolo?style=flat-square" alt="Latest release">
   </a>
 </p>
 
@@ -50,8 +50,8 @@
 
 Download the latest release:
 
-- **macOS** (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo-releases/releases/latest/download/Miolo.dmg), signed and notarised.
-- **Windows** (x64): the installer on the [releases page](https://github.com/migsilva89/miolo-releases/releases/latest).
+- **macOS** (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo/releases/latest/download/Miolo.dmg), signed and notarised.
+- **Windows** (x64): the installer on the [releases page](https://github.com/migsilva89/miolo/releases/latest).
   It is not signed yet, so Windows asks before running it.
 
 Miolo updates itself from the same releases.
