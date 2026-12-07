@@ -35,7 +35,7 @@ that people download, in one GitHub release that installed copies update to.
    Run workflow). It builds the tag on GitHub's Windows machine (about 10 minutes, billed double) and keeps the files
    as the run's artifact, which can be downloaded and tried before publishing. Without GitHub, on a Windows PC:
    `bun install --frozen-lockfile`, `bunx electrobun prepare` in `apps/window`, `bun run release:build:windows`, then
-   `gh release upload v<version> apps/window/artifacts/* --repo migsilva89/miolo-releases`.
+   `gh release upload v<version> apps/window/artifacts/* --repo migsilva89/miolo`.
 4. `bun run release:publish <version>` adds the Windows files from that run to the draft (when the draft has none),
    checks it holds both systems' files and makes it the latest release. Until then nothing reaches installed copies,
    so a release never leaves one system without updates.
@@ -49,7 +49,7 @@ Do not use it for a version friends will keep.
 
 | File | For |
 |---|---|
-| `Miolo.dmg` | People. Link it as `https://github.com/migsilva89/miolo-releases/releases/latest/download/Miolo.dmg`. |
+| `Miolo.dmg` | People. Link it as `https://github.com/migsilva89/miolo/releases/latest/download/Miolo.dmg`. |
 | `stable-macos-arm64-update.json` | The update feed installed copies read. |
 | `stable-macos-arm64-Miolo.app.tar.zst` | The full update. |
 | `win-x64-Miolo-Setup.zip` | People on Windows: `Miolo-Setup.exe` with the `.installer` folder it needs beside it. Unsigned, so SmartScreen warns; it installs per user in `%LOCALAPPDATA%\app.miolo.window` with no admin. |

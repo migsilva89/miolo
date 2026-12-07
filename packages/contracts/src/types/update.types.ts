@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const UPDATE_EVENT = 'miolo-update';
 
-export const UPDATE_RELEASES_REPOSITORY = 'migsilva89/miolo-releases';
+export const UPDATE_RELEASES_REPOSITORY = 'migsilva89/miolo';
 
 export const UPDATE_NOTES_START = '<!-- whats-new -->';
 

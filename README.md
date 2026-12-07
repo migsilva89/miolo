@@ -16,10 +16,14 @@
   <img src="https://img.shields.io/badge/Bun-1.4-orange?style=flat-square" alt="Bun 1.4">
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/licence-MIT-lightgrey?style=flat-square" alt="MIT licence">
-  <a href="https://github.com/migsilva89/miolo-releases/releases/latest">
-    <img src="https://img.shields.io/github/v/release/migsilva89/miolo-releases?style=flat-square" alt="Latest release">
+  <a href="https://github.com/migsilva89/miolo/releases/latest">
+    <img src="https://img.shields.io/github/v/release/migsilva89/miolo?style=flat-square" alt="Latest release">
   </a>
 </p>
+
+https://github.com/user-attachments/assets/51cdbffa-9a55-4f91-870f-005744d5ae4b
+
+<p align="center"><em>A one-minute tour, with sound: spaces, bots that ask before they act, skills, and one search across every chat. The data is made up.</em></p>
 
 <p align="center">
   <img src=".github/assets/miolo-home.png" width="1000" alt="Miolo's home screen: the brain in the centre, with a card for each space around it and the bots that work in them">
@@ -50,8 +54,8 @@
 
 Download the latest release:
 
-- **macOS** (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo-releases/releases/latest/download/Miolo.dmg), signed and notarised.
-- **Windows** (x64): the installer on the [releases page](https://github.com/migsilva89/miolo-releases/releases/latest).
+- **macOS** (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo/releases/latest/download/Miolo.dmg), signed and notarised.
+- **Windows** (x64): the installer on the [releases page](https://github.com/migsilva89/miolo/releases/latest).
   It is not signed yet, so Windows asks before running it.
 
 Miolo updates itself from the same releases.
