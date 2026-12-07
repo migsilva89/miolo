@@ -17,7 +17,7 @@ bun run voice:check                             # the speech engine (sherpa-onnx
 bun run agents:sync                             # links still resolve; the tree stays clean
 ```
 
-Every pull request to the public repository runs `.github/workflows/check.yml` on macOS: `check`, `lint`,
+Every pull request to the public repository runs `.github/workflows/check.yml` on Linux: `check`, `lint`,
 `lint:dead` and `lint:cycles`. It is skipped in a private copy, where the gate above is run on the computer.
 
 The Windows CI (`.github/workflows/windows-check.yml`) runs the same commands on Windows, except

@@ -1,4 +1,4 @@
-# Checks every pull request: types, lint, unused code and import cycles. It runs only in the public repository, where
+# Checks every pull request on Linux: types, lint, unused code and import cycles. It runs only in the public repository, where
 # GitHub's machines are free; a private working copy is checked on the computer with the gate (quality-gate.md).
 name: check
 
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     if: github.repository == 'migsilva89/miolo'
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
