@@ -25,10 +25,6 @@ https://github.com/user-attachments/assets/51cdbffa-9a55-4f91-870f-005744d5ae4b
 
 <p align="center"><em>A one-minute tour, with sound: spaces, bots that ask before they act, skills, and one search across every chat. The data is made up.</em></p>
 
-<p align="center">
-  <img src=".github/assets/miolo-home.png" width="1000" alt="Miolo's home screen: the brain in the centre, with a card for each space around it and the bots that work in them">
-</p>
-
 > **Status: early.** Miolo is used every day by a few people and changes between versions. It is not
 > production-ready: expect rough edges, and keep a copy of anything you cannot lose.
 
@@ -105,6 +101,11 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it say
 what belongs in a module of your own. Pull requests are merged by the maintainers.
 
 To report a security problem, see [SECURITY.md](SECURITY.md).
+
+## Thanks
+
+Miolo's bots are built on [Orbs](https://github.com/nikuscs/orbs) by [nikuscs](https://github.com/nikuscs):
+its agent runtime, the service around it and its agent skills.
 
 ## Licence
 
