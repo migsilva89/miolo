@@ -10,6 +10,7 @@ Changes people who use Miolo will notice, newest first.
   A bot already connected to GitHub stays connected.
 - **See what an update brings before you restart.** The update pill on the home bar has a "What's new" link
   that lists the new version's changes, and every version you skipped.
+- **A safer whiteboard.** Excalidraw 0.18.1 closes a hole where a Mermaid diagram's labels could run a script.
 
 ## 0.1.53
 

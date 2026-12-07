@@ -21,7 +21,7 @@
   </a>
 </p>
 
-https://github.com/user-attachments/assets/51cdbffa-9a55-4f91-870f-005744d5ae4b
+https://github.com/user-attachments/assets/97ec842b-d61f-4b35-8299-6b5e565c1e40
 
 <p align="center"><em>A one-minute tour, with sound: spaces, bots that ask before they act, skills, and one search across every chat. The data is made up.</em></p>
 
