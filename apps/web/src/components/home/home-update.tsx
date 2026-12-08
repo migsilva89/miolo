@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useWindowUpdate } from '../../hooks/use-window-update';
 import styles from './home-update.module.css';
 
-const HOME_UPDATE_CHANGELOG = 'https://miolo.migsilva.dev/changelog';
+const HOME_UPDATE_CHANGELOG = 'https://mioloai.com/changelog';
 
 export function HomeUpdate() {
   const { version, notes, restart } = useWindowUpdate();
