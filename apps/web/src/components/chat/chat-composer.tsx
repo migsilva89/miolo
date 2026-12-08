@@ -2,8 +2,9 @@ import { botAttachmentUpload } from '@miolo/contracts';
 import { motionTokens, Tooltip } from '@miolo/ui';
 import { ArrowUp, Plus, Square, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { ChatContext } from './chat-context';
+import { chatDraftTake, chatDraftWatch } from './chat-draft.utils';
 import { ChatSecret } from './chat-secret';
 import { chatSecretFind } from './chat-secret.utils';
 import { ChatVoice } from './chat-voice';
@@ -113,6 +114,27 @@ export function ChatComposer(props: ChatComposerProps) {
       size(field.current);
     }
   }, [isMultiline]);
+
+  useEffect(() => {
+    const takeOffer = () => {
+      const text = chatDraftTake(draftKey);
+
+      if (text === null) {
+        return;
+      }
+
+      const current = field.current?.value ?? '';
+      const next = current ? `${current}\n\n${text}` : text;
+
+      setDraft(next);
+      localStorage.setItem(`${CHAT_DRAFT_PREFIX}${draftKey}`, next);
+      field.current?.focus();
+    };
+
+    takeOffer();
+
+    return chatDraftWatch(takeOffer);
+  }, [draftKey]);
 
   useImperativeHandle(ref, () => ({
     quote: (text: string) => {

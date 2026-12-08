@@ -3,9 +3,13 @@ import { ArrowLeft, ArrowRight, Ellipsis, Globe, Plus, RotateCw, Star, X } from 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useBrowserZoom } from '../../hooks/use-browser-zoom';
 import { rpc } from '../../services/rpc/rpc.client';
+import { chatDraftOffer } from '../chat/chat-draft.utils';
 import { browserAddressHost, browserAddressSearchFrom } from './browser-address.utils';
 import { BrowserBookmarks } from './browser-bookmarks';
 import { BrowserDownloadBadge } from './browser-download';
+import { BrowserFind } from './browser-find';
+import { browserFindOpen } from './browser-find.utils';
+import { browserMenuAskSet } from './browser-menu.utils';
 import styles from './browser-pane.module.css';
 import { BrowserZoomBadge, BrowserZoomRow, BrowserZoomToast } from './browser-zoom';
 import { browserActive, browserCloseTab, browserDriver, browserEntry, browserHide, browserIsAvailable, browserNewTab, browserOpen, browserSelectTab, browserShow, browserTakeOver } from './browser.utils';
@@ -18,10 +22,12 @@ interface BrowserPaneProps {
   bots?: BotSummary[];
   end?: ReactNode;
   onClose?: () => void;
+  onOpenBot?: (botId: string) => void;
 }
 
-export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end, onClose }: BrowserPaneProps) {
+export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end, onClose, onOpenBot }: BrowserPaneProps) {
   const slot = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const isAvailable = browserIsAvailable();
 
   useSyncExternalStore(
@@ -70,6 +76,29 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
     return () => browserHide(browserId, slotShown);
   }, [browserId, isAvailable]);
 
+  useEffect(() => {
+    const browserPaneFind = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f' || !root.current?.contains(document.activeElement)) {
+        return;
+      }
+
+      event.preventDefault();
+      browserFindOpen(browserId);
+    };
+
+    window.addEventListener('keydown', browserPaneFind);
+
+    return () => window.removeEventListener('keydown', browserPaneFind);
+  }, [browserId]);
+
+  useEffect(() => browserMenuAskSet(browserId, onOpenBot ? {
+    bots: bots.map((bot) => ({ id: bot.id, name: bot.name })),
+    onAsk: (botId, text) => {
+      chatDraftOffer(instanceId, botId, text);
+      onOpenBot(botId);
+    },
+  } : null), [browserId, instanceId, bots, onOpenBot]);
+
   if (!isAvailable) {
     return <p className={styles.note}>The browser works inside the Miolo window.</p>;
   }
@@ -100,7 +129,7 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
   };
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} ref={root}>
       <div className={styles.head}>
         <div
           aria-label="Tabs"
@@ -332,6 +361,7 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
           >Take over</button>
         </div>
       ) : null}
+      <BrowserFind browserId={browserId} tab={active} />
       <div
         className={styles.page}
         ref={slot}

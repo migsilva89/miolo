@@ -1,10 +1,12 @@
 import { BOT_NO_SPACE, browserScriptMessage } from '@miolo/contracts';
-import { browserCloseMessage, browserNavigation, browserTitleMessage } from '../../types/browser.types';
+import { browserCloseMessage, browserFindMessage, browserMenuMessage, browserNavigation, browserTitleMessage } from '../../types/browser.types';
 import { browserAddress } from './browser-address.utils';
 import { browserCdpQueue, browserCdpRelease, browserCdpRun } from './browser-cdp.utils';
 import { browserDownloadTrack } from './browser-download.utils';
+import { browserFindOpen } from './browser-find.utils';
 import { browserGo, browserGoIdle, browserGoLoad } from './browser-go.utils';
 import { browserMaskSync } from './browser-mask.utils';
+import { browserMenuOpen } from './browser-menu.utils';
 import { browserSavedAddressKey, browserSavedRead, browserSavedTabsKey, browserSavedUsed, browserSavedUsedWrite, browserSavedWrite } from './browser-saved.utils';
 import { browserScript, browserScriptSettle } from './browser-script.utils';
 import { browserSendScript } from './browser-send.utils';
@@ -175,6 +177,20 @@ function browserTabCreate(entry: BrowserTypes.BrowserEntry, id: string, address:
   tag.on('host-message', (event) => {
     if (browserCloseMessage.safeParse(event.detail).success) {
       browserCloseTab(entry.instanceId, tab.id);
+
+      return;
+    }
+
+    if (browserFindMessage.safeParse(event.detail).success) {
+      browserFindOpen(entry.instanceId);
+
+      return;
+    }
+
+    const menu = browserMenuMessage.safeParse(event.detail).data;
+
+    if (menu) {
+      void browserMenuOpen(entry.instanceId, tab, menu.mioloMenu, (link) => browserNewTab(entry.instanceId, link));
 
       return;
     }

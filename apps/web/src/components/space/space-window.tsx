@@ -175,6 +175,7 @@ export function SpaceWindow({ instance, instances, view, onView, onChanged }: Sp
           end={maximize(false)}
           instanceId={space.id}
           key={browserKey(space.id, current.botId)}
+          onOpenBot={(botId) => set({ botId, isChatHidden: false })}
         />
       );
     }
