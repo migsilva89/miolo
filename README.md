@@ -8,7 +8,7 @@
   <strong>Your own bots, working in spaces, on your computer.</strong><br><br>
   A desktop app for macOS and Windows. One card on the home screen for each thing you look<br>
   after (mail, machines, money, a project), with its own data, its own Board and its own bots.<br><br>
-  <a href="https://miolo.migsilva.dev"><strong>miolo.migsilva.dev</strong></a>: what it does, guides and download
+  <a href="https://mioloai.com"><strong>mioloai.com</strong></a>: what it does, guides and download
 </p>
 
 <p align="center">

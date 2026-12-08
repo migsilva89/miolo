@@ -1,4 +1,4 @@
-# Tells the website (miolo.migsilva.dev) to rebuild when a release is published, so its version
+# Tells the website (mioloai.com) to rebuild when a release is published, so its version
 # number, download sizes and changelog match the new release within minutes instead of a day later.
 name: Refresh website
 
