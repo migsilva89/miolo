@@ -1,5 +1,5 @@
 import { SPACE_BUILDER } from '@miolo/contracts';
-import { BotFace, Button, ModuleIcon } from '@miolo/ui';
+import { BotFace, ModuleIcon } from '@miolo/ui';
 import { LayoutGrid, Sparkles } from 'lucide-react';
 import styles from './welcome-space.module.css';
 import { WELCOME_CUSTOM } from './welcome.constants';
@@ -10,10 +10,9 @@ interface WelcomeSpaceProps {
   isLoading: boolean;
   chosenId: string | null;
   onChoose: (moduleId: string) => void;
-  onBrowse: () => void;
 }
 
-export function WelcomeSpace({ example, isLoading, chosenId, onChoose, onBrowse }: WelcomeSpaceProps) {
+export function WelcomeSpace({ example, isLoading, chosenId, onChoose }: WelcomeSpaceProps) {
   return (
     <div className={styles.cards}>
       {isLoading ? (
@@ -79,52 +78,15 @@ export function WelcomeSpace({ example, isLoading, chosenId, onChoose, onBrowse 
         <span className={styles.line}>Tell the Space Builder bot what you want watched, like your mail or a folder, and it builds the space with you.</span>
       </button>
       <button
+        disabled
         className={styles.card}
         type="button"
-        onClick={onBrowse}
       >
+        <span className={styles.soon}>Soon</span>
         <span className={styles.icon}><LayoutGrid size={20} /></span>
         <b className={styles.name}>Browse spaces</b>
-        <span className={styles.line}>Every kind of space Miolo found on this computer, ready to add.</span>
+        <span className={styles.line}>Spaces other people made, ready to add.</span>
       </button>
-    </div>
-  );
-}
-
-interface WelcomeSpaceBrowseProps {
-  modules: ModuleSummary[];
-  busyId: string | null;
-  onAdd: (module: ModuleSummary) => void;
-}
-
-export function WelcomeSpaceBrowse({ modules, busyId, onAdd }: WelcomeSpaceBrowseProps) {
-  if (modules.length === 0) {
-    return <p className={styles.empty}>No other kinds of space are installed yet. Create your own instead.</p>;
-  }
-
-  return (
-    <div className={styles.browse}>
-      {modules.map((module) => (
-        <div className={styles.item} key={module.id}>
-          <span className={styles.iconSmall}>
-            <ModuleIcon
-              icon={module.icon}
-              name={module.name}
-              size={18}
-            />
-          </span>
-          <span className={styles.itemText}>
-            <b>{module.name}</b>
-            <small>{module.description}</small>
-          </span>
-          <Button
-            disabled={busyId !== null}
-            size="sm"
-            variant="secondary"
-            onClick={() => onAdd(module)}
-          >{busyId === module.id ? 'Adding…' : 'Add'}</Button>
-        </div>
-      ))}
     </div>
   );
 }

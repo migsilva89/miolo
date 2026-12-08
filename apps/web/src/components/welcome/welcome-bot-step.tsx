@@ -1,23 +1,19 @@
-import { BOT_NEW_PERMISSION } from '@miolo/contracts';
 import { Button } from '@miolo/ui';
 import { useEffect, useState } from 'react';
-import { useProviderModels } from '../../hooks/use-provider-models';
 import { useProviders } from '../../hooks/use-providers';
 import { rpc } from '../../services/rpc/rpc.client';
 import { homeNewBot } from '../home/home.utils';
-import { PanelBotPage } from '../panel/panel-bot-page';
 import { WelcomeBotCard } from './welcome-bot-card';
 import { WelcomeBotChat } from './welcome-bot-chat';
 import styles from './welcome-bot.module.css';
 import { WelcomeFrame } from './welcome-frame';
-import { welcomeBotCopy, welcomeBotShown } from './welcome.utils';
+import { welcomeBotCopy, welcomeBotShown, welcomeJudgeOn } from './welcome.utils';
 import type * as ContractsTypes from '@miolo/contracts';
 
 const WELCOME_BOT_BLANK: ContractsTypes.ModuleBotSuggestion = {
   name: 'Bot',
   face: { body: 'circle', color: 'turquoise' },
   instructions: '',
-  permission: BOT_NEW_PERMISSION,
   routines: [],
 };
 
@@ -30,24 +26,20 @@ interface WelcomeBotStepProps {
 
 export function WelcomeBotStep({ index, space, onBack, onDone }: WelcomeBotStepProps) {
   const { list } = useProviders();
-  const models = useProviderModels();
   const [modules, setModules] = useState<ContractsTypes.ModuleSummary[] | null>(null);
-  const [isBlank, setIsBlank] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [color, setColor] = useState<ContractsTypes.ModuleBotSuggestion['face']['color'] | null>(null);
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [botId, setBotId] = useState<string | null>(space?.bots[0]?.id ?? null);
-  const [custom, setCustom] = useState<ContractsTypes.BotSettings | null>(null);
+  const [permission, setPermission] = useState<'auto' | 'ask'>('ask');
   const [isAwake, setIsAwake] = useState(false);
-  const [isCustomising, setIsCustomising] = useState(false);
   const [isWaking, setIsWaking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const module = modules?.find((candidate) => candidate.id === space?.module) ?? null;
   const suggested = module?.bots[0] ?? null;
-  const base = isBlank || !suggested ? WELCOME_BOT_BLANK : suggested;
+  const base = suggested ?? WELCOME_BOT_BLANK;
 
   const { name: shownName, face } = welcomeBotShown({
-    custom,
     name,
     color,
     space,
@@ -57,11 +49,12 @@ export function WelcomeBotStep({ index, space, onBack, onDone }: WelcomeBotStepP
   const spaceName = space?.label ?? 'space';
   const finalName = shownName.trim() || base.name;
   const hasAi = Boolean(list?.defaultModel);
-  const copy = welcomeBotCopy(shownName, spaceName, isAwake, suggested !== null && !isBlank);
-  const draft = homeNewBot(finalName, face, { instructions: base.instructions, permission: base.permission });
+  const copy = welcomeBotCopy(shownName, spaceName, isAwake, suggested !== null);
+  const draft = homeNewBot(finalName, face, { instructions: base.instructions, permission: base.permission ?? permission });
 
   useEffect(() => {
     void rpc.modules.list().then(setModules);
+    void rpc.providers.judge().then((state) => setPermission(welcomeJudgeOn(state) ? 'auto' : 'ask'), () => undefined);
   }, []);
 
   const wake = async () => {
@@ -98,7 +91,7 @@ export function WelcomeBotStep({ index, space, onBack, onDone }: WelcomeBotStepP
         await Promise.all((module?.bots.slice(1) ?? []).map(async (bot) => {
           const made = await rpc.bots.create({
             instanceId: space.id,
-            values: homeNewBot(bot.name, bot.face, { instructions: bot.instructions, permission: bot.permission }),
+            values: homeNewBot(bot.name, bot.face, { instructions: bot.instructions, permission: bot.permission ?? permission }),
           });
 
           await Promise.all(bot.routines.map(async (routine) => rpc.routines.create({
@@ -147,56 +140,16 @@ export function WelcomeBotStep({ index, space, onBack, onDone }: WelcomeBotStepP
     await finish(space && botId ? { instanceId: space.id, botId } : null);
   };
 
-  if (isCustomising && space) {
-    return (
-      <WelcomeFrame
-        actions={null}
-        index={index}
-        text="The same settings the bot has inside Miolo. Each change is kept as you make it; you can change them later from its chat."
-        title={`Customise ${finalName}`}
-        onBack={() => setIsCustomising(false)}
-      >
-        <div className={styles.custom}>
-          <PanelBotPage
-            isBeside
-            botId={botId}
-            instanceId={space.id}
-            models={models}
-            page={null}
-            spaceLabel={spaceName}
-            stored={custom ?? draft}
-            onBack={() => setIsCustomising(false)}
-            onCreated={(id) => {
-              setBotId(id);
-              setIsCustomising(false);
-              void rpc.bots.settings.get({ instanceId: space.id, botId: id }).then(setCustom);
-            }}
-            onSaved={(id) => void rpc.bots.settings.get({ instanceId: space.id, botId: id }).then(setCustom)}
-          />
-        </div>
-      </WelcomeFrame>
-    );
-  }
-
   return (
     <WelcomeFrame
       actions={(
         <WelcomeBotStepActions
-          canBlank={suggested !== null && botId === null}
           isAwake={isAwake}
-          isBlank={isBlank}
           isReady={!isWaking && space !== null && list !== null && shownName.trim() !== ''}
           isWaking={isWaking}
           name={finalName}
           spaceName={spaceName}
-          suggestedName={suggested?.name ?? null}
-          onCustomise={() => setIsCustomising(true)}
           onFinish={() => void finish(null)}
-          onToggleBlank={() => {
-            setIsBlank(!isBlank);
-            setName(null);
-            setColor(null);
-          }}
           onWake={() => void wake()}
         />
       )}
@@ -207,10 +160,10 @@ export function WelcomeBotStep({ index, space, onBack, onDone }: WelcomeBotStepP
     >
       <div className={styles.wrap}>
         <WelcomeBotCard
-          bot={custom ? { ...base, permission: custom.permission } : base}
+          bot={{ ...base, permission: base.permission ?? permission }}
           face={face}
-          isAwake={isAwake || custom !== null}
-          isBlank={isBlank || !suggested}
+          isAwake={isAwake}
+          isBlank={!suggested}
           name={shownName}
           skipped={skipped}
           spaceName={spaceName}
@@ -268,20 +221,15 @@ function WelcomeBotStepChat({ space, botId, name, face, hasAi, onChoose }: Welco
 interface WelcomeBotStepActionsProps {
   name: string;
   spaceName: string;
-  suggestedName: string | null;
-  canBlank: boolean;
   isAwake: boolean;
-  isBlank: boolean;
   isReady: boolean;
   isWaking: boolean;
-  onCustomise: () => void;
   onFinish: () => void;
-  onToggleBlank: () => void;
   onWake: () => void;
 }
 
 function WelcomeBotStepActions(props: WelcomeBotStepActionsProps) {
-  const { name, spaceName, suggestedName, canBlank, isAwake, isBlank, isReady, isWaking, onCustomise, onFinish, onToggleBlank, onWake } = props;
+  const { name, spaceName, isAwake, isReady, isWaking, onFinish, onWake } = props;
 
   if (isAwake) {
     return (
@@ -294,24 +242,11 @@ function WelcomeBotStepActions(props: WelcomeBotStepActionsProps) {
 
   return (
     <>
-      {canBlank && suggestedName ? (
-        <button
-          className={styles.link}
-          type="button"
-          onClick={onToggleBlank}
-        >{isBlank ? `Or use ${suggestedName}, the bot ${spaceName} suggests` : 'Or start from a blank bot'}</button>
-      ) : null}
       <Button
         size="sm"
         variant="ghost"
         onClick={onFinish}
       >Skip</Button>
-      <Button
-        disabled={!isReady}
-        size="sm"
-        variant="secondary"
-        onClick={onCustomise}
-      >Customise</Button>
       <Button
         disabled={!isReady}
         size="sm"

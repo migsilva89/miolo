@@ -51,6 +51,7 @@ export interface BotTarget {
   permission: ContractsTypes.BotPermission;
   whenBusy: ContractsTypes.BotWhenBusy;
   alwaysAllow: string[];
+  judgeRules: ContractsTypes.JudgeRule[];
   inherit: (typeof ContractsTypes.BOT_INHERIT)[number][];
   sharedSkills: string[] | null;
   sharedMcp: string[] | null;

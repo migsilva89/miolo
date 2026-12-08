@@ -24,6 +24,7 @@ export const SPACE_BUILDER: BotSettings = {
   permission: 'ask',
   whenBusy: 'followUp',
   alwaysAllow: [],
+  judgeRules: [],
   secrets: [],
   inherit: ['skills', 'mcp', 'plugins'],
   sharedSkills: [],

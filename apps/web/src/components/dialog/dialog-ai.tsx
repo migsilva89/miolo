@@ -13,16 +13,17 @@ const DIALOG_HIDDEN = ['openai', 'radius'];
 
 interface DialogAiProps {
   all?: boolean;
+  only?: string[];
   providers: ReturnType<typeof useProviders>;
 }
 
-export function DialogAi({ all = false, providers: { list, models, reload } }: DialogAiProps) {
+export function DialogAi({ all = false, only, providers: { list, models, reload } }: DialogAiProps) {
   const [extraId, setExtraId] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const providers = (list?.providers ?? []).filter((provider) => all || provider.connected || provider.authTypes.includes('oauth'));
+  const providers = (list?.providers ?? []).filter((provider) => (only ? only.includes(provider.id) : all || provider.connected || provider.authTypes.includes('oauth')));
 
   const dialogAiIsShown = (provider: ProviderSummary) => (
-    provider.connected || provider.id === extraId || (provider.authTypes.includes('oauth') && !DIALOG_HIDDEN.includes(provider.id))
+    only !== undefined || provider.connected || provider.id === extraId || (provider.authTypes.includes('oauth') && !DIALOG_HIDDEN.includes(provider.id))
   );
 
   const featured = providers.filter((provider) => DIALOG_FEATURED.includes(provider.id));
@@ -31,7 +32,7 @@ export function DialogAi({ all = false, providers: { list, models, reload } }: D
   const others = providers.filter((provider) => !shown.includes(provider));
   const session = list?.session?.status === 'pending' ? list.session : null;
   const connected = providers.filter((provider) => provider.connected).map((provider) => provider.id);
-  const ownModels = models.filter((model) => connected.includes(model.provider));
+  const ownModels = only ? [] : models.filter((model) => connected.includes(model.provider));
   const current = models.find((model) => model.provider === list?.defaultModel?.provider && model.id === list.defaultModel.id);
   const background = models.find((model) => model.provider === list?.backgroundModel?.provider && model.id === list.backgroundModel.id);
   const providerName = (id: string) => providers.find((provider) => provider.id === id)?.name ?? id;
@@ -67,7 +68,7 @@ export function DialogAi({ all = false, providers: { list, models, reload } }: D
                 })}
               >Sign out</Button>
             ) : null}
-            {provider.connected ? null : provider.authTypes.filter((authType) => (authType === 'oauth' ? !DIALOG_HIDDEN.includes(provider.id) : all)).map((authType) => (
+            {provider.connected ? null : provider.authTypes.filter((authType) => (authType === 'oauth' ? !DIALOG_HIDDEN.includes(provider.id) : all || only !== undefined)).map((authType) => (
               <Button
                 disabled={session !== null}
                 key={authType}

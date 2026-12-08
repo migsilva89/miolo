@@ -1,6 +1,6 @@
 import { BoardBot, BoardClear, BoardHead, BoardShows, BoardWaiting } from './board-kit';
 import styles from './board.module.css';
-import { HELLO_BOTS } from './hello.constants';
+import { HELLO_ROUTINES } from './hello.constants';
 import type * as HelloSchemas from './hello.schemas';
 import type { ViewBoardProps } from '@miolo/module-kit';
 import type { z } from 'zod';
@@ -22,7 +22,7 @@ export function BoardServers({ data, now, ask, run }: { data: z.infer<typeof Hel
         {servers.proposal ? (
           <BoardWaiting
             ask={ask}
-            bot={HELLO_BOTS.watchman}
+            bot={HELLO_ROUTINES.servers}
             question={`Why is ${servers.proposal.name} filling up so fast? Look at the last week.`}
             run={run}
             text={servers.proposal.text}
@@ -51,7 +51,7 @@ export function BoardServers({ data, now, ask, run }: { data: z.infer<typeof Hel
         <BoardShows items={['Connects with a key kept in the system store', 'Has its own terminal and browser', 'Calls you only when it matters', 'Never changes a machine without asking']} />
       </div>
       <BoardBot
-        bot={HELLO_BOTS.watchman}
+        bot={HELLO_ROUTINES.servers}
         data={data}
         isAsking={servers.proposal !== null}
         now={now}

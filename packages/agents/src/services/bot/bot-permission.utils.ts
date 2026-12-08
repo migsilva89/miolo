@@ -104,6 +104,7 @@ async function botPermissionAuto(
     asked,
     tool: call.name,
     arguments: call.arguments,
+    rules: target.judgeRules,
   });
 
   if (verdict === null) {

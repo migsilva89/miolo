@@ -1,0 +1,7 @@
+.wrap { display: grid; gap: var(--space-4); width: min(560px, 100%); margin-inline: auto; overflow-y: auto; }
+.levels { display: grid; margin: 0; overflow: hidden; border: 1px solid var(--c-2a2622); border-radius: 16px; background: var(--c-121110); }
+.level { display: grid; gap: 2px; padding: 12px 18px; }
+.level + .level { border-top: 1px solid var(--white-a050); }
+.level dt { font-size: var(--text-sm); font-weight: 500; }
+.level dd { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.5; }
+.note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); text-align: center; }

@@ -2,10 +2,9 @@ import { judgeRule } from '@miolo/contracts';
 import { Button, DropdownMenu, Input } from '@miolo/ui';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { rpc } from '../../services/rpc/rpc.client';
 import styles from './dialog-judge-rules.module.css';
 import dialogStyles from './dialog.module.css';
-import type { JudgeRule, JudgeState } from '@miolo/contracts';
+import type { JudgeRule } from '@miolo/contracts';
 
 const DIALOG_JUDGE_BEHAVIOR = {
   allow: 'Allow automatically',
@@ -14,34 +13,29 @@ const DIALOG_JUDGE_BEHAVIOR = {
 
 interface DialogJudgeRulesProps {
   rules: JudgeRule[];
-  onSaved: (state: JudgeState) => void;
-  onFailure: (reason: string) => void;
+  title: string;
+  text: string;
+  onSave: (rules: JudgeRule[]) => void;
 }
 
-export function DialogJudgeRules({ rules, onSaved, onFailure }: DialogJudgeRulesProps) {
+export function DialogJudgeRules({ rules, title, text, onSave }: DialogJudgeRulesProps) {
   const [draft, setDraft] = useState<JudgeRule>({ when: '', behavior: 'allow' });
   const [editing, setEditing] = useState<number | null>(null);
   const isRepeated = rules.some((rule, index) => index !== editing && rule.when.toLowerCase() === draft.when.trim().toLowerCase());
   const isValid = judgeRule.safeParse(draft).success && !isRepeated;
 
-  const save = (next: JudgeRule[]) => {
-    void rpc.providers.setJudgeRules(next).then(onSaved, () => onFailure('The rules were not saved.'));
-  };
-
   const submit = () => {
     const rule = judgeRule.parse(draft);
 
-    save(editing === null ? [...rules, rule] : rules.map((current, index) => (index === editing ? rule : current)));
+    onSave(editing === null ? [...rules, rule] : rules.map((current, index) => (index === editing ? rule : current)));
     setDraft({ when: '', behavior: draft.behavior });
     setEditing(null);
   };
 
   return (
     <section className={styles.rules}>
-      <h3 className={styles.title}>Approval rules</h3>
-      <p className={dialogStyles.text}>
-        In your own words, tell Jev what bots on Auto may do without asking, or must always ask about. Ask first always wins.
-      </p>
+      <h3 className={styles.title}>{title}</h3>
+      <p className={dialogStyles.text}>{text}</p>
       <form
         className={dialogStyles.inline}
         onSubmit={(event) => {
@@ -90,7 +84,7 @@ export function DialogJudgeRules({ rules, onSaved, onFailure }: DialogJudgeRules
                 className={styles.icon}
                 type="button"
                 onClick={() => {
-                  save(rules.filter((_, position) => position !== index));
+                  onSave(rules.filter((_, position) => position !== index));
                   setEditing(null);
                 }}
               ><Trash2 size={13} /></button>

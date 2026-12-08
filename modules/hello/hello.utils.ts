@@ -6,9 +6,9 @@ export function helloWaiting(store: z.infer<typeof HelloSchemas.helloWaitingSour
   const shown = HELLO_EXAMPLES.filter((example) => !hidden.includes(example.value)).map((example): string => example.label);
 
   return [
-    ...store.mail.drafts.map((draft) => ({ example: 'Mail', bot: 'Mailroom', text: `A reply to ${draft.to} is ready to send` })),
-    ...store.money.proposal ? [{ example: 'Finances', bot: 'Accountant', text: 'A charge was taken twice' }] : [],
-    ...store.servers.proposal ? [{ example: 'Servers', bot: 'Watchman', text: `${store.servers.proposal.name} is almost full` }] : [],
+    ...store.mail.drafts.map((draft) => ({ example: 'Mail', bot: 'Mail round', text: `A reply to ${draft.to} is ready to send` })),
+    ...store.money.proposal ? [{ example: 'Finances', bot: 'Budget check', text: 'A charge was taken twice' }] : [],
+    ...store.servers.proposal ? [{ example: 'Servers', bot: 'Server watch', text: `${store.servers.proposal.name} is almost full` }] : [],
     ...store.jira.proposal ? [{ example: 'Jira', bot: 'Standup', text: `${store.jira.proposal.key} can move to Done` }] : [],
   ].filter((item) => shown.includes(item.example));
 }

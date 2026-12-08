@@ -32,4 +32,5 @@ export interface JudgeCall {
   asked: string[];
   tool: string;
   arguments: BotToolArgs;
+  rules: JudgeRule[];
 }

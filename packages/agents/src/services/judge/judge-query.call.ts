@@ -10,7 +10,7 @@ export async function judgeQueryCall(deps: JudgeTypes.JudgeServiceParams, call: 
     return null;
   }
 
-  const rules = deps.rules();
+  const rules = [...deps.rules(), ...call.rules];
 
   const { answers } = await judgeAsk(deps, source, key, {
     bot: call.bot,

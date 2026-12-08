@@ -2,7 +2,7 @@ import { Button } from '@miolo/ui';
 import { useEffect, useState } from 'react';
 import { BoardBot, BoardClear, BoardHead, BoardShows, BoardWaiting } from './board-kit';
 import styles from './board.module.css';
-import { HELLO_BOTS, HELLO_MAIL_PAGE } from './hello.constants';
+import { HELLO_MAIL_PAGE, HELLO_ROUTINES } from './hello.constants';
 import { helloMailPage } from './hello.schemas';
 import { helloAgo } from './hello.utils';
 import type * as HelloSchemas from './hello.schemas';
@@ -70,7 +70,7 @@ export function BoardMail({ data, now, changedAt, ask, run }: {
         {mail.drafts.map((draft) => (
           <BoardWaiting
             ask={ask}
-            bot={HELLO_BOTS.mailroom}
+            bot={HELLO_ROUTINES.mail}
             input={{ id: draft.id }}
             key={draft.id}
             question={`Make the reply to ${draft.to} shorter and warmer.`}
@@ -84,7 +84,7 @@ export function BoardMail({ data, now, changedAt, ask, run }: {
             </div>
           </BoardWaiting>
         ))}
-        {mail.drafts.length === 0 ? <BoardClear text="Nothing to send. Mailroom keeps sorting in the background." /> : null}
+        {mail.drafts.length === 0 ? <BoardClear text="Nothing to send. The Mail round keeps sorting in the background." /> : null}
         <ul aria-label="Inbox" className={styles.surface}>
           {inbox.items.map((item) => (
             <li className={styles.row} key={item.id}>
@@ -109,7 +109,7 @@ export function BoardMail({ data, now, changedAt, ask, run }: {
         <BoardShows items={['Reads your inbox', 'A bot sorts and drafts; you send', 'Receipts go to Finances by themselves', 'Works with the window closed']} />
       </div>
       <BoardBot
-        bot={HELLO_BOTS.mailroom}
+        bot={HELLO_ROUTINES.mail}
         data={data}
         isAsking={mail.drafts.length > 0}
         now={now}

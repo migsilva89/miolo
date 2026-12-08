@@ -47,7 +47,7 @@ const helloMailSend = {
     db.transaction(() => {
       db.query('DELETE FROM drafts WHERE id = ?').run(id);
       db.query('UPDATE mails SET tag = ?, updated_at = ? WHERE id = ?').run('answered', Date.now(), draft.answers);
-      helloDid(db, 'Mailroom', `Sent your reply to ${draft.to}`);
+      helloDid(db, 'Mail round', `Sent your reply to ${draft.to}`);
     })();
 
     return `Sent to ${draft.to}.`;
@@ -56,7 +56,7 @@ const helloMailSend = {
 
 const helloJiraMove = {
   name: 'hello_jira_move',
-  description: 'Move the issue Standup proposed to Done in the Jira example.',
+  description: 'Move the issue the Standup routine proposed to Done in the Jira example.',
   input: helloNone,
   writes: true,
   changes: true,
@@ -82,11 +82,11 @@ const helloJiraMove = {
 
 const helloRefund = {
   name: 'hello_refund',
-  description: 'In the Finances example, ask Mailroom to draft a refund email for the charge taken twice; the draft waits in Mail.',
+  description: 'In the Finances example, draft a refund email for the charge taken twice; the draft waits in Mail.',
   input: helloNone,
   writes: true,
   changes: true,
-  ask: () => 'Let Mailroom draft a refund request for the charge taken twice?',
+  ask: () => 'Draft a refund request for the charge taken twice?',
   run: (_input, { dataDir }) => helloDb(dataDir, (db) => {
     if (!helloFactsOf(db).money.proposal) {
       return 'Nothing to refund.';
@@ -104,16 +104,16 @@ const helloRefund = {
         'Hello, my card was charged €12.99 twice on 18 November for one subscription. Please refund the second charge. Thank you.',
         Date.now(),
       );
-      helloDid(db, 'Accountant', 'Asked Mailroom for a refund email');
+      helloDid(db, 'Budget check', 'Drafted a refund email');
     })();
 
-    return 'Mailroom drafted the refund email; it waits in Mail.';
+    return 'The refund email is drafted; it waits in Mail.';
   }),
 } satisfies ModuleTool<z.infer<typeof settings>, typeof helloNone>;
 
 const helloServerClean = {
   name: 'hello_server_clean',
-  description: 'In the Servers example, delete old backup logs on the machine Watchman found almost full.',
+  description: 'In the Servers example, delete old backup logs on the machine Server watch found almost full.',
   input: helloNone,
   writes: true,
   changes: true,
@@ -130,7 +130,7 @@ const helloServerClean = {
       helloFactsSet(db, (facts) => {
         facts.servers.proposal = null;
       });
-      helloDid(db, 'Watchman', `Cleaned ${name}: 38 GB freed, disk at 53%`);
+      helloDid(db, 'Server watch', `Cleaned ${name}: 38 GB freed, disk at 53%`);
     })();
 
     return `${name} is at 53% now.`;

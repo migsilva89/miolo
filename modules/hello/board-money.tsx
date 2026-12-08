@@ -1,6 +1,6 @@
 import { BoardBot, BoardClear, BoardHead, BoardShows, BoardWaiting } from './board-kit';
 import styles from './board.module.css';
-import { HELLO_BOTS } from './hello.constants';
+import { HELLO_ROUTINES } from './hello.constants';
 import { helloAgo, helloEuro } from './hello.utils';
 import type * as HelloSchemas from './hello.schemas';
 import type { ViewBoardProps } from '@miolo/module-kit';
@@ -15,7 +15,7 @@ export function BoardMoney({ data, now, ask, run }: { data: z.infer<typeof Hello
       <div className={styles.main}>
         <BoardHead
           kind="money"
-          meta={`${money.month} · from your bank and the receipts Mailroom finds`}
+          meta={`${money.month} · from your bank and the receipts found in Mail`}
           name="Finances"
           tone="green"
         />
@@ -26,13 +26,13 @@ export function BoardMoney({ data, now, ask, run }: { data: z.infer<typeof Hello
         {money.proposal ? (
           <BoardWaiting
             ask={ask}
-            bot={HELLO_BOTS.accountant}
+            bot={HELLO_ROUTINES.budget}
             question="Where did my money go this month, and what could I cut?"
             run={run}
             text={money.proposal.text}
             tool="hello_refund"
           />
-        ) : <BoardClear text="Nothing odd this month. Accountant sends the weekly summary on Sunday." />}
+        ) : <BoardClear text="Nothing odd this month. The Budget check sends a summary on Sunday." />}
         <div className={styles.categories}>
           {money.categories.map((category) => (
             <div className={styles.category} key={category.name}>
@@ -56,10 +56,10 @@ export function BoardMoney({ data, now, ask, run }: { data: z.infer<typeof Hello
             </li>
           ))}
         </ul>
-        <BoardShows items={['Reads your bank export', 'Gets receipts from the Mail example', 'Flags odd charges', 'Asks Mailroom to write for it']} />
+        <BoardShows items={['Reads your bank export', 'Gets receipts from the Mail example', 'Flags odd charges', 'Drafts the refund email in Mail']} />
       </div>
       <BoardBot
-        bot={HELLO_BOTS.accountant}
+        bot={HELLO_ROUTINES.budget}
         data={data}
         isAsking={money.proposal !== null}
         now={now}

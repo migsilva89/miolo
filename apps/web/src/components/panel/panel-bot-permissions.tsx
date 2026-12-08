@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import { chatToolTitle } from '../chat/chat.utils';
+import { DialogJudgeRules } from '../dialog/dialog-judge-rules';
 import { PanelBotComputer } from './panel-bot-computer';
 import styles from './panel-bot-page.module.css';
 import { panelBotUsageLearning } from './panel-bot-usage.utils';
@@ -68,6 +69,16 @@ export function PanelBotPermissions({ instanceId, target, draft, learning, onCha
               {BOT_PERMISSIONS.map((level) => <option key={level} value={level}>{PANEL_PERMISSIONS[level].title}</option>)}
             </select>
           </div>
+          {draft.permission === 'auto' ? (
+            <div className={styles.row}>
+              <DialogJudgeRules
+                rules={draft.judgeRules}
+                text="Rules for this bot only, on top of the ones in Settings, AI, which apply to every bot. Ask first always wins."
+                title="This bot's approval rules"
+                onSave={(next) => onChange({ judgeRules: next })}
+              />
+            </div>
+          ) : null}
         </div>
       </section>
       <section>
