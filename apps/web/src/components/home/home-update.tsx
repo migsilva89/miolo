@@ -1,10 +1,9 @@
-import { UPDATE_RELEASES_REPOSITORY } from '@miolo/contracts';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@miolo/ui';
 import { useState } from 'react';
 import { useWindowUpdate } from '../../hooks/use-window-update';
 import styles from './home-update.module.css';
 
-const HOME_UPDATE_CHANGELOG = `https://github.com/${UPDATE_RELEASES_REPOSITORY}/releases`;
+const HOME_UPDATE_CHANGELOG = 'https://miolo.migsilva.dev/changelog';
 
 export function HomeUpdate() {
   const { version, notes, restart } = useWindowUpdate();
