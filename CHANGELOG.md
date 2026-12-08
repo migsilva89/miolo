@@ -2,6 +2,17 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.55
+
+- **A new welcome.** Hello now comes with one guide bot instead of four. A new step sets up Jev, the
+  safety checker behind Auto access, with sign-in right there; skip it and your first bot asks before
+  each change. The bot step asks only for a name and a colour, "Use an API key…" lists every provider,
+  and "Browse spaces" is marked Soon.
+- **Jev rules per bot.** A bot on Auto can have its own "Allow automatically" and "Ask first" rules, on
+  top of the shared ones in Settings, AI.
+- **The browser has a right-click menu and find in page** (⌘F, Ctrl+F on Windows), like a normal browser.
+- **A star on the home bar.** It opens two ways to support Miolo: a star on GitHub or a coffee.
+
 ## 0.1.54
 
 - **Updates now come from Miolo's public repository** (github.com/migsilva89/miolo). Nothing to do: this
