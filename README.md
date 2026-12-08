@@ -52,7 +52,13 @@ https://github.com/user-attachments/assets/97ec842b-d61f-4b35-8299-6b5e565c1e40
 
 ## Install
 
-Download the latest release:
+On a Mac with Apple silicon, with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask migsilva89/miolo/miolo
+```
+
+Or download the latest release:
 
 - **macOS** (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo/releases/latest/download/Miolo.dmg), signed and notarised.
 - **Windows** (x64): the installer on the [releases page](https://github.com/migsilva89/miolo/releases/latest).
