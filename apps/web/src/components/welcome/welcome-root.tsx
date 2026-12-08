@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import { WelcomeAiStep } from './welcome-ai-step';
+import { WelcomeApprovalsStep } from './welcome-approvals-step';
 import { WelcomeBotStep } from './welcome-bot-step';
 import { WelcomeIntro } from './welcome-intro';
 import { WelcomeSpaceStep } from './welcome-space-step';
@@ -63,6 +64,13 @@ export function WelcomeRoot({ instances, onDone }: WelcomeRootProps) {
       ) : null}
       {step === 'ai' ? (
         <WelcomeAiStep
+          index={index}
+          onBack={back}
+          onNext={() => setStep('approvals')}
+        />
+      ) : null}
+      {step === 'approvals' ? (
+        <WelcomeApprovalsStep
           index={index}
           onBack={back}
           onNext={() => setStep('space')}

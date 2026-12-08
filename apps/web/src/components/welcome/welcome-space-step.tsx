@@ -4,7 +4,7 @@ import { rpc } from '../../services/rpc/rpc.client';
 import styles from '../dialog/dialog.module.css';
 import { WelcomeConnect } from './welcome-connect';
 import { WelcomeFrame } from './welcome-frame';
-import { WelcomeSpace, WelcomeSpaceBrowse } from './welcome-space';
+import { WelcomeSpace } from './welcome-space';
 import { WELCOME_CUSTOM } from './welcome.constants';
 import type { InstanceSummary, ModuleSummary } from '@miolo/contracts';
 
@@ -18,8 +18,6 @@ interface WelcomeSpaceStepProps {
 
 export function WelcomeSpaceStep({ index, instances, resumedId, onBack, onNext }: WelcomeSpaceStepProps) {
   const [modules, setModules] = useState<ModuleSummary[] | null>(null);
-  const [isBrowsing, setIsBrowsing] = useState(false);
-  const [addingId, setAddingId] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [spaceId, setSpaceId] = useState(resumedId);
   const [isBusy, setIsBusy] = useState(false);
@@ -28,7 +26,6 @@ export function WelcomeSpaceStep({ index, instances, resumedId, onBack, onNext }
   const space = instances.find((instance) => instance.id === spaceId) ?? null;
   const chosen = modules?.find((module) => module.id === (space?.module ?? chosenId)) ?? null;
   const example = modules?.find((module) => module.starter) ?? null;
-  const found = modules?.filter((module) => module !== example) ?? [];
 
   useEffect(() => {
     void rpc.modules.list().then(setModules);
@@ -65,11 +62,6 @@ export function WelcomeSpaceStep({ index, instances, resumedId, onBack, onNext }
     if (chosen) {
       await add(chosen);
     }
-  });
-
-  const browseAdd = (module: ModuleSummary) => void attempt(async () => {
-    setAddingId(module.id);
-    await add(module).finally(() => setAddingId(null));
   });
 
   const leaveConnect = async () => {
@@ -110,25 +102,6 @@ export function WelcomeSpaceStep({ index, instances, resumedId, onBack, onNext }
     );
   }
 
-  if (isBrowsing) {
-    return (
-      <WelcomeFrame
-        actions={null}
-        index={index}
-        text="The kinds of space Miolo found on this computer. Add one and Miolo sets it up with you."
-        title="Browse spaces"
-        onBack={() => setIsBrowsing(false)}
-      >
-        <WelcomeSpaceBrowse
-          busyId={addingId}
-          modules={found}
-          onAdd={browseAdd}
-        />
-        {failure ? <p className={styles.error}>{failure}</p> : null}
-      </WelcomeFrame>
-    );
-  }
-
   return (
     <WelcomeFrame
       actions={(
@@ -154,7 +127,6 @@ export function WelcomeSpaceStep({ index, instances, resumedId, onBack, onNext }
         chosenId={chosenId}
         example={example}
         isLoading={modules === null}
-        onBrowse={() => setIsBrowsing(true)}
         onChoose={setChosenId}
       />
       {failure ? <p className={styles.error}>{failure}</p> : null}

@@ -45,3 +45,4 @@
 .row + .row { animation-delay: 400ms; }
 @keyframes welcome-ai-rise { from { opacity: 0; transform: translateX(-10px); } }
 @media (prefers-reduced-motion: reduce) { .row { animation: none; } }
+.keys { width: min(560px, 100%); margin-inline: auto; min-height: 0; overflow-y: auto; }

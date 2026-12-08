@@ -4,7 +4,15 @@ export const WELCOME_CUSTOM = 'welcome-custom';
 
 export const WELCOME_AI_HIDDEN = ['openai', 'radius'];
 
-export const WELCOME_STEPS = ['intro', 'ai', 'space', 'bot'] as const;
+export const WELCOME_STEPS = ['intro', 'ai', 'approvals', 'space', 'bot'] as const;
+
+export const WELCOME_JUDGE_SIGN_INS = ['opencode', 'openrouter', 'cloudflare-workers-ai'] as const;
+
+export const WELCOME_APPROVALS = [
+  { title: 'Ask', note: 'Asks you before each change.' },
+  { title: 'Auto', note: 'Makes the changes you asked for and asks about the rest. Jev decides which is which.' },
+  { title: 'Full access', note: 'Makes changes without asking, except for bots, spaces, modules and logins.' },
+] as const;
 
 export const WELCOME_EXAMPLES: { label: string; icon: string; level: 'needs-you' | 'calm'; reason: string; x: number; y: number; faces: Pick<BotFaceProps, 'body' | 'color'>[] }[] = [
   { label: 'Bills', icon: '💳', level: 'needs-you', reason: '2 bills due this week', x: 0.2, y: 0.17, faces: [{ body: 'cloud', color: 'violet' }] },

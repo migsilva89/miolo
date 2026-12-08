@@ -10,10 +10,10 @@ const DAY = 24 * HOUR;
 export function helloSeed(now: number): z.infer<typeof HelloSchemas.helloStore> {
   return {
     activity: [
-      { bot: 'Mailroom', text: 'Sorted 23 emails, archived 14 newsletters and drafted 1 reply', at: now - 12 * MINUTE },
-      { bot: 'Watchman', text: 'backup-01 is at 91% disk; proposed a clean-up', at: now - 40 * MINUTE },
+      { bot: 'Mail round', text: 'Sorted 23 emails, archived 14 newsletters and drafted 1 reply', at: now - 12 * MINUTE },
+      { bot: 'Server watch', text: 'backup-01 is at 91% disk; proposed a clean-up', at: now - 40 * MINUTE },
       { bot: 'Standup', text: 'Wrote today\'s standup for Sprint 14', at: now - 3 * HOUR },
-      { bot: 'Accountant', text: 'Found a streaming charge taken twice', at: now - 5 * HOUR },
+      { bot: 'Budget check', text: 'Found a streaming charge taken twice', at: now - 5 * HOUR },
     ],
     mail: {
       inbox: [
@@ -66,7 +66,7 @@ export function helloSeed(now: number): z.infer<typeof HelloSchemas.helloStore> 
         { id: 't4', merchant: 'City Metro', amount: -40, category: 'Transport', at: now - 8 * DAY, from: null, flag: null },
         { id: 't5', merchant: 'Salary', amount: 2950, category: 'Income', at: now - 9 * DAY, from: null, flag: null },
       ],
-      proposal: { text: 'StreamFlix took €12.99 twice on 18 November. Ask Mailroom to email them for a refund?' },
+      proposal: { text: 'StreamFlix took €12.99 twice on 18 November. Draft an email asking them for a refund?' },
     },
     servers: {
       machines: [

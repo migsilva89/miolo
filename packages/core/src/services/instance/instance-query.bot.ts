@@ -47,6 +47,7 @@ export function instanceQueryBot(deps: InstanceTypes.InstanceServiceDeps, params
     permission: values.permission,
     whenBusy: values.whenBusy,
     alwaysAllow: values.alwaysAllow,
+    judgeRules: values.judgeRules,
     inherit: values.inherit,
     sharedSkills: values.sharedSkills,
     sharedMcp: values.sharedMcp,

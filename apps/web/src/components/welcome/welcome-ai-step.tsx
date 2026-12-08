@@ -1,8 +1,9 @@
 import { BotFace, Button, DropdownMenu, ProviderLogo } from '@miolo/ui';
-import { Check } from 'lucide-react';
+import { Check, KeyRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useProviders } from '../../hooks/use-providers';
 import { rpc } from '../../services/rpc/rpc.client';
+import { DialogAi } from '../dialog/dialog-ai';
 import { DialogAiSession } from '../dialog/dialog-ai-session';
 import styles from './welcome-ai.module.css';
 import { WelcomeFrame } from './welcome-frame';
@@ -17,7 +18,9 @@ interface WelcomeAiStepProps {
 }
 
 export function WelcomeAiStep({ index, onBack, onNext }: WelcomeAiStepProps) {
-  const { list, models, reload } = useProviders();
+  const providersState = useProviders();
+  const { list, models, reload } = providersState;
+  const [isKeys, setIsKeys] = useState(false);
   const [detected, setDetected] = useState<ProviderDetected[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -74,6 +77,36 @@ export function WelcomeAiStep({ index, onBack, onNext }: WelcomeAiStepProps) {
 
     onNext();
   };
+
+  if (isKeys) {
+    return (
+      <WelcomeFrame
+        actions={(
+          <Button
+            size="sm"
+            onClick={() => {
+              setIsKeys(false);
+              void reload();
+            }}
+          >Done</Button>
+        )}
+        index={index}
+        text="Every provider Miolo knows, including the ones you use with an API key. Miolo keeps keys in the system's secret store."
+        title="Use an API key"
+        onBack={() => {
+          setIsKeys(false);
+          void reload();
+        }}
+      >
+        <div className={styles.keys}>
+          <DialogAi
+            all
+            providers={providersState}
+          />
+        </div>
+      </WelcomeFrame>
+    );
+  }
 
   return (
     <WelcomeFrame
@@ -196,20 +229,21 @@ export function WelcomeAiStep({ index, onBack, onNext }: WelcomeAiStepProps) {
             />
           </div>
         ) : null}
-        {more.length > 0 ? (
-          <div className={styles.other}>
-            <span>Another provider</span>
-            <DropdownMenu
-              align="end"
-              items={more.map((provider) => ({
+        <div className={styles.other}>
+          <span>Another provider</span>
+          <DropdownMenu
+            align="end"
+            items={[
+              ...more.map((provider) => ({
                 label: provider.name,
                 icon: <ProviderLogo providerId={provider.id} />,
                 onSelect: () => setExtraId(provider.id),
-              }))}
-              label="More"
-            />
-          </div>
-        ) : null}
+              })),
+              { label: 'Use an API key…', icon: <KeyRound size={16} />, onSelect: () => setIsKeys(true) },
+            ]}
+            label="More"
+          />
+        </div>
       </div>
       {chosen ? (
         <div className={styles.model}>

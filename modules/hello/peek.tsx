@@ -1,5 +1,5 @@
 import { BotFace } from '@miolo/ui';
-import { HELLO_BOTS } from './hello.constants';
+import { HELLO_GUIDE, HELLO_ROUTINES } from './hello.constants';
 import { helloData } from './hello.schemas';
 import { helloWaiting } from './hello.utils';
 import styles from './peek.module.css';
@@ -13,18 +13,14 @@ export function HelloWaitingRows({ items }: { items: z.infer<typeof HelloSchemas
   return (
     <ul className={styles.list}>
       {items.map((item) => {
-        const bot = Object.values(HELLO_BOTS).find((candidate) => candidate.name === item.bot);
-
         return (
           <li className={styles.item} key={`${item.example}-${item.text}`}>
-            {bot ? (
-              <BotFace
-                body={bot.face.body}
-                color={bot.face.color}
-                mood="asking"
-                size={24}
-              />
-            ) : null}
+            <BotFace
+              body={HELLO_GUIDE.face.body}
+              color={HELLO_GUIDE.face.color}
+              mood="asking"
+              size={24}
+            />
             <span className={styles.text}>
               <span className={styles.title}>{item.text}</span>
               <span className={styles.meta}>{item.bot} · {item.example}</span>
@@ -50,7 +46,7 @@ export default function HelloPeek({ data, onOpen }: ViewPeekProps) {
       <span className={styles.waiting} data-calm={items.length === 0 ? true : undefined}>{items.length > 0 ? `Waiting for you · ${items.length}` : 'Nothing waits for you'}</span>
       {items.length > 0 ? <HelloWaitingRows items={items.slice(0, HELLO_PEEK_SHOWN)} /> : null}
       <span className={styles.foot}>
-        {Object.keys(HELLO_BOTS).length} bots at work{items.length > HELLO_PEEK_SHOWN ? ` · ${items.length - HELLO_PEEK_SHOWN} more` : ''}
+        1 bot, {Object.keys(HELLO_ROUTINES).length} routines at work{items.length > HELLO_PEEK_SHOWN ? ` · ${items.length - HELLO_PEEK_SHOWN} more` : ''}
         <button className={styles.open} type="button" onClick={onOpen}>Open the space</button>
       </span>
     </div>

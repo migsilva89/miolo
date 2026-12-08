@@ -9,7 +9,7 @@ import { BoardServers } from './board-servers';
 import { BoardToday } from './board-today';
 import { BoardYours } from './board-yours';
 import styles from './board.module.css';
-import { HELLO_BOTS, HELLO_EXAMPLES } from './hello.constants';
+import { HELLO_EXAMPLES, HELLO_GUIDE, HELLO_ROUTINES } from './hello.constants';
 import { helloData } from './hello.schemas';
 import { helloWaiting } from './hello.utils';
 import type { ViewBoardProps } from '@miolo/module-kit';
@@ -52,17 +52,14 @@ export default function HelloBoard({ data, changedAt, ask, run }: ViewBoardProps
         <p className={styles.facts}>
           <span className={styles.fact}>
             <span className={styles.faces}>
-              {Object.values(HELLO_BOTS).map((bot) => (
-                <BotFace
-                  body={bot.face.body}
-                  color={bot.face.color}
-                  key={bot.name}
-                  mood="resting"
-                  size={20}
-                />
-              ))}
+              <BotFace
+                body={HELLO_GUIDE.face.body}
+                color={HELLO_GUIDE.face.color}
+                mood="resting"
+                size={20}
+              />
             </span>
-            <span><b>{Object.keys(HELLO_BOTS).length}</b> bots at work</span>
+            <span><b>1</b> bot, <b>{Object.keys(HELLO_ROUTINES).length}</b> routines at work</span>
           </span>
           <span className={styles.fact}>
             <span className={styles.dot} data-tone={waiting.length > 0 ? 'need' : 'good'} />

@@ -7,12 +7,18 @@ export const HELLO_EXAMPLES = [
   { value: 'servers', label: 'Servers' },
 ] as const;
 
-export const HELLO_BOTS = {
-  mailroom: { name: 'Mailroom', face: { body: 'squircle', color: 'blue' }, about: 'Sorts your mail and drafts replies', every: 'every 15 minutes' },
-  standup: { name: 'Standup', face: { body: 'capsule', color: 'turquoise' }, about: 'Writes the standup and keeps the sprint tidy', every: 'weekdays at 9:00' },
-  accountant: { name: 'Accountant', face: { body: 'pebble', color: 'green' }, about: 'Reads receipts and flags odd charges', every: 'Sundays at 18:00' },
-  watchman: { name: 'Watchman', face: { body: 'triangle', color: 'orange' }, about: 'Watches your machines and proposes fixes', every: 'every 5 minutes' },
-} as const satisfies Record<string, { name: string; face: ModuleBot['face']; about: string; every: string }>;
+export const HELLO_GUIDE = {
+  name: 'Guide',
+  face: { body: 'circle', color: 'blue' },
+  about: 'Shows you around every example in this space',
+} as const satisfies { name: string; face: ModuleBot['face']; about: string };
+
+export const HELLO_ROUTINES = {
+  mail: { name: 'Mail round', about: 'Sorts your mail and drafts replies', every: 'every 15 minutes' },
+  standup: { name: 'Standup', about: 'Writes the standup and keeps the sprint tidy', every: 'weekdays at 9:00' },
+  budget: { name: 'Budget check', about: 'Reads receipts and flags odd charges', every: 'Sundays at 18:00' },
+  servers: { name: 'Server watch', about: 'Watches your machines and proposes fixes', every: 'every 5 minutes' },
+} as const satisfies Record<string, { name: string; about: string; every: string }>;
 
 export const HELLO_EVENT_MINUTES = 2;
 

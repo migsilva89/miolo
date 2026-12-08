@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { accountQuestion } from './account.types';
 import { instancePlace } from './instance-place.types';
+import { judgeRules } from './judge.types';
 import { memoryChange } from './memory.types';
 import { routineList } from './routine.types';
 
@@ -514,6 +515,7 @@ export const botSettings = z.object({
   permission: z.enum(BOT_PERMISSIONS).default('ask'),
   whenBusy: z.enum(BOT_WHEN_BUSY).default('followUp'),
   alwaysAllow: z.array(z.string().min(1).max(200)).max(200).default([]),
+  judgeRules: judgeRules.catch([]).default([]),
   secrets: z.array(botSecretRule).max(50).default([]),
   inherit: z.array(z.enum(BOT_INHERIT)).max(4).transform((resources) => [...new Set(resources)]).default(['skills', 'mcp', 'plugins']),
   sharedSkills: z.array(z.string().trim().min(1).max(128)).max(500).nullable().default([]),

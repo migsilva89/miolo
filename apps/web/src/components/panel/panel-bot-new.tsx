@@ -9,6 +9,7 @@ const PANEL_BOT_DEFAULTS = botSettings.pick({
   permission: true,
   whenBusy: true,
   alwaysAllow: true,
+  judgeRules: true,
   secrets: true,
   inherit: true,
   sharedSkills: true,

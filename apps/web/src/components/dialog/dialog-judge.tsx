@@ -18,9 +18,10 @@ const DIALOG_JUDGE_KEY_URL = 'https://typesafe.ai';
 
 interface DialogJudgeProps {
   connected: string;
+  onSaved?: (state: JudgeState) => void;
 }
 
-export function DialogJudge({ connected }: DialogJudgeProps) {
+export function DialogJudge({ connected, onSaved }: DialogJudgeProps) {
   const [state, setState] = useState<JudgeState | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [key, setKey] = useState('');
@@ -40,6 +41,7 @@ export function DialogJudge({ connected }: DialogJudgeProps) {
       const result = await rpc.providers.setJudge({ source, key: given });
 
       setState(result.state);
+      onSaved?.(result.state);
 
       if (result.ok) {
         setIsEditing(false);
@@ -151,8 +153,9 @@ export function DialogJudge({ connected }: DialogJudgeProps) {
       {chosen && state ? (
         <DialogJudgeRules
           rules={state.rules}
-          onFailure={setFailure}
-          onSaved={setState}
+          text="In your own words, tell Jev what bots on Auto may do without asking, or must always ask about. These apply to every bot; each bot can add its own in its panel. Ask first always wins."
+          title="Approval rules"
+          onSave={(next) => void rpc.providers.setJudgeRules(next).then(setState, () => setFailure('The rules were not saved.'))}
         />
       ) : null}
       {failure ? <p className={styles.error}>{failure}</p> : null}

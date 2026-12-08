@@ -1,7 +1,7 @@
 import { BoardIcon } from './board-icon';
 import { BoardBot, BoardClear, BoardHead, BoardShows, BoardWaiting } from './board-kit';
 import styles from './board.module.css';
-import { HELLO_BOTS } from './hello.constants';
+import { HELLO_ROUTINES } from './hello.constants';
 import type * as HelloSchemas from './hello.schemas';
 import type { ViewBoardProps } from '@miolo/module-kit';
 import type { z } from 'zod';
@@ -34,13 +34,13 @@ export function BoardJira({ data, now, ask, run }: { data: z.infer<typeof HelloS
         {jira.proposal ? (
           <BoardWaiting
             ask={ask}
-            bot={HELLO_BOTS.standup}
+            bot={HELLO_ROUTINES.standup}
             question="What is at risk in this sprint, and what should I unblock first?"
             run={run}
             text={jira.proposal.text}
             tool="hello_jira_move"
           />
-        ) : <BoardClear text="The board is tidy. Standup writes tomorrow's note at 9:00." />}
+        ) : <BoardClear text="The board is tidy. The Standup routine writes tomorrow's note at 9:00." />}
         <div className={styles.columns}>
           {JIRA_COLUMNS.map((column) => {
             const issues = jira.issues.filter((issue) => issue.status === column.id);
@@ -61,13 +61,13 @@ export function BoardJira({ data, now, ask, run }: { data: z.infer<typeof HelloS
           })}
         </div>
         <section className={styles.quote}>
-          <span className={styles.label}>Today&apos;s standup, written by Standup at 9:00</span>
+          <span className={styles.label}>Today&apos;s standup, written by the Standup routine at 9:00</span>
           <p>{jira.standup}</p>
         </section>
         <BoardShows items={['Reads your Jira project', 'Writes the standup every weekday', 'Spots what is blocked', 'Moves issues only after you say yes']} />
       </div>
       <BoardBot
-        bot={HELLO_BOTS.standup}
+        bot={HELLO_ROUTINES.standup}
         data={data}
         isAsking={jira.proposal !== null}
         now={now}
