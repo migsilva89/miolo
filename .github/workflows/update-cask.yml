@@ -1,0 +1,64 @@
+name: Update the Homebrew cask
+
+# `brew install --cask migsilva89/miolo/miolo` installs whatever version the cask in
+# migsilva89/homebrew-miolo names. Publishing a release rewrites it: the version, and the
+# checksum of Miolo.dmg as GitHub serves it, downloaded rather than taken from the build machine.
+#
+# The credential is a deploy key on the tap with write access, its private half held here as
+# HOMEBREW_TAP_DEPLOY_KEY. It reaches that one repository only. A missing key fails the run,
+# because a red cross is the only way anybody learns the cask did not move.
+
+on:
+  release:
+    types: [published]
+  # To repair the cask after a failed run, or to check the key without cutting a release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to point the cask at, e.g. v0.1.54"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point the cask at the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          TAP: migsilva89/homebrew-miolo
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TAP_KEY:-}" ]; then
+            echo "::error::No HOMEBREW_TAP_DEPLOY_KEY set, so $TAP still names the previous version."
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "Miolo.dmg"
+          SHA="$(sha256sum Miolo.dmg | cut -d' ' -f1)"
+
+          install -m 600 /dev/null "$RUNNER_TEMP/tap-key"
+          printf '%s\n' "$TAP_KEY" > "$RUNNER_TEMP/tap-key"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/tap-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --quiet "git@github.com:$TAP.git" tap
+          cd tap
+          sed -i -E \
+            -e "s/^  version \"[^\"]+\"/  version \"$VERSION\"/" \
+            -e "s/^  sha256 \"[0-9a-f]+\"/  sha256 \"$SHA\"/" \
+            Casks/miolo.rb
+
+          if git diff --quiet; then
+            echo "The cask already names $VERSION."
+            exit 0
+          fi
+          git diff
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -am "Update Miolo to $VERSION"
+          git push --quiet
+          echo "Pointed $TAP at $VERSION."
