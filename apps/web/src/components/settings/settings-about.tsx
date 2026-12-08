@@ -1,4 +1,7 @@
+import { Button } from '@miolo/ui';
+import { rpc } from '../../services/rpc/rpc.client';
 import styles from '../dialog/dialog.module.css';
+import { SETTINGS_COFFEE_URL } from './settings.constants';
 import type { SystemInfo } from '@miolo/contracts';
 
 interface SettingsAboutProps {
@@ -19,6 +22,17 @@ export function SettingsAbout({ info }: SettingsAboutProps) {
           Modules installed
           <span>{info.modules.join(', ') || 'None'}</span>
         </span>
+      </div>
+      <div className={styles.rowItem}>
+        <span className={styles.rowText}>
+          Miolo is free, and stays free
+          <span>If it saves you time, a coffee keeps the next release coming.</span>
+        </span>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => void rpc.system.openUrl({ url: SETTINGS_COFFEE_URL }).catch(() => undefined)}
+        >Buy me a coffee ☕</Button>
       </div>
     </div>
   );
