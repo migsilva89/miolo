@@ -19,6 +19,9 @@
   <a href="https://github.com/migsilva89/miolo/releases/latest">
     <img src="https://img.shields.io/github/v/release/migsilva89/miolo?style=flat-square" alt="Latest release">
   </a>
+  <a href="https://buymeacoffee.com/migsilva?utm_source=github-miolo">
+    <img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=flat-square" alt="Buy me a coffee">
+  </a>
 </p>
 
 https://github.com/user-attachments/assets/97ec842b-d61f-4b35-8299-6b5e565c1e40
@@ -106,6 +109,8 @@ To report a security problem, see [SECURITY.md](SECURITY.md).
 
 Miolo's bots are built on [Orbs](https://github.com/nikuscs/orbs) by [nikuscs](https://github.com/nikuscs):
 its agent runtime, the service around it and its agent skills.
+
+Miolo is free and stays free. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/migsilva?utm_source=github-miolo) — it keeps the next release coming.
 
 ## Licence
 

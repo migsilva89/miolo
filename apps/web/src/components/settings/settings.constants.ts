@@ -14,3 +14,5 @@ export const SETTINGS_STORAGE_KINDS: { kind: SystemStorageKind; label: string; c
 export const SETTINGS_STORAGE_SHOWN = 5;
 
 export const SETTINGS_COPY_CHECK_MS = 60 * 1000;
+
+export const SETTINGS_COFFEE_URL = 'https://buymeacoffee.com/migsilva?utm_source=miolo-app';

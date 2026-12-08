@@ -1,6 +1,6 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { Tooltip } from '@miolo/ui';
-import { ChartNoAxesColumn, Globe, Images, PenLine } from 'lucide-react';
+import { ChartNoAxesColumn, Coffee, Globe, Images, PenLine } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useBotConversationsPick } from '../../hooks/use-bot-conversations';
 import { useBrain } from '../../hooks/use-brain';
@@ -17,6 +17,7 @@ import { chatOpenUrl } from '../chat/chat.utils';
 import { fileLinkOf } from '../file/file.utils';
 import { NotesRoot } from '../notes/notes-root';
 import { SettingsRoot } from '../settings/settings-root';
+import { SETTINGS_COFFEE_URL } from '../settings/settings.constants';
 import { SpaceLook } from '../space/space-look';
 import { SpaceWindow } from '../space/space-window';
 import { spaceLastSave, spaceLastView } from '../space/space.utils';
@@ -265,6 +266,14 @@ export function HomeRoot() {
                   isExpanded: false,
                 })}
               ><Images size={16} /></button>
+            </Tooltip>
+            <Tooltip content="Miolo is free. Support it with a coffee" side="bottom">
+              <button
+                aria-label="Buy me a coffee"
+                className={toolStyles.tool}
+                type="button"
+                onClick={() => void rpc.system.openUrl({ url: SETTINGS_COFFEE_URL }).catch(() => undefined)}
+              ><Coffee size={16} /></button>
             </Tooltip>
           </div>
           <HomeUpdate />
