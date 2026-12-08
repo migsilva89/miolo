@@ -1,8 +1,9 @@
 import './window-gpu';
-import { BACKUP_FOLDER_EVENT, backupFolderAnswer, backupFolderAsk, backupServiceRestart, browserCdpMessage, browserClearMessage, browserClosingMessage, dockMessage, noteQuickMessage, systemNoticeMessage, updateApplyMessage, updateAskMessage } from '@miolo/contracts';
+import { BACKUP_FOLDER_EVENT, backupFolderAnswer, backupFolderAsk, backupServiceRestart, browserCdpMessage, browserClearMessage, browserClosingMessage, browserDoMessage, dockMessage, noteQuickMessage, systemNoticeMessage, updateApplyMessage, updateAskMessage } from '@miolo/contracts';
 import Electrobun, { ApplicationMenu, BrowserWindow, Screen, Utils } from 'electrobun/main';
 import { z } from 'zod';
 import { windowBrowserClosing, windowBrowserForget, windowBrowserGuard } from './window-browser';
+import { windowBrowserDo, windowBrowserMenuWatch } from './window-browser-do';
 import { windowCdpAnswer, windowCdpRun } from './window-cdp';
 import { windowClonesClear } from './window-clones';
 import { windowDockSend, windowDockStart } from './window-dock';
@@ -103,6 +104,9 @@ const windowBrowserClear = z.object({ data: z.object({ detail: browserClearMessa
 // The page is about to remove a space browser's view; on macOS the close request CEF sends with it is refused (window-browser.ts).
 const windowBrowserClose = z.object({ data: z.object({ detail: browserClosingMessage }) });
 
+// A space browser's right-click menu, clipboard or image request (window-browser-do.ts).
+const windowBrowserDoAsk = z.object({ data: z.object({ detail: browserDoMessage }) });
+
 // A bot's click, typing or key press in a space browser, sent as real input (window-cdp.ts).
 const windowBrowserCdp = z.object({ data: z.object({ detail: browserCdpMessage }) });
 
@@ -126,6 +130,8 @@ const windowDockSettings = z.object({ data: z.object({ detail: dockMessage }) })
 // The page passes on the quick note's settings, so its shortcut works with the main window hidden.
 const windowQuickNoteSettings = z.object({ data: z.object({ detail: noteQuickMessage }) });
 
+windowBrowserMenuWatch();
+
 Electrobun.events.on(`host-message-${windowMain.webview.id}`, (event: unknown) => {
   const notice = windowNotice.safeParse(event).data?.data.detail.notice;
 
@@ -141,6 +147,12 @@ Electrobun.events.on(`host-message-${windowMain.webview.id}`, (event: unknown) =
 
   if (partition) {
     windowBrowserForget(partition);
+  }
+
+  const browserDo = windowBrowserDoAsk.safeParse(event).data?.data.detail.browserDo;
+
+  if (browserDo) {
+    windowBrowserDo(windowMain.webview, browserDo);
   }
 
   const cdp = windowBrowserCdp.safeParse(event).data?.data.detail;

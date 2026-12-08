@@ -2,7 +2,33 @@ export const BROWSER_TAG = 'electrobun-webview';
 
 export const BROWSER_RENDERER = navigator.userAgent.includes('Mac') ? 'cef' : 'native';
 
-export const BROWSER_PRELOAD = 'window.close = function () { if (window.__electrobunSendToHost) { window.__electrobunSendToHost({ mioloClose: true }); } };';
+const BROWSER_PRELOAD_CLOSE = 'window.close = function () { if (window.__electrobunSendToHost) { window.__electrobunSendToHost({ mioloClose: true }); } };';
+
+const BROWSER_PRELOAD_MENU = `addEventListener('contextmenu', function (event) {
+  if (!window.__electrobunSendToHost) { return; }
+  event.preventDefault();
+  var target = event.target instanceof Element ? event.target : null;
+  var link = target && target.closest('a[href]');
+  var image = target && target.closest('img');
+  var field = target && target.closest('input, textarea, [contenteditable]:not([contenteditable="false"])');
+  var isText = !!field && !field.readOnly && !field.disabled && !(field instanceof HTMLInputElement && /^(button|checkbox|radio|submit|reset|file|image|range|color|hidden)$/.test(field.type));
+  var typed = isText && typeof field.selectionStart === 'number' ? field.value.slice(field.selectionStart, field.selectionEnd) : '';
+  window.__electrobunSendToHost({ mioloMenu: {
+    link: link ? link.href : '',
+    image: image ? (image.currentSrc || image.src) : '',
+    selection: typed || String(getSelection() || ''),
+    isEditable: isText,
+  } });
+}, true);`;
+
+const BROWSER_PRELOAD_FIND = `addEventListener('keydown', function (event) {
+  if (window.__electrobunSendToHost && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+    event.preventDefault();
+    window.__electrobunSendToHost({ mioloFind: true });
+  }
+}, true);`;
+
+export const BROWSER_PRELOAD = `${BROWSER_PRELOAD_CLOSE}\n${BROWSER_PRELOAD_MENU}\n${BROWSER_PRELOAD_FIND}`;
 
 export const BROWSER_WARM_TRY_MS = 600;
 

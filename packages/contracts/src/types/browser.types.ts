@@ -106,6 +106,51 @@ export const browserScriptMessage = z.object({
 
 export const browserChangeResult = z.object({ ok: z.literal(true) });
 
+export const BROWSER_DO_EVENT = 'miolo-browser-do';
+
+const browserDoAddress = z.string().regex(/^https?:/iu);
+
+const browserMenuAction = z.object({ label: z.string().min(1), action: z.string().min(1) });
+
+export const browserMenuItem = z.union([
+  z.object({ separator: z.literal(true) }),
+  browserMenuAction,
+  z.object({ label: z.string().min(1), submenu: z.array(browserMenuAction).min(1) }),
+]);
+
+export const browserDoMessage = z.object({
+  browserDo: z.discriminatedUnion('do', [
+    z.object({
+      do: z.literal('menu'),
+      id: z.string(),
+      items: z.array(browserMenuItem).min(1),
+    }),
+    z.object({
+      do: z.literal('copyText'),
+      id: z.string(),
+      text: z.string(),
+    }),
+    z.object({ do: z.literal('readText'), id: z.string() }),
+    z.object({
+      do: z.literal('saveImage'),
+      id: z.string(),
+      url: browserDoAddress,
+    }),
+    z.object({
+      do: z.literal('fetchImage'),
+      id: z.string(),
+      url: browserDoAddress,
+    }),
+    z.object({
+      do: z.literal('copyImage'),
+      id: z.string(),
+      png: z.string().min(1),
+    }),
+  ]),
+});
+
+export const browserDoAnswer = z.object({ id: z.string(), value: z.string().nullable() });
+
 export type BrowserClearMessage = z.infer<typeof browserClearMessage>;
 export type BrowserClosingMessage = z.infer<typeof browserClosingMessage>;
 export type BrowserCdpMessage = z.infer<typeof browserCdpMessage>;
@@ -117,3 +162,6 @@ export type BrowserPage = z.infer<typeof browserPage>;
 export type BrowserShot = z.infer<typeof browserShot>;
 export type BrowserResult = z.infer<typeof browserResult>;
 export type BrowserAnswer = z.infer<typeof browserAnswer>;
+export type BrowserMenuItem = z.infer<typeof browserMenuItem>;
+export type BrowserDoMessage = z.infer<typeof browserDoMessage>;
+export type BrowserDoAnswer = z.infer<typeof browserDoAnswer>;

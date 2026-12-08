@@ -28,6 +28,20 @@ export function browserDownloadWatch(listener: () => void): () => void {
   return () => browserDownloadListeners.delete(listener);
 }
 
+export function browserDownloadShow(instanceId: string, download: BrowserTypes.BrowserDownload) {
+  browserDownloadSet(instanceId, download);
+
+  if (download.state === 'saving') {
+    return;
+  }
+
+  setTimeout(() => {
+    if (browserDownloads.get(instanceId) === download) {
+      browserDownloadSet(instanceId, null);
+    }
+  }, BROWSER_DOWNLOAD_SHOWN_MS);
+}
+
 export function browserDownloadTrack(tag: BrowserTypes.BrowserTag, instanceId: string) {
   const browserDownloadName = (event: CustomEvent) => {
     const detail = browserDownloadDetail.safeParse(event.detail).data;
@@ -37,16 +51,7 @@ export function browserDownloadTrack(tag: BrowserTypes.BrowserTag, instanceId: s
     return file === '' ? 'the file' : file;
   };
 
-  const browserDownloadSettle = (download: BrowserTypes.BrowserDownload) => {
-    browserDownloadSet(instanceId, download);
-    setTimeout(() => {
-      if (browserDownloads.get(instanceId) === download) {
-        browserDownloadSet(instanceId, null);
-      }
-    }, BROWSER_DOWNLOAD_SHOWN_MS);
-  };
-
   tag.on('download-started', (event) => browserDownloadSet(instanceId, { state: 'saving', name: browserDownloadName(event) }));
-  tag.on('download-completed', (event) => browserDownloadSettle({ state: 'saved', name: browserDownloadName(event) }));
-  tag.on('download-failed', (event) => browserDownloadSettle({ state: 'failed', name: browserDownloadName(event) }));
+  tag.on('download-completed', (event) => browserDownloadShow(instanceId, { state: 'saved', name: browserDownloadName(event) }));
+  tag.on('download-failed', (event) => browserDownloadShow(instanceId, { state: 'failed', name: browserDownloadName(event) }));
 }

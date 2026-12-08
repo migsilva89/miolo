@@ -11,6 +11,8 @@ export interface BrowserTag extends HTMLElement {
   toggleHidden: (hidden?: boolean) => void;
   togglePassthrough: (passthrough?: boolean) => void;
   executeJavascript: (js: string) => void;
+  findInPage: (text: string, options?: { forward?: boolean; matchCase?: boolean }) => void;
+  stopFindInPage: () => void;
   syncDimensions: (force?: boolean) => void;
   on: (event: BrowserTagEvent, listener: (event: CustomEvent) => void) => void;
   off: (event: BrowserTagEvent, listener: (event: CustomEvent) => void) => void;
@@ -56,6 +58,31 @@ export type BrowserSaved = z.infer<typeof browserSaved>;
 export const browserTitleMessage = z.object({ mioloTitle: z.string() });
 
 export const browserCloseMessage = z.object({ mioloClose: z.literal(true) });
+
+export const browserMenuMessage = z.object({
+  mioloMenu: z.object({
+    link: z.string().max(8192),
+    image: z.string().max(8192),
+    selection: z.string().max(100_000),
+    isEditable: z.boolean(),
+  }),
+});
+
+export const browserFindMessage = z.object({ mioloFind: z.literal(true) });
+
+export type BrowserMenuClick = z.infer<typeof browserMenuMessage>['mioloMenu'];
+
+export type BrowserDoRequest = ContractsTypes.BrowserDoMessage['browserDo'] extends infer Request ? Request extends { id: string } ? Omit<Request, 'id'> : never : never;
+
+export interface BrowserMenuBot {
+  id: string;
+  name: string;
+}
+
+export interface BrowserMenuAsk {
+  bots: BrowserMenuBot[];
+  onAsk: (botId: string, text: string) => void;
+}
 
 export const browserCdpEvaluated = z.object({
   result: z.object({ value: z.unknown().optional() }),
@@ -128,6 +155,7 @@ type BrowserHostMessage =
   | ContractsTypes.BrowserClearMessage
   | ContractsTypes.BrowserClosingMessage
   | ContractsTypes.BrowserCdpMessage
+  | ContractsTypes.BrowserDoMessage
   | ContractsTypes.SystemNoticeMessage
   | ContractsTypes.UpdateAskMessage
   | ContractsTypes.UpdateApplyMessage
