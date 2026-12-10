@@ -2,6 +2,23 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.56
+
+- **Quit Miolo from its icon.** A Miolo icon in the menu bar (macOS) and the system tray (Windows) opens
+  Miolo or quits it, and Quit also stops Miolo's background service. On Windows, opening Miolo again
+  brings back the window you already have instead of starting another copy.
+- **Messages survive a dropped connection.** When the line to Miolo drops, on the phone or a weak
+  network, a message you sent goes again once the line is back, and only once, instead of failing with
+  "WebSocket closed". The chat says it is reconnecting and only says Miolo cannot be reached after 15 s.
+- **Better on the phone.** Bot-to-bot threads keep their titles readable, videos and audio sent in a
+  chat play, and other files download.
+- **Larger text on question cards**, on by default; turn it off in Settings, General.
+- **Your answer resets the bot-to-bot limit.** Bots handing work to each other stop after three; when
+  you answer one of them, the count starts again.
+- **Clicking a bot's notice on macOS opens its chat.** The welcome now says which access level your
+  first bot starts on, and when a bot updates the same artifact in one reply only the latest card shows.
+- **Security updates** to several dependencies.
+
 ## 0.1.55
 
 - **A new welcome.** Hello now comes with one guide bot instead of four. A new step sets up Jev, the
