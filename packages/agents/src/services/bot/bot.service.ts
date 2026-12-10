@@ -1,6 +1,7 @@
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Errors } from '@miolo/errors';
 import { makeAlarmService } from '../alarm/alarm.service';
+import { attachmentQueryFile } from '../attachment/attachment-query.file';
 import { attachmentQueryRead } from '../attachment/attachment-query.read';
 import { backgroundStop } from '../background/background.utils';
 import { browserActionContinue } from '../browser/browser-action.continue';
@@ -281,6 +282,16 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
         const open = await botOpen(deps, targetParams);
 
         return attachmentQueryRead({
+          target,
+          open,
+          attachmentId,
+        });
+      },
+      attachmentFile: async ({ attachmentId, ...targetParams }: ContractsTypes.BotAttachmentTarget) => {
+        const target = botTarget(deps, targetParams);
+        const open = await botOpen(deps, targetParams);
+
+        return attachmentQueryFile({
           target,
           open,
           attachmentId,

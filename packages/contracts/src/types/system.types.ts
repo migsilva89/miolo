@@ -22,6 +22,7 @@ export const systemNoticeMessage = z.object({
     title: z.string().min(1).max(120),
     body: z.string().max(300),
     silent: z.boolean().default(true),
+    open: z.object({ instanceId: z.string().max(200), botId: z.string().max(200) }).optional(),
   }),
 });
 

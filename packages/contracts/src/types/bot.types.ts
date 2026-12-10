@@ -404,6 +404,7 @@ export const botSendInput = botTarget.extend({
   text: z.string().max(40_000),
   hint: z.string().max(2_000).default(''),
   attachments: z.array(botAttachmentUpload).max(4).default([]),
+  requestId: z.string().max(100).optional(),
 }).refine((input) => input.text.trim().length > 0 || input.attachments.length > 0, {
   message: 'Write a message or attach a file.',
   path: ['text'],

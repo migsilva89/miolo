@@ -48,7 +48,12 @@ export default {
       entrypoint: 'src/main.ts',
       define: WINDOW_RELEASE_SERVICE ? {} : { 'process.env.MIOLO_SERVICE_ENTRY': JSON.stringify(windowServiceEntry(process.cwd())) },
     },
-    copy: WINDOW_RELEASE_SERVICE ? { [WINDOW_RELEASE_SERVICE]: 'service' } : {},
+    // The tray icon (window-tray.ts): a one-colour template for the macOS menu bar, the app's own icon on Windows.
+    copy: {
+      ...(WINDOW_RELEASE_SERVICE ? { [WINDOW_RELEASE_SERVICE]: 'service' } : {}),
+      'assets/tray/trayTemplate.png': 'tray/trayTemplate.png',
+      'assets/icon.ico': 'tray/miolo.ico',
+    },
     mac: {
       // Space browsers on macOS are Chromium (CEF); the Miolo page itself stays the system webview.
       bundleCEF: true,

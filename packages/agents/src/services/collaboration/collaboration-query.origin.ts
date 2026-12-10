@@ -6,7 +6,7 @@ import type { Context } from '@earendil-works/chord/context';
 import type { ToolExecutionApi } from '@earendil-works/pi-durable';
 
 export async function collaborationQueryOrigin(api: ToolExecutionApi, context: Context): Promise<number> {
-  const input = await collaborationQueryInput(async (cursor) => api.commit(async (tx) => tx.scanEntries({ conversationId: api.conversationId, order: 'descending' }, 50, cursor), context));
+  const input = await collaborationQueryInput(async (cursor) => api.commit(async (tx) => tx.scanEntries({ conversationId: api.conversationId, order: 'descending' }, 50, cursor), context), { isOwnerAnswerInput: true });
 
   if (!input) {
     return Number.POSITIVE_INFINITY;

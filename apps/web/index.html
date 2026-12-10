@@ -15,6 +15,8 @@
       // Sets the look before the first paint so the page does not flash. Keep in step with src/hooks/use-look.ts.
       try {
         if (localStorage.getItem('miolo.look') === 'classic') document.documentElement.dataset.look = 'classic';
+        // Larger text on questions is on unless turned off on this device. Keep in step with src/hooks/use-large-questions.ts.
+        if (localStorage.getItem('miolo.large-questions') !== 'off') document.documentElement.dataset.largeQuestions = 'on';
       } catch {}
       // The dock window is transparent: its page draws no background from the first paint. Keep in step with DOCK_PATH and NOTE_QUICK_PATH.
       if (location.pathname === '/dock' || location.pathname === '/quick-note') document.documentElement.dataset.surface = 'dock';

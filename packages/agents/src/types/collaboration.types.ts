@@ -198,6 +198,11 @@ export interface CollaborationCall extends PiDurableTypes.JsonObject {
 
 export type CollaborationEntriesRead = (cursor?: PiDurableTypes.Cursor) => Promise<PiDurableTypes.Page<PiDurableTypes.EntryRecord, PiDurableTypes.Cursor>>;
 
+export interface CollaborationInputScan {
+  cursor?: PiDurableTypes.Cursor;
+  isOwnerAnswerInput?: boolean;
+}
+
 export interface CollaborationTalkNoteParams {
   senderName: string;
   threadName: string | null;

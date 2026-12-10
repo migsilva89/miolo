@@ -1,15 +1,11 @@
 import { UPDATE_EVENT, updateReady } from '@miolo/contracts';
 import { Updater } from 'electrobun/main';
-import { makeLockService, pathDataDir } from '@miolo/core/window';
+import { windowServiceState, windowServiceStop } from './window-service';
 import { windowNotesFetch } from './window-update-notes';
 import { windowUpdateApplyWindows } from './window-update-windows';
 import type { UpdateNote } from '@miolo/contracts';
 
 const WINDOW_UPDATE_EVERY_MS = 6 * 60 * 60_000;
-
-const WINDOW_UPDATE_STOP_MS = 15_000;
-
-const WINDOW_UPDATE_POLL_MS = 250;
 
 interface WindowUpdateView {
   executeJavascript: (js: string) => void;
@@ -83,16 +79,6 @@ export function windowUpdateAsked(view: WindowUpdateView): void {
   windowUpdateTell(view);
 }
 
-async function windowUpdateServiceGone(locks: ReturnType<typeof makeLockService>, deadline: number): Promise<void> {
-  if (!await locks.queries.find() || Date.now() >= deadline) {
-    return;
-  }
-
-  await Bun.sleep(WINDOW_UPDATE_POLL_MS);
-
-  return windowUpdateServiceGone(locks, deadline);
-}
-
 // The service outlives the window, so it stops first; the updated window starts the updated service.
 export async function windowUpdateApply(): Promise<void> {
   // The look before restarting can take a while, and a second press must not start a second update.
@@ -108,13 +94,8 @@ export async function windowUpdateApply(): Promise<void> {
     await windowUpdateFetch().catch((error: unknown) => console.error('Update check before restart failed:', error));
 
     const startWindows = process.platform === 'win32' ? windowUpdateApplyWindows(windowUpdateState.version) : null;
-    const locks = makeLockService({ dataDir: pathDataDir() });
-    const running = await locks.queries.find();
-
-    if (running) {
-      process.kill(running.pid, 'SIGTERM');
-      await windowUpdateServiceGone(locks, Date.now() + WINDOW_UPDATE_STOP_MS);
-    }
+    await windowServiceStop();
+    windowServiceState.isStopped = true;
 
     if (startWindows) {
       startWindows();

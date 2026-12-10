@@ -31,7 +31,7 @@ import { serviceAccounts } from './service-accounts';
 import { serviceArchive, serviceArchiveRestore } from './service-archive';
 import { serviceCardBots } from './service-bots';
 import { serviceCheckoutGone } from './service-checkout';
-import { serviceFiles, serviceFilesModule, serviceNoteFiles } from './service-files';
+import { serviceAttachments, serviceFiles, serviceFilesModule, serviceNoteFiles } from './service-files';
 import { serviceKeyed } from './service-keyed';
 import { serviceManage } from './service-manage';
 import { servicePhone, servicePhoneOpen, servicePhonePair } from './service-phone';
@@ -414,6 +414,11 @@ export async function serviceStart(dataDir: string): Promise<void> {
       '/notes/files/:noteId/:file': serviceNoteFiles(toolDeps.notes, (headers) => rpcAuthorized(headers, token, phone.queries.isDevice)),
       '/files/*': serviceFiles({
         instances,
+        token,
+        isDevice: phone.queries.isDevice,
+      }),
+      '/attachments/:attachmentId': serviceAttachments({
+        bots,
         token,
         isDevice: phone.queries.isDevice,
       }),

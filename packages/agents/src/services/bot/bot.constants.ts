@@ -9,6 +9,8 @@ import type * as BotTypes from '../../types/bot.types';
 
 export const BOT_STORE = 'bot.sqlite';
 
+export const BOT_SEND_RECENT = 50;
+
 export const BOT_TOOLS = 'miolo.card-tools';
 
 export const BOT_CODING_TOOLS = 'miolo.coding-tools';

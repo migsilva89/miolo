@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type * as PiTypes from '@earendil-works/pi-durable';
 
 export interface QuestionAnswerParams {
@@ -6,6 +7,7 @@ export interface QuestionAnswerParams {
   questionId: number;
   choices: string[];
   other: string | null;
+  requestId?: string;
 }
 
 export interface QuestionRecord extends PiTypes.JsonObject {
@@ -23,3 +25,5 @@ export interface QuestionRecord extends PiTypes.JsonObject {
 export interface QuestionDocument extends PiTypes.JsonObject {
   question: QuestionRecord | null;
 }
+
+export const questionOwnerAnswer = z.object({ questionId: z.number(), requestId: z.string().nullable() });

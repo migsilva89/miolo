@@ -1,5 +1,6 @@
 import { systemNotices } from '@miolo/contracts';
 import { noticeMuted } from '../../types/notice.types';
+import type { NoticeOpen } from '../../types/notice.types';
 import type { BotSummary, SystemNotices } from '@miolo/contracts';
 
 const NOTICE_MUTED_KEY = 'miolo.bot.muted';
@@ -42,8 +43,8 @@ export function noticePrefsSet(prefs: SystemNotices) {
   NOTICE_STATE.prefs = prefs;
 }
 
-function noticeSend(title: string, body: string, isSilent: boolean) {
-  window.__electrobunSendToHost?.({ notice: { title, body, silent: isSilent } });
+function noticeSend(title: string, body: string, isSilent: boolean, open?: NoticeOpen) {
+  window.__electrobunSendToHost?.({ notice: { title, body, silent: isSilent, open } });
 
   if (!isSilent && document.hasFocus()) {
     noticeChime();
@@ -91,7 +92,7 @@ export function noticeBots(asking: Set<string>, space: { id: string; label: stri
     }
 
     if (isNew && prefs.questions && !isQuiet) {
-      noticeSend(`${bot.name} needs you`, `Waiting for your answer in ${space.label}.`, !prefs.sound);
+      noticeSend(`${bot.name} needs you`, `Waiting for your answer in ${space.label}.`, !prefs.sound, { instanceId: space.id, botId: bot.id });
     }
 
     const took = noticeFinished(busySince, key, bot.busy);
@@ -103,7 +104,7 @@ export function noticeBots(asking: Set<string>, space: { id: string; label: stri
     const seconds = Math.round(took / 1000);
 
     if (!bot.asking && prefs.finished && !isQuiet) {
-      noticeSend(`${bot.name} is done`, `Finished after ${seconds} s in ${space.label}.`, !prefs.sound);
+      noticeSend(`${bot.name} is done`, `Finished after ${seconds} s in ${space.label}.`, !prefs.sound, { instanceId: space.id, botId: bot.id });
     }
   });
 }

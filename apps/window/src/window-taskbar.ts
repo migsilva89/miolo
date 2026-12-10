@@ -7,7 +7,6 @@ import type { BrowserWindow } from 'electrobun/main';
 // Windows: the window belongs to bin\bun.exe, so pinning the open Miolo to the taskbar pinned bun.exe, which starts
 // nothing. Electrobun 2.0.2 sets no AppUserModelID or relaunch command, so the window gets them here through its
 // property store: the same id as the app, launcher.exe as the command to pin, and "Miolo" as the pinned name.
-// Nothing else changes: the service keeps running after the window closes, as before.
 const WINDOW_TASKBAR_APP_ID = 'app.miolo.window';
 
 const WINDOW_TASKBAR_TRIES = 20;

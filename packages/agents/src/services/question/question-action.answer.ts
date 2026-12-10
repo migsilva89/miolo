@@ -1,6 +1,6 @@
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Errors } from '@miolo/errors';
-import { questionDocument } from './question.constants';
+import { QUESTION_OWNER_ANSWER, questionDocument } from './question.constants';
 import type { QuestionAnswerParams } from '../../types/question.types';
 import type { TaskId } from '@earendil-works/pi-durable';
 
@@ -24,5 +24,6 @@ export async function questionActionAnswer(params: QuestionAnswerParams) {
     }
 
     doc.question = { ...question, answer, other: params.other, status: 'answered' };
+    await tx.appendEntry(params.conversationId, { kind: QUESTION_OWNER_ANSWER, data: { questionId: params.questionId, requestId: params.requestId ?? null } });
   }, BACKGROUND_CONTEXT);
 }

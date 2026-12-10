@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { rpc } from '../services/rpc/rpc.client';
+import { rpcDropped, rpcLineBack, rpcLineState, rpcLineWatch } from '../services/rpc/rpc.utils';
 import { settingsFailure } from '../types/settings.types';
 import type { ChatSecretSave } from '../types/chat.types';
 import type { BotAttachmentUpload, BotChat, BotCommand } from '@miolo/contracts';
@@ -11,12 +12,22 @@ export function useBotChat(instanceId: string, botId: string, conversationId: nu
   const [failure, setFailure] = useState<string | null>(null);
 
   const botFailed = (error: Error) => {
+    if (rpcDropped(error)) {
+      return;
+    }
+
     const fields = settingsFailure.safeParse(error);
 
     setFailure(fields.success ? Object.values(fields.data.data.fields).map((field) => field.message).join(' ') : error.message);
   };
 
   const botFrame = useEffectEvent((frame: BotChat) => onFrame?.(frame));
+
+  useEffect(() => rpcLineWatch(() => {
+    if (rpcLineState() === 'connected') {
+      setFailure(null);
+    }
+  }), []);
 
   useEffect(() => {
     const watching = new AbortController();
@@ -58,14 +69,16 @@ export function useBotChat(instanceId: string, botId: string, conversationId: nu
   }, [instanceId, botId, conversationId]);
 
   const send = async (text: string, attachments: BotAttachmentUpload[] = [], hint = '') => {
+    const input = { instanceId, botId, conversationId, text, hint, attachments, requestId: `${Date.now()}-${Math.random().toString(36).slice(2)}` };
+
     try {
-      await rpc.bots.send({
-        instanceId,
-        botId,
-        conversationId,
-        text,
-        hint,
-        attachments,
+      await rpc.bots.send(input).catch(async (error: unknown) => {
+        if (!(error instanceof Error) || !rpcDropped(error)) {
+          throw error;
+        }
+
+        await rpcLineBack();
+        await rpc.bots.send(input);
       });
 
       return true;

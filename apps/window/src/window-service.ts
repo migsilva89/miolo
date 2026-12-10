@@ -8,6 +8,11 @@ const WINDOW_SERVICE_WAIT_MS = 120_000;
 
 const WINDOW_SERVICE_POLL_MS = 250;
 
+const WINDOW_SERVICE_STOP_MS = 15_000;
+
+// Set once the window has stopped the service, so the quit that follows goes ahead without stopping it again.
+export const windowServiceState = { isStopped: false };
+
 // A release carries the service inside the app, beside the window's own code (scripts/release-build.ts); a
 // development build starts the checkout's, whose path the build baked in as MIOLO_SERVICE_ENTRY.
 const WINDOW_SERVICE_SHIPPED = join(dirname(Bun.main), '..', 'service', 'main.js');
@@ -90,4 +95,26 @@ export async function windowServiceRestarted(): Promise<string> {
   };
 
   return windowServiceNext();
+}
+
+async function windowServiceGone(locks: ReturnType<typeof makeLockService>, deadline: number): Promise<void> {
+  if (!await locks.queries.find() || Date.now() >= deadline) {
+    return;
+  }
+
+  await Bun.sleep(WINDOW_SERVICE_POLL_MS);
+
+  return windowServiceGone(locks, deadline);
+}
+
+// The service outlives the window on purpose, so quitting Miolo or restarting into an update stops it here and waits
+// until it is gone (or 15 seconds pass).
+export async function windowServiceStop(): Promise<void> {
+  const locks = makeLockService({ dataDir: pathDataDir() });
+  const running = await locks.queries.find();
+
+  if (running) {
+    process.kill(running.pid, 'SIGTERM');
+    await windowServiceGone(locks, Date.now() + WINDOW_SERVICE_STOP_MS);
+  }
 }

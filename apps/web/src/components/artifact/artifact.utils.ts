@@ -1,7 +1,8 @@
 import { createContext } from 'react';
-import { ARTIFACT_BOARD_BACKGROUND, ARTIFACT_BOARD_PICTURE_MAX, ARTIFACT_BOOTSTRAP, ARTIFACT_FONT_SHEET, ARTIFACT_FRAME_HEIGHT, ARTIFACT_FRAME_TOKENS, ARTIFACT_KIT, ARTIFACT_MERMAID_THEME, ARTIFACT_PICTURE_DROP, ARTIFACT_PICTURE_URLS, ARTIFACT_PICTURE_WIDTH, ARTIFACT_VIEWPORT_HEIGHT } from './artifact.constants';
+import { artifactToolOutput } from '../../types/artifact.types';
+import { ARTIFACT_BOARD_BACKGROUND, ARTIFACT_BOARD_PICTURE_MAX, ARTIFACT_BOOTSTRAP, ARTIFACT_FONT_SHEET, ARTIFACT_FRAME_HEIGHT, ARTIFACT_FRAME_TOKENS, ARTIFACT_KIT, ARTIFACT_MERMAID_THEME, ARTIFACT_PICTURE_DROP, ARTIFACT_PICTURE_URLS, ARTIFACT_PICTURE_WIDTH, ARTIFACT_TOOL_NAME, ARTIFACT_VIEWPORT_HEIGHT } from './artifact.constants';
 import type { exportToBlob } from '@excalidraw/excalidraw';
-import type { ArtifactBoard, ArtifactSpec } from '@miolo/contracts';
+import type { ArtifactBoard, ArtifactSpec, BotToolCall } from '@miolo/contracts';
 
 const artifactFontData = new Map<string, Promise<string | null>>();
 
@@ -227,3 +228,19 @@ export function artifactSentiment(sentiment: 'good' | 'bad' | 'neutral' | undefi
 }
 
 export const artifactLinkContext = createContext<(url: string) => void>(() => undefined);
+
+export function artifactSuperseded(tools: BotToolCall[]): Set<string> {
+  const latest = new Map<string, string>();
+
+  tools.forEach((tool) => {
+    const artifact = tool.status === 'done' && ARTIFACT_TOOL_NAME.test(tool.name) ? artifactToolOutput.safeParse(tool.output).data : undefined;
+
+    if (artifact) {
+      latest.set(artifact.id, tool.id);
+    }
+  });
+
+  const kept = new Set(latest.values());
+
+  return new Set(tools.filter((tool) => ARTIFACT_TOOL_NAME.test(tool.name) && !kept.has(tool.id)).map((tool) => tool.id));
+}

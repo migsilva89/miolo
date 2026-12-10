@@ -1,6 +1,7 @@
+import { botAttachmentTarget } from '@miolo/contracts';
 import { instanceFileOfPath, rpcAuthorized } from '@miolo/core';
 import { join } from 'node:path';
-import type { ServiceFilesParams, ServiceToolsParams } from './types/service.types';
+import type { ServiceAttachmentsParams, ServiceFilesParams, ServiceToolsParams } from './types/service.types';
 
 const SERVICE_FILES_RANGE = /^bytes=(\d*)-(\d*)$/u;
 
@@ -16,25 +17,62 @@ export function serviceFiles({ instances, token, isDevice }: ServiceFilesParams)
       return new Response(null, { status: 404 });
     }
 
-    const file = Bun.file(path);
-    const headers = { 'accept-ranges': 'bytes', 'cache-control': 'no-cache', 'content-type': file.type };
-    const range = SERVICE_FILES_RANGE.exec(request.headers.get('range') ?? '');
+    return serviceFileResponse(request, path);
+  };
+}
 
-    if (!range) {
-      return new Response(file, { headers });
+function serviceFileResponse(request: Request, path: string, extra: Record<string, string> = {}): Response {
+  const file = Bun.file(path);
+  const headers = { 'accept-ranges': 'bytes', 'cache-control': 'no-cache', 'content-type': file.type, ...extra };
+  const range = SERVICE_FILES_RANGE.exec(request.headers.get('range') ?? '');
+
+  if (!range) {
+    return new Response(file, { headers });
+  }
+
+  const size = file.size;
+  const start = range[1] === '' ? Math.max(0, size - Number(range[2])) : Number(range[1]);
+  const end = range[1] !== '' && range[2] !== '' ? Math.min(Number(range[2]), size - 1) : size - 1;
+
+  if (start > end || start >= size) {
+    return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  }
+
+  return new Response(file.slice(start, end + 1), {
+    status: 206,
+    headers: { ...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) },
+  });
+}
+
+export function serviceAttachments({ bots, token, isDevice }: ServiceAttachmentsParams): (request: Bun.BunRequest<'/attachments/:attachmentId'>) => Promise<Response> {
+  return async (request) => {
+    if (!rpcAuthorized(request.headers, token, isDevice)) {
+      return new Response(null, { status: 401 });
     }
 
-    const size = file.size;
-    const start = range[1] === '' ? Math.max(0, size - Number(range[2])) : Number(range[1]);
-    const end = range[1] !== '' && range[2] !== '' ? Math.min(Number(range[2]), size - 1) : size - 1;
+    const query = new URL(request.url).searchParams;
+    const conversationId = query.get('conversationId');
 
-    if (start > end || start >= size) {
-      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+    const target = botAttachmentTarget.safeParse({
+      instanceId: query.get('instanceId'),
+      botId: query.get('botId'),
+      conversationId: conversationId === null ? undefined : Number(conversationId),
+      attachmentId: request.params.attachmentId,
+    });
+
+    if (!target.success) {
+      return new Response(null, { status: 400 });
     }
 
-    return new Response(file.slice(start, end + 1), {
-      status: 206,
-      headers: { ...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) },
+    const found = await bots.queries.attachmentFile(target.data).catch(() => null);
+
+    if (!found || !await Bun.file(found.path).exists()) {
+      return new Response(null, { status: 404 });
+    }
+
+    return serviceFileResponse(request, found.path, {
+      'content-type': found.attachment.mediaType,
+      'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(found.attachment.name)}`,
     });
   };
 }

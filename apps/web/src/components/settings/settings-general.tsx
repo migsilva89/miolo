@@ -1,6 +1,7 @@
 import { systemBrowserHomeInput } from '@miolo/contracts';
 import { Button, Input, SegmentedControl } from '@miolo/ui';
 import { useState } from 'react';
+import { useLargeQuestions } from '../../hooks/use-large-questions';
 import { useLook } from '../../hooks/use-look';
 import { rpc } from '../../services/rpc/rpc.client';
 import { settingsLook } from '../../types/settings.types';
@@ -16,6 +17,7 @@ interface SettingsGeneralProps {
 
 export function SettingsGeneral({ info, onChanged, onWelcome }: SettingsGeneralProps) {
   const { look, choose } = useLook();
+  const largeQuestions = useLargeQuestions();
   const [failure, setFailure] = useState<string | null>(null);
   const [home, setHome] = useState(info.browserHome);
   const [homeError, setHomeError] = useState<string | undefined>(undefined);
@@ -113,6 +115,21 @@ export function SettingsGeneral({ info, onChanged, onWelcome }: SettingsGeneralP
                 choose(parsed.data);
               }
             }}
+          />
+        </div>
+        <div className={styles.rowItem}>
+          <span className={styles.rowText}>
+            Larger text on questions
+            <span>Questions a bot asks you, and their choices, in bigger text so they stand out and are easy to tap. On this device only.</span>
+          </span>
+          <input
+            aria-checked={largeQuestions.isLarge}
+            aria-label="Larger text on questions"
+            checked={largeQuestions.isLarge}
+            className={styles.toggle}
+            role="switch"
+            type="checkbox"
+            onChange={(event) => largeQuestions.choose(event.target.checked)}
           />
         </div>
         <div className={styles.rowItem}>
