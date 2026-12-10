@@ -19,9 +19,12 @@
   background: var(--white-a030); color: var(--foreground); font: inherit; font-size: var(--text-sm);
 }
 .attachmentImage { display: block; max-width: 100%; max-height: 220px; border-radius: var(--radius-control); object-fit: contain; }
+.attachmentMedia { display: block; width: 100%; max-width: 420px; max-height: 320px; border-radius: var(--radius-control); background: var(--surface); }
+.attachmentAudio { display: block; width: 100%; max-width: 420px; }
 .attachmentFile { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
 .reader { width: min(760px, 92vw); }
 .readerText { max-height: 70vh; overflow: auto; }
 .readerPlain { margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 .readerActions { display: flex; justify-content: flex-end; padding-top: var(--space-3); }
 .attachmentGone { color: var(--text-muted); text-decoration: line-through; }
+:global(html[data-large-questions]) .questionText, :global(html[data-large-questions]) .choice, :global(html[data-large-questions]) .other { font-size: var(--text-base); }

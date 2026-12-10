@@ -11,8 +11,10 @@ import { WINDOW_FRAME_SAVE_MS, windowFileMerge, windowFrameFits, windowFrameSave
 import { windowMouseFirstClick } from './window-mouse';
 import { windowPopupWatch } from './window-popup';
 import { windowQuickNoteStart } from './window-quick-note';
-import { windowDataWrite, windowServiceRestarted, windowServiceUrl } from './window-service';
+import { windowDataWrite, windowServiceRestarted, windowServiceState, windowServiceStop, windowServiceUrl } from './window-service';
+import { windowSingleOther, windowSingleWatch } from './window-single';
 import { windowTaskbarPin } from './window-taskbar';
+import { windowTrayStart } from './window-tray';
 import { windowUpdateApply, windowUpdateAsked, windowUpdateWatch } from './window-update';
 import { WINDOW_LOADING_HTML, WINDOW_STARTING_WAIT_MS, windowStartingFailed } from './window.constants';
 import type { DockMessage } from '@miolo/contracts';
@@ -83,6 +85,15 @@ function windowFrame(saved: Awaited<ReturnType<typeof windowFrameSaved>>) {
   };
 }
 
+// A second launch on Windows shows the running window and goes no further (window-single.ts).
+if (await windowSingleOther()) {
+  console.log('[window] Miolo is already open: showing that window');
+  Utils.quit();
+  await new Promise<never>(() => {
+    // Never settles: the quit ends this process before the window below is made.
+  });
+}
+
 const windowSaved = await windowFrameSaved();
 
 windowMouseFirstClick();
@@ -113,6 +124,9 @@ const windowBrowserCdp = z.object({ data: z.object({ detail: browserCdpMessage }
 // A bot that needs the owner, or finished, while the window is in the background shows a system notice; the page decides on sound.
 const windowNotice = z.object({ data: z.object({ detail: systemNoticeMessage }) });
 
+// What a clicked notice opens, as the page sent it with the notice.
+const windowNoticeOpen = systemNoticeMessage.shape.notice.shape.open.unwrap();
+
 // The page asks whether an update is ready, and asks to restart into it (window-update.ts).
 const windowUpdateAsk = z.object({ data: z.object({ detail: updateAskMessage }) });
 
@@ -140,6 +154,7 @@ Electrobun.events.on(`host-message-${windowMain.webview.id}`, (event: unknown) =
       title: notice.title,
       body: notice.body,
       silent: notice.silent,
+      data: notice.open ?? null,
     });
   }
 
@@ -223,20 +238,18 @@ windowMain.on('move', windowFrameSchedule);
 
 windowBrowserGuard(windowMain);
 
-// The dock (window-dock.ts) outlives the main window: while it is on screen, closing the main window only hides it,
-// and the brain on the dock, or the app's icon, shows it again. With the dock hidden, closing quits as before.
+// The dock (window-dock.ts) and the quick note keep running while the main window is hidden.
 const windowDock: { current: ReturnType<typeof windowDockStart> | null } = { current: null };
 
 // The quick note (window-quick-note.ts) starts with the service's address; the main page passes on its settings.
 const windowQuickNote: { current: ReturnType<typeof windowQuickNoteStart> | null } = { current: null };
 
-// Every close request on the main window, and every time it comes back, leaves one line in the log: the 0.1.38 smoke
-// test once found it hidden at start and nothing said why (2026-12-02).
+// Closing the main window only hides it: the tray icon, the dock's brain or the app's icon brings it back, and Quit
+// (the tray, the dock's menu, Cmd+Q) is the one way out. Every close request, and every time it comes back, leaves
+// one line in the log: the 0.1.38 smoke test once found it hidden at start and nothing said why (2026-12-02).
 windowMain.on('will-close', (event: unknown) => {
   // SAFETY: Electrobun hands every window event handler its ElectrobunEvent; a `will-close` answered with `allow: false` keeps the window.
   const closing = event as ElectrobunEvent<unknown, { allow: boolean }>;
-
-  const dock = windowDock.current?.current();
 
   if (closing.response?.allow === false) {
     console.log('[window] Main window close request refused: a space browser was closing');
@@ -244,23 +257,38 @@ windowMain.on('will-close', (event: unknown) => {
     return;
   }
 
-  if (!dock) {
-    console.log('[window] Main window closing: no dock, so the app quits');
+  console.log('[window] Main window close request: hidden; Quit is in the tray');
+  closing.response = { allow: false };
+  windowMain.hide();
+});
 
+// Quit stops the service too: bots and routines stop with Miolo, as a person expects of Quit. The quit request waits
+// for the service to go, then quits for real; an update has already stopped it, so its quit goes straight through.
+const windowQuitting = { isStarted: false };
+
+const windowQuit = () => {
+  if (windowQuitting.isStarted) {
     return;
   }
 
-  if (dock.isVisible()) {
-    console.log('[window] Main window close request: hidden, because the dock is on screen');
-    closing.response = { allow: false };
-    windowMain.hide();
+  windowQuitting.isStarted = true;
+  void windowServiceStop()
+    .catch((error: unknown) => console.error('[window] The service did not stop:', error))
+    .finally(() => {
+      windowServiceState.isStopped = true;
+      Utils.quit();
+    });
+};
 
+Electrobun.events.on('before-quit', (event: unknown) => {
+  if (windowServiceState.isStopped) {
     return;
   }
 
-  // The hidden dock is still a window, so the app would not quit on its own when the main window closes.
-  console.log('[window] Main window closing with the dock hidden: the app quits');
-  Utils.quit();
+  // SAFETY: Electrobun hands every app event handler its ElectrobunEvent; a `before-quit` answered with `allow: false` stops the quit.
+  (event as ElectrobunEvent<unknown, { allow: boolean }>).response = { allow: false };
+  console.log('[window] Quitting: the service stops first');
+  windowQuit();
 });
 
 const windowMainShow = (reason: string) => {
@@ -324,11 +352,25 @@ const windowDockMessage = (message: DockMessage['dock']) => {
   }
 
   if (message.do === 'quit') {
-    Utils.quit();
+    windowQuit();
   }
 };
 
 windowMain.activate();
+windowTrayStart({ open: () => windowMainShow('the tray icon was clicked'), quit: windowQuit });
+windowSingleWatch(() => windowMainShow('Miolo was opened again'));
+
+// macOS: a click on a bot's notice brings Miolo forward with that bot's chat open. Windows tells the app nothing of a
+// click (Electrobun 2.0.8 reports clicks on macOS only).
+Utils.onNotificationClick((clicked) => {
+  const open = windowNoticeOpen.safeParse(clicked.data).data;
+
+  windowDockMessage({
+    do: 'open',
+    instanceId: open?.instanceId,
+    botId: open?.botId,
+  });
+});
 void windowDataWrite([Utils.paths.userData, Utils.paths.userCache]).catch(() => undefined);
 
 const windowStarted = new Promise<void>((resolve) => {

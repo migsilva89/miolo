@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { artifactToolOutput } from '../../types/artifact.types';
 import { chatOpenUrl } from '../chat/chat.utils';
 import { ArtifactChatInline } from './artifact-chat-inline';
+import { ARTIFACT_TOOL_NAME } from './artifact.constants';
 import styles from './artifact.module.css';
 import type { ArtifactSummary, BotToolCall } from '@miolo/contracts';
 
@@ -14,7 +15,7 @@ interface ArtifactChatCardProps {
 }
 
 export function ArtifactChatCard({ instanceId, tool, isInline, onOpen, onLink }: ArtifactChatCardProps) {
-  if (tool.status !== 'done' || !/(?:^|__)artifact_(?:create|update)$/u.test(tool.name) || tool.output === null) {
+  if (tool.status !== 'done' || !ARTIFACT_TOOL_NAME.test(tool.name) || tool.output === null) {
     return null;
   }
 

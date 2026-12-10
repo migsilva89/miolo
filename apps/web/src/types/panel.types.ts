@@ -32,3 +32,10 @@ export interface PanelBotSkillDraft {
   description: string;
   instructions: string;
 }
+
+export interface PanelAttachmentTarget {
+  instanceId: string;
+  botId: string;
+  conversationId?: number;
+  attachmentId: string;
+}

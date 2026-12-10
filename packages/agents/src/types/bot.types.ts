@@ -360,6 +360,7 @@ export interface BotSendParams extends BotTargetParams {
   text: string;
   hint?: string;
   attachments: ContractsTypes.BotAttachmentUpload[];
+  requestId?: string;
 }
 
 export interface BotWatchParams extends BotTargetParams {

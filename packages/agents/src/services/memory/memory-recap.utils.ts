@@ -4,6 +4,7 @@ import { match, P } from 'ts-pattern';
 import { memoryRecapReply } from '../../types/memory.types';
 import { ATTACHMENT_ENTRY } from '../attachment/attachment.constants';
 import { modelNarration } from '../model/model.utils';
+import { QUESTION_OWNER_ANSWER } from '../question/question.constants';
 import { SKILL_CONTEXT_MAX, SKILL_REVIEW_ANSWER, SKILL_REVIEW_ASK, SKILL_REVIEW_AUTO, SKILL_REVIEW_RULES, SKILL_STEP_CHARS } from '../skill/skill.constants';
 import { skillProposed, skillRead } from '../skill/skill.utils';
 import { memoryToolFlush } from './memory-tool.utils';
@@ -27,7 +28,7 @@ const memoryRecapQuiet = new Map<string, ReturnType<typeof setTimeout>>();
 
 const MEMORY_RECAP_OWNER_KINDS = new Set(['pi.user', ATTACHMENT_ENTRY]);
 
-const MEMORY_RECAP_INNER_KINDS = new Set(['pi.assistant', 'pi.tool-result', 'pi.system']);
+const MEMORY_RECAP_INNER_KINDS = new Set(['pi.assistant', 'pi.tool-result', 'pi.system', QUESTION_OWNER_ANSWER]);
 
 function memoryRecapText(message: Message): string {
   return match(message.content)

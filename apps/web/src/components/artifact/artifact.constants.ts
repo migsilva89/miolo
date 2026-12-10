@@ -135,3 +135,5 @@ export const ARTIFACT_BOARD_UI = {
     changeViewBackgroundColor: false,
   },
 } as const;
+
+export const ARTIFACT_TOOL_NAME = /(?:^|__)artifact_(?:create|update)$/u;

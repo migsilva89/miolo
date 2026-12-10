@@ -1,17 +1,20 @@
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { ConversationBusy } from '@earendil-works/pi-durable';
 import { Errors } from '@miolo/errors';
+import { questionOwnerAnswer } from '../../types/question.types';
 import { ATTACHMENT_BYTES_MAX, ATTACHMENT_ENTRY, attachmentDocument } from '../attachment/attachment.constants';
 import { attachmentPath, attachmentWrite } from '../attachment/attachment.utils';
 import { questionActionAnswer } from '../question/question-action.answer';
+import { QUESTION_OWNER_ANSWER } from '../question/question.constants';
 import { botClockText } from './bot-clock.utils';
 import { botQueueInterrupt } from './bot-queue.utils';
 import { botThreadTouch } from './bot-thread.utils';
 import { botToolKey } from './bot-tool.utils';
+import { BOT_SEND_RECENT } from './bot.constants';
 import { botConfigure, botTarget } from './bot.utils';
 import type * as BotTypes from '../../types/bot.types';
 
-export async function botActionSend(deps: BotTypes.BotServiceDeps, { text, hint = '', attachments: uploads, ...params }: BotTypes.BotSendParams): Promise<void> {
+export async function botActionSend(deps: BotTypes.BotServiceDeps, { text, hint = '', attachments: uploads, requestId, ...params }: BotTypes.BotSendParams): Promise<void> {
   const target = botTarget(deps, params);
 
   if (!target.on) {
@@ -19,6 +22,21 @@ export async function botActionSend(deps: BotTypes.BotServiceDeps, { text, hint 
   }
 
   const { conversation, harness } = await botConfigure(deps, params);
+  const request = requestId === undefined ? undefined : `miolo.send:${requestId}`;
+
+  const isDelivered = request !== undefined && await harness.commit(async (tx) => {
+    if (await tx.submissionByRequest(conversation.id, request)) {
+      return true;
+    }
+
+    const recent = await tx.scanEntries({ conversationId: conversation.id, order: 'descending' }, BOT_SEND_RECENT);
+
+    return recent.items.some((entry) => entry.kind === QUESTION_OWNER_ANSWER && questionOwnerAnswer.safeParse(entry.data).data?.requestId === request);
+  }, BACKGROUND_CONTEXT);
+
+  if (isDelivered) {
+    return;
+  }
 
   const waiting = uploads.length === 0
     ? deps.questions.get(botToolKey(params))?.find((wait) => wait.question.kind === 'question' && wait.question.secret === null && String(wait.conversationId) === String(conversation.id))
@@ -34,6 +52,7 @@ export async function botActionSend(deps: BotTypes.BotServiceDeps, { text, hint 
       questionId: waiting.question.id,
       choices: isChoice ? [typed] : [],
       other: isChoice ? null : typed,
+      requestId: request,
     });
 
     return;
@@ -83,6 +102,7 @@ export async function botActionSend(deps: BotTypes.BotServiceDeps, { text, hint 
       type: 'input',
       content: botClockText(content, Date.now()),
       whenBusy: target.whenBusy === 'steer' ? 'steer' : 'followUp',
+      requestId: request,
       entry: { kind: ATTACHMENT_ENTRY, data: { text, attachments } },
     }, BACKGROUND_CONTEXT);
   } catch (error) {

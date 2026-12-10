@@ -13,6 +13,7 @@ import { judgeDocument } from '../judge/judge.constants';
 import { memoryBotScope, memoryRead } from '../memory/memory.utils';
 import { modelNarration, modelWindow } from '../model/model.utils';
 import { pinDocument } from '../pin/pin.constants';
+import { QUESTION_OWNER_ANSWER } from '../question/question.constants';
 import { reactionDocument } from '../reaction/reaction.constants';
 import { ROUTINE, ROUTINE_QUIET } from '../routine/routine.constants';
 import { skillRead } from '../skill/skill.utils';
@@ -251,7 +252,7 @@ function botChatSummary(entry: PiDurableTypes.EntryRecord): string {
 }
 
 export function botChatIsQuiet(view: PiDurableTypes.ConversationView): boolean {
-  const asked = [...view.entries].reverse().find((entry) => entry.kind !== 'pi.assistant' && entry.kind !== 'pi.tool-result' && entry.kind !== 'pi.system');
+  const asked = [...view.entries].reverse().find((entry) => entry.kind !== 'pi.assistant' && entry.kind !== 'pi.tool-result' && entry.kind !== 'pi.system' && entry.kind !== QUESTION_OWNER_ANSWER);
   const reply = [...view.entries].reverse().find((entry) => entry.kind === 'pi.assistant')?.model?.at(-1);
 
   return asked?.kind === ROUTINE.message && reply?.role === 'assistant' && botChatText(reply).trim().toUpperCase() === ROUTINE_QUIET;

@@ -1,4 +1,4 @@
-import { RPC_DEAD_CODE, RPC_LINE, RPC_OFFLINE_AFTER_MS, RPC_PING_EVERY_MS, RPC_PING_WAIT_MS } from './rpc.constants';
+import { RPC_DEAD_CODE, RPC_LINE, RPC_OFFLINE_AFTER_MS, RPC_PING_EVERY_MS, RPC_PING_MISSES, RPC_PING_WAIT_MS } from './rpc.constants';
 import type * as RpcTypes from '../../types/rpc.types';
 
 function rpcLineSet(state: RpcTypes.RpcLineState) {
@@ -8,6 +8,11 @@ function rpcLineSet(state: RpcTypes.RpcLineState) {
 
   RPC_LINE.state = state;
   RPC_LINE.listeners.forEach((listener) => listener());
+}
+
+function rpcLineFailing() {
+  RPC_LINE.failedSince ??= Date.now();
+  rpcLineSet(Date.now() - RPC_LINE.failedSince >= RPC_OFFLINE_AFTER_MS ? 'offline' : 'reconnecting');
 }
 
 export function rpcSocketOpen(url: string): RpcTypes.RpcSocket {
@@ -20,14 +25,17 @@ export function rpcSocketOpen(url: string): RpcTypes.RpcSocket {
     rpcLineSet('connected');
     target.dispatchEvent(new Event('open'));
   });
-  real.addEventListener('message', (event) => target.dispatchEvent(new MessageEvent('message', { data: event.data })));
+  real.addEventListener('message', (event) => {
+    RPC_LINE.heardAt = Date.now();
+    target.dispatchEvent(new MessageEvent('message', { data: event.data }));
+  });
   real.addEventListener('close', (event) => {
     if (status.isDropped) {
       return;
     }
 
     status.isDropped = true;
-    rpcLineSet('reconnecting');
+    rpcLineFailing();
     target.dispatchEvent(new CloseEvent('close', { code: event.code, reason: event.reason }));
   });
 
@@ -54,30 +62,71 @@ export function rpcSocketOpen(url: string): RpcTypes.RpcSocket {
   return socket;
 }
 
-async function rpcLineProbe(ping: RpcTypes.RpcLinePing) {
-  const isAnswered = await ping(AbortSignal.timeout(RPC_PING_WAIT_MS)).then(() => true, () => false);
+async function rpcLineProbe(ping: RpcTypes.RpcLinePing, isWake: boolean) {
+  if (RPC_LINE.socket?.readyState !== WebSocket.OPEN) {
+    rpcLineFailing();
+
+    return;
+  }
+
+  const sentAt = Date.now();
+  const isAnswered = await ping(AbortSignal.timeout(RPC_PING_WAIT_MS)).then(() => true, () => RPC_LINE.heardAt > sentAt);
 
   if (isAnswered) {
     RPC_LINE.failedSince = null;
+    RPC_LINE.missed = 0;
     rpcLineSet('connected');
 
     return;
   }
 
-  RPC_LINE.failedSince ??= Date.now();
-  rpcLineSet(Date.now() - RPC_LINE.failedSince >= RPC_OFFLINE_AFTER_MS ? 'offline' : 'reconnecting');
-  RPC_LINE.socket?.drop();
+  RPC_LINE.missed += 1;
+
+  if (!isWake && RPC_LINE.missed < RPC_PING_MISSES) {
+    return;
+  }
+
+  RPC_LINE.missed = 0;
+  rpcLineFailing();
+  RPC_LINE.socket.drop();
 }
 
-export function rpcLineCheck() {
+function rpcLineProbeStart(isWake: boolean) {
   const { ping } = RPC_LINE;
 
   if (!ping || document.visibilityState !== 'visible') {
     return;
   }
 
-  RPC_LINE.checking ??= rpcLineProbe(ping).finally(() => {
+  RPC_LINE.checking ??= rpcLineProbe(ping, isWake).finally(() => {
     RPC_LINE.checking = null;
+  });
+}
+
+export function rpcLineCheck() {
+  rpcLineProbeStart(true);
+}
+
+export function rpcDropped(error: Error): boolean {
+  return error.message.startsWith('WebSocket closed');
+}
+
+export async function rpcLineBack(): Promise<void> {
+  if (RPC_LINE.state === 'connected') {
+    return;
+  }
+
+  await new Promise<void>((resolve) => {
+    const rpcBack = () => {
+      if (RPC_LINE.state !== 'connected') {
+        return;
+      }
+
+      RPC_LINE.listeners.delete(rpcBack);
+      resolve();
+    };
+
+    RPC_LINE.listeners.add(rpcBack);
   });
 }
 
@@ -95,7 +144,7 @@ export function rpcLineWatch(listener: RpcTypes.RpcLineListener) {
 
 export function rpcLineStart(ping: RpcTypes.RpcLinePing) {
   RPC_LINE.ping = ping;
-  setInterval(rpcLineCheck, RPC_PING_EVERY_MS);
+  setInterval(() => rpcLineProbeStart(false), RPC_PING_EVERY_MS);
   document.addEventListener('visibilitychange', rpcLineCheck);
   window.addEventListener('pageshow', rpcLineCheck);
   window.addEventListener('online', rpcLineCheck);

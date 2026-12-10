@@ -63,6 +63,12 @@ export interface ServiceFilesParams {
   isDevice: (key: string) => boolean;
 }
 
+export interface ServiceAttachmentsParams {
+  bots: ReturnType<typeof makeBotService>;
+  token: string;
+  isDevice: (key: string) => boolean;
+}
+
 export interface ServiceSocketData {
   reqHeaders: Headers;
   deviceHash: string | null;

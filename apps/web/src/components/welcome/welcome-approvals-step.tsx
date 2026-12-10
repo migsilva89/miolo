@@ -64,7 +64,11 @@ export function WelcomeApprovalsStep({ index, onBack, onNext }: WelcomeApprovals
             />
           </>
         )}
-        <p className={styles.note}>Skip it and bots on Auto ask before each change. You can set Jev up later in Settings → AI.</p>
+        <p className={styles.note}>
+          {isOn
+            ? 'Your first bot starts on Auto.'
+            : 'Skip this and your first bot starts on Ask: it asks you before each change. Set Jev up later in Settings → AI, then move the bot to Auto in its settings.'}
+        </p>
       </div>
     </WelcomeFrame>
   );

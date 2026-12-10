@@ -1,6 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { Fragment } from 'react';
 import { ArtifactChatCard } from '../artifact/artifact-chat-card';
+import { artifactSuperseded } from '../artifact/artifact.utils';
 import { ModuleResult } from '../module/module-result';
 import { PanelAttachment } from '../panel/panel-attachment';
 import { ChatActions } from './chat-actions';
@@ -53,6 +54,7 @@ export function ChatTurn(props: ChatTurnProps) {
   const focus = isFocus ? (node: HTMLDivElement | null) => node?.scrollIntoView({ block: 'center' }) : undefined;
 
   const blocks = chatBlocks(message.parts);
+  const superseded = artifactSuperseded(blocks.flatMap((block) => (block.kind === 'tools' ? block.tools : [])));
   const lastText = blocks.filter((block) => block.kind === 'text').at(-1);
   const text = message.parts.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n\n');
 
@@ -205,13 +207,15 @@ export function ChatTurn(props: ChatTurnProps) {
                       />
                     ) : null}
                     {skill ? <span className={styles.skill}><Sparkles size={12} />Used skill · {skill}</span> : null}
-                    <ArtifactChatCard
-                      instanceId={instanceId}
-                      isInline={!isCompact}
-                      tool={tool}
-                      onLink={onLink}
-                      onOpen={onArtifact}
-                    />
+                    {superseded.has(tool.id) ? null : (
+                      <ArtifactChatCard
+                        instanceId={instanceId}
+                        isInline={!isCompact}
+                        tool={tool}
+                        onLink={onLink}
+                        onOpen={onArtifact}
+                      />
+                    )}
                     <ChatSetting
                       botName={props.botName}
                       tool={tool}

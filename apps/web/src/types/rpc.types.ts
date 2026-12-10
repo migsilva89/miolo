@@ -14,6 +14,8 @@ export interface RpcLine {
   socket: RpcSocket | null;
   state: RpcLineState;
   failedSince: number | null;
+  heardAt: number;
+  missed: number;
   checking: Promise<void> | null;
   listeners: Set<RpcLineListener>;
   ping: RpcLinePing | null;
