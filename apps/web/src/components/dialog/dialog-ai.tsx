@@ -5,11 +5,17 @@ import { rpc } from '../../services/rpc/rpc.client';
 import { DialogAiSession } from './dialog-ai-session';
 import styles from './dialog.module.css';
 import type { useProviders } from '../../hooks/use-providers';
-import type { ProviderSummary } from '@miolo/contracts';
+import type { ProviderCloseMemory, ProviderSummary } from '@miolo/contracts';
 
 const DIALOG_FEATURED = ['anthropic', 'openai-codex'];
 
 const DIALOG_HIDDEN = ['openai', 'radius'];
+
+const DIALOG_CLOSE_MEMORY = [
+  { closeMemory: 'ask', label: 'Ask me' },
+  { closeMemory: 'auto', label: 'Save on its own' },
+  { closeMemory: 'off', label: "Don't save" },
+] as const satisfies { closeMemory: ProviderCloseMemory; label: string }[];
 
 interface DialogAiProps {
   all?: boolean;
@@ -133,6 +139,23 @@ export function DialogAi({ all = false, only, providers: { list, models, reload 
                 })),
               ]}
               label={background ? `${background.name} · ${providerName(background.provider)}` : 'Automatic'}
+            />
+          </div>
+        ) : null}
+        {ownModels.length > 0 ? (
+          <div className={styles.rowItem}>
+            <span className={styles.rowText}>
+              When you close a chat
+              <span>What the bot keeps from it. Bots with Learn on its own off never save.</span>
+            </span>
+            <DropdownMenu
+              items={DIALOG_CLOSE_MEMORY.map(({ closeMemory, label }) => ({
+                label,
+                onSelect: () => void run(async () => {
+                  await rpc.providers.setCloseMemory({ closeMemory });
+                }),
+              }))}
+              label={DIALOG_CLOSE_MEMORY.find((choice) => choice.closeMemory === (list?.closeMemory ?? 'ask'))?.label ?? 'Ask me'}
             />
           </div>
         ) : null}

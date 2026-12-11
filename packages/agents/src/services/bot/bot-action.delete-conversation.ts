@@ -1,6 +1,6 @@
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Errors } from '@miolo/errors';
-import { memoryRecap, memoryRecapDrop, memoryRecapSecrets } from '../memory/memory-recap.utils';
+import { memoryRecapClose, memoryRecapDrop, memoryRecapSecrets } from '../memory/memory-recap.utils';
 import { memoryToolFlush } from '../memory/memory-tool.utils';
 import { todoDocument } from '../todo/todo.constants';
 import { botChatDrop } from './bot-chat.utils';
@@ -12,7 +12,7 @@ import type * as PiDurableTypes from '@earendil-works/pi-durable';
 
 export async function botActionDeleteConversation(
   deps: BotTypes.BotServiceDeps,
-  { instanceId, botId, conversationId }: BotTypes.BotDeleteConversationParams,
+  { instanceId, botId, conversationId, memory }: BotTypes.BotDeleteConversationParams,
 ): Promise<void> {
   const base = { instanceId, botId };
   const target = botTarget(deps, base);
@@ -52,8 +52,8 @@ export async function botActionDeleteConversation(
 
   const conversation = await open.harness.conversation(closingId, BACKGROUND_CONTEXT);
 
-  if (conversation && target.memory && target.learns) {
-    void memoryRecap(deps, target, { conversation }).catch(() => undefined);
+  if (conversation) {
+    void memoryRecapClose(deps, target, { open: { conversation }, memory }).catch(() => undefined);
   }
 
   await botConversationForget(open, conversationId);

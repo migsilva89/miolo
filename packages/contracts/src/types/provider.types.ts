@@ -75,10 +75,13 @@ export const providerSummary = z.object({
   pictures: z.boolean(),
 });
 
+const providerCloseMemory = z.enum(['ask', 'auto', 'off']);
+
 export const providerList = z.object({
   providers: z.array(providerSummary),
   defaultModel: botModel.nullable(),
   backgroundModel: botModel.nullable().default(null),
+  closeMemory: providerCloseMemory.default('ask'),
   session: providerSession.nullable(),
 });
 
@@ -113,6 +116,8 @@ export const providerAnswerInput = providerSessionTarget.extend({ promptId: z.st
 
 export const providerDefaultInput = z.object({ model: botModel.nullable() });
 
+export const providerCloseMemoryInput = z.object({ closeMemory: providerCloseMemory });
+
 export const providerChangeResult = z.void();
 
 export const providerPiLogins = z.object({ isAvailable: z.boolean(), isOn: z.boolean() });
@@ -138,6 +143,8 @@ export type ProviderConnectInput = z.infer<typeof providerConnectInput>;
 export type ProviderAnswerInput = z.infer<typeof providerAnswerInput>;
 
 export type ProviderDefaultInput = z.infer<typeof providerDefaultInput>;
+export type ProviderCloseMemory = z.infer<typeof providerCloseMemory>;
+export type ProviderCloseMemoryInput = z.infer<typeof providerCloseMemoryInput>;
 export type ProviderPiLogins = z.infer<typeof providerPiLogins>;
 export type ProviderPiLoginsInput = z.infer<typeof providerPiLoginsInput>;
 

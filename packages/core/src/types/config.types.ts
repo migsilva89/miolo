@@ -1,4 +1,4 @@
-import { BACKUP_SCHEDULE_DEFAULT, backupLast, backupSchedule, BOT_COLORS, botModel, botSecretRule, botSettings, brainLook, dockSettings, INSTANCE_REFRESH_MINUTES, instancePeek, instancePlace, instanceTint, judgeRules, judgeSource, noteQuickSettings, systemNotices, todoPlans, trashBy, voiceSettings, webSearchSource } from '@miolo/contracts';
+import { BACKUP_SCHEDULE_DEFAULT, backupLast, backupSchedule, BOT_COLORS, botModel, botSecretRule, botSettings, brainLook, dockSettings, INSTANCE_REFRESH_MINUTES, instancePeek, instancePlace, instanceTint, judgeRules, judgeSource, noteQuickSettings, providerCloseMemoryInput, systemNotices, todoPlans, trashBy, voiceSettings, webSearchSource } from '@miolo/contracts';
 import { z } from 'zod';
 
 export const configNoSpaceBot = botSettings.extend({ place: instancePlace.optional() });
@@ -133,6 +133,7 @@ export const configSchema = z.object({
   unreadBots: configUnreadBots,
   defaultModel: botModel.optional(),
   backgroundModel: botModel.optional(),
+  closeMemory: providerCloseMemoryInput.shape.closeMemory.optional(),
   welcomedAt: z.number().optional(),
   welcomeStartedAt: z.number().optional(),
   browserHome: z.url({ protocol: /^https?$/u }).optional(),

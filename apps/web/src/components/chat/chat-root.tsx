@@ -213,11 +213,11 @@ export function ChatRoot({
             keptThreads={threadTabs.kept}
             threads={threads.filter((shown) => shown.side === 'received' || onThread !== undefined)}
             onCreate={() => void tabs.create()}
-            onDelete={(id) => void tabs.remove(id)}
+            onDelete={(id, memory) => void tabs.remove(id, memory)}
             onMove={(order) => void tabs.move(order)}
             onOpen={threadTabs.open}
             onRename={(id, name) => void tabs.rename(id, name)}
-            onStartOver={(working) => void tabs.startOver(working)}
+            onStartOver={(working, memory) => void tabs.startOver(working, memory)}
             onThread={(picked) => threadOpen(chatThreadRef(picked), false)}
             onThreadClose={threadTabs.close}
           />

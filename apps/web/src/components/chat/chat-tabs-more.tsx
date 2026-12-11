@@ -8,23 +8,25 @@ import styles from './chat-tabs.module.css';
 import { chatTabsFocus } from './chat-tabs.utils';
 import { ChatThreadMenu } from './chat-thread-menu';
 import { chatThreadRef } from './chat.utils';
-import type { BotConversation, BotThread } from '@miolo/contracts';
+import type { BotCloseMemoryChoice, BotConversation, BotThread } from '@miolo/contracts';
 
 interface ChatTabsMoreProps {
+  instanceId: string;
+  botId: string;
   botName: string;
   conversations: BotConversation[];
   hiddenCount: number;
   activeId: number | null;
   onOpen: (conversationId: number) => void;
-  onDelete: (conversationId: number) => void;
+  onDelete: (conversationId: number, memory: BotCloseMemoryChoice | undefined) => void;
   onRename: (conversationId: number, name: string) => void;
-  onStartOver: (isBusy: boolean) => void;
+  onStartOver: (isBusy: boolean, memory: BotCloseMemoryChoice | undefined) => void;
   threads: BotThread[];
   onThread: (thread: BotThread) => void;
 }
 
 export function ChatTabsMore({
-  botName, conversations, hiddenCount, activeId, onOpen, onDelete, onRename, onStartOver, threads, onThread,
+  instanceId, botId, botName, conversations, hiddenCount, activeId, onOpen, onDelete, onRename, onStartOver, threads, onThread,
 }: ChatTabsMoreProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -102,16 +104,19 @@ export function ChatTabsMore({
               >
                 {isConfirming ? (
                   <ChatTabsConfirm
+                    botId={botId}
+                    botName={botName}
                     conversation={conversation}
+                    instanceId={instanceId}
                     onCancel={() => setConfirming(null)}
-                    onConfirm={() => {
+                    onConfirm={(memory) => {
                       setConfirming(null);
 
                       if (conversation.isRoot) {
                         setIsOpen(false);
-                        onStartOver(conversation.busy);
+                        onStartOver(conversation.busy, memory);
                       } else {
-                        onDelete(conversation.id);
+                        onDelete(conversation.id, memory);
                       }
                     }}
                   />
