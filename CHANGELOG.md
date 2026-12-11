@@ -2,6 +2,15 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.57
+
+- **Choose what a bot keeps when you close a chat.** Closing a conversation tab, or starting Main over,
+  now shows what the bot would remember from it (added, edited with the old text, removed), each with
+  a tick. Save and close keeps only what is ticked; Close without saving keeps nothing. A chat with
+  nothing new says so.
+- **A setting for it.** Settings, AI, "When you close a chat": Ask me (the default), Save on its own,
+  or Don't save. Bots with Learn on its own off still never save.
+
 ## 0.1.56
 
 - **Quit Miolo from its icon.** A Miolo icon in the menu bar (macOS) and the system tray (Windows) opens
