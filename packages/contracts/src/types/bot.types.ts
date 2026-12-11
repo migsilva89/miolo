@@ -332,7 +332,18 @@ export const botNewConversationInput = botTarget.extend({ name: z.string().trim(
 
 export const botForkInput = botTarget.extend({ entryId: z.number().int().positive() });
 
-export const botDeleteConversationInput = botTarget.extend({ conversationId: z.number().int().positive() });
+export const botCloseMemoryChoice = z.union([
+  z.literal('skip'),
+  z.object({ reviewId: z.string().max(100), keep: z.array(z.number().int().nonnegative()).max(40) }),
+]);
+
+export const botCloseReview = z.object({
+  status: z.enum(['nothing', 'failed', 'ready', 'auto', 'off']),
+  reviewId: z.string().nullable(),
+  changes: z.array(memoryChange),
+});
+
+export const botDeleteConversationInput = botTarget.extend({ conversationId: z.number().int().positive(), memory: botCloseMemoryChoice.optional() });
 
 export const botThreadTarget = botTarget.extend({ conversationId: z.number().int().positive() });
 
@@ -370,6 +381,7 @@ export const BOT_COMMANDS = ['compact', 'reset', 'retry', 'cancel'] as const;
 export const botCommandInput = botTarget.extend({
   command: z.enum(BOT_COMMANDS),
   note: z.string().trim().max(2_000).default(''),
+  memory: botCloseMemoryChoice.optional(),
 });
 
 export const botSearchInput = z.object({ query: z.string().trim().min(2).max(200) });
@@ -637,6 +649,8 @@ export type BotForkInput = z.infer<typeof botForkInput>;
 export type BotMoveConversationsInput = z.infer<typeof botMoveConversationsInput>;
 export type BotRenameConversationInput = z.infer<typeof botRenameConversationInput>;
 export type BotDeleteConversationInput = z.infer<typeof botDeleteConversationInput>;
+export type BotCloseMemoryChoice = z.infer<typeof botCloseMemoryChoice>;
+export type BotCloseReview = z.infer<typeof botCloseReview>;
 export type BotWaitInput = z.infer<typeof botWaitInput>;
 
 export type BotAnswerInput = z.infer<typeof botAnswerInput>;

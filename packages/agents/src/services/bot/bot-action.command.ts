@@ -2,7 +2,7 @@ import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { LiveDoc } from '@earendil-works/pi-durable';
 import { Errors } from '@miolo/errors';
 import { match } from 'ts-pattern';
-import { memoryRecap } from '../memory/memory-recap.utils';
+import { memoryRecapClose } from '../memory/memory-recap.utils';
 import { botActionSend } from './bot-action.send';
 import { botActionStop } from './bot-action.stop';
 import { botChat } from './bot-chat.utils';
@@ -10,7 +10,7 @@ import { BOT_COMPACT_DISMISSED } from './bot.constants';
 import { botOpen } from './bot.utils';
 import type * as BotTypes from '../../types/bot.types';
 
-export async function botActionCommand(deps: BotTypes.BotServiceDeps, { command, note, ...params }: BotTypes.BotCommandParams): Promise<void> {
+export async function botActionCommand(deps: BotTypes.BotServiceDeps, { command, note, memory, ...params }: BotTypes.BotCommandParams): Promise<void> {
   const open = await botOpen(deps, params);
 
   await match(command)
@@ -20,8 +20,8 @@ export async function botActionCommand(deps: BotTypes.BotServiceDeps, { command,
     .with('reset', async () => {
       const target = deps.find(params);
 
-      if (target?.memory && target.learns) {
-        await memoryRecap(deps, target, open).catch(() => undefined);
+      if (target) {
+        await memoryRecapClose(deps, target, { open, memory }).catch(() => undefined);
       }
 
       await open.harness.commit(async (tx) => {

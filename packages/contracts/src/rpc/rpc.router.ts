@@ -11,6 +11,7 @@ import {
   botBackgroundStopInput,
   botChangeResult,
   botChat,
+  botCloseReview,
   botCommandInput,
   botComputerSettingsInput,
   botComputerStatus,
@@ -75,7 +76,7 @@ import { note, noteChangeResult, noteImage, noteImageInput, noteList, noteListIn
 import { outsideBotList, outsideReadInput, outsideReadResult, outsideSendInput, outsideSendResult, outsideSetup, outsideWaitInput, outsideWaitResult } from '../types/outside.types';
 import { phoneDeviceTarget, phoneOnInput, phonePair, phonePushInput, phonePushMute, phonePushState, phoneStatus } from '../types/phone.types';
 import { providerDetectedList } from '../types/provider-detect.types';
-import { providerAnswerInput, providerChangeResult, providerConnectInput, providerDefaultInput, providerLimitList, providerList, providerModelList, providerPiLogins, providerPiLoginsInput, providerSession, providerSessionTarget, providerTarget } from '../types/provider.types';
+import { providerAnswerInput, providerChangeResult, providerCloseMemoryInput, providerConnectInput, providerDefaultInput, providerLimitList, providerList, providerModelList, providerPiLogins, providerPiLoginsInput, providerSession, providerSessionTarget, providerTarget } from '../types/provider.types';
 import { routine, routineBot, routineChangeResult, routineCreate, routineList, routineTarget, routineUpdate } from '../types/routine.types';
 import { secretSetInput, secretSetResult } from '../types/secret.types';
 import { settingsChoices, settingsChoicesTarget, settingsGetResult, settingsSchemaResult, settingsSetInput, settingsSetResult, settingsTarget } from '../types/settings.types';
@@ -283,6 +284,7 @@ export const contract = {
     moveConversations: ocWrite.input(botMoveConversationsInput).output(botChangeResult),
     renameConversation: ocWrite.input(botRenameConversationInput).output(botChangeResult),
     deleteConversation: ocWrite.input(botDeleteConversationInput).output(botChangeResult),
+    closeReview: ocWrite.input(botThreadTarget).output(botCloseReview),
     search: ocFind.input(botSearchInput).output(botSearchHits),
     overview: ocAuth.output(botOverview),
     subagentChat: ocFind.input(botSubagentInput).output(botChat),
@@ -372,6 +374,7 @@ export const contract = {
     detect: ocAuth.output(providerDetectedList),
     setDefault: ocWrite.input(providerDefaultInput).output(providerChangeResult),
     setBackground: ocWrite.input(providerDefaultInput).output(providerChangeResult),
+    setCloseMemory: ocWrite.input(providerCloseMemoryInput).output(providerChangeResult),
     webSearch: ocAuth.output(webSearchState),
     setWebSearch: ocWrite.input(webSearchInput).output(webSearchSaveResult),
     judge: ocAuth.output(judgeState),

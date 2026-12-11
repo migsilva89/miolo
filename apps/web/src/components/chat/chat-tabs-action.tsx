@@ -3,15 +3,18 @@ import { RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 import { ChatTabsConfirm } from './chat-tabs-confirm';
 import styles from './chat-tabs.module.css';
-import type { BotConversation } from '@miolo/contracts';
+import type { BotCloseMemoryChoice, BotConversation } from '@miolo/contracts';
 
 interface ChatTabsActionProps {
+  instanceId: string;
+  botId: string;
+  botName: string;
   conversation: BotConversation;
-  onDelete: (conversationId: number) => void;
-  onStartOver: (isBusy: boolean) => void;
+  onDelete: (conversationId: number, memory: BotCloseMemoryChoice | undefined) => void;
+  onStartOver: (isBusy: boolean, memory: BotCloseMemoryChoice | undefined) => void;
 }
 
-export function ChatTabsAction({ conversation, onDelete, onStartOver }: ChatTabsActionProps) {
+export function ChatTabsAction({ instanceId, botId, botName, conversation, onDelete, onStartOver }: ChatTabsActionProps) {
   const [isOpen, setIsOpen] = useState(false);
   const label = conversation.isRoot ? `Start ${conversation.name} over` : `Close ${conversation.name}`;
 
@@ -34,17 +37,21 @@ export function ChatTabsAction({ conversation, onDelete, onStartOver }: ChatTabs
         aria-label={label}
         className={styles.confirmMenu}
         side="bottom"
+        sticky="always"
       >
         <ChatTabsConfirm
+          botId={botId}
+          botName={botName}
           conversation={conversation}
+          instanceId={instanceId}
           onCancel={() => setIsOpen(false)}
-          onConfirm={() => {
+          onConfirm={(memory) => {
             setIsOpen(false);
 
             if (conversation.isRoot) {
-              onStartOver(conversation.busy);
+              onStartOver(conversation.busy, memory);
             } else {
-              onDelete(conversation.id);
+              onDelete(conversation.id, memory);
             }
           }}
         />

@@ -95,6 +95,9 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
 
         instanceSave(deps, model ? { ...config, backgroundModel: model } : config);
       },
+      setCloseMemory: ({ closeMemory }: ContractsTypes.ProviderCloseMemoryInput) => {
+        instanceSave(deps, { ...deps.state.config, closeMemory });
+      },
       welcomeStart: () => {
         if (deps.state.config.welcomeStartedAt === undefined) {
           instanceSave(deps, { ...deps.state.config, welcomeStartedAt: Date.now() });
@@ -247,6 +250,7 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
       moduleViews: () => [...deps.modules.values()].flatMap(({ definition, view }) => (view ? [{ id: definition.id, ...view }] : [])),
       defaultModel: () => deps.state.config.defaultModel ?? null,
       backgroundModel: () => deps.state.config.backgroundModel ?? null,
+      closeMemory: () => deps.state.config.closeMemory ?? 'ask',
       browserHome: () => deps.state.config.browserHome ?? null,
       brainLook: () => deps.state.config.brainLook ?? BRAIN_LOOK_DEFAULT,
       voice: () => deps.state.config.voice ?? { key: VOICE_KEY },

@@ -5,6 +5,7 @@ export const providers = {
     ...context.providers.queries.list(),
     defaultModel: context.instances.queries.defaultModel(),
     backgroundModel: context.instances.queries.backgroundModel(),
+    closeMemory: context.instances.queries.closeMemory(),
   })),
   connect: authedRouter.providers.connect.handler(({ context, input }) => context.providers.actions.connect(input)),
   session: authedRouter.providers.session.handler(({ context, input }) => context.providers.queries.session(input)),
@@ -21,6 +22,9 @@ export const providers = {
   }),
   setBackground: authedRouter.providers.setBackground.handler(({ context, input }) => {
     context.instances.actions.setBackgroundModel(input);
+  }),
+  setCloseMemory: authedRouter.providers.setCloseMemory.handler(({ context, input }) => {
+    context.instances.actions.setCloseMemory(input);
   }),
   webSearch: authedRouter.providers.webSearch.handler(async ({ context }) => context.webSearch.queries.state()),
   piLogins: authedRouter.providers.piLogins.handler(({ context }) => ({

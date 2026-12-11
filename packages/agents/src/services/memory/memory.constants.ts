@@ -12,6 +12,8 @@ export const MEMORY_RECAP_AFTER_TURNS = 20;
 
 export const MEMORY_RECAP_QUIET_MS = 15 * 60_000;
 
+export const MEMORY_RECAP_PENDING_MS = 10 * 60_000;
+
 export const MEMORY_RECAP_QUIET_TURNS = 3;
 
 export const MEMORY_RECAP_WINDOW = 200;

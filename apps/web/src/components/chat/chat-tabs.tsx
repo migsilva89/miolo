@@ -7,7 +7,7 @@ import { ChatTabsMenu } from './chat-tabs-menu';
 import { ChatTabsMore } from './chat-tabs-more';
 import styles from './chat-tabs.module.css';
 import { chatTabsDropSide, chatTabsFocus, chatTabsMoved, chatTabsSplit } from './chat-tabs.utils';
-import type { BotConversation, BotThread } from '@miolo/contracts';
+import type { BotCloseMemoryChoice, BotConversation, BotThread } from '@miolo/contracts';
 import type { ReactNode } from 'react';
 
 interface ChatTabsProps {
@@ -22,8 +22,8 @@ interface ChatTabsProps {
   onCreate: () => void;
   onRename: (conversationId: number, name: string) => void;
   onMove: (order: number[]) => void;
-  onDelete: (conversationId: number) => void;
-  onStartOver: (isBusy: boolean) => void;
+  onDelete: (conversationId: number, memory: BotCloseMemoryChoice | undefined) => void;
+  onStartOver: (isBusy: boolean, memory: BotCloseMemoryChoice | undefined) => void;
   threads: BotThread[];
   onThread: (thread: BotThread) => void;
   keptThreads: number[];
@@ -193,7 +193,10 @@ export function ChatTabs({
               ) : null}
               {editing?.id === conversation.id || conversation.thread ? null : (
                 <ChatTabsAction
+                  botId={botId}
+                  botName={botName}
                   conversation={conversation}
+                  instanceId={instanceId}
                   onDelete={onDelete}
                   onStartOver={onStartOver}
                 />
@@ -204,9 +207,11 @@ export function ChatTabs({
       </div>
       <ChatTabsMore
         activeId={activeId}
+        botId={botId}
         botName={botName}
         conversations={conversations.filter((conversation) => conversation.thread === null)}
         hiddenCount={hidden.length}
+        instanceId={instanceId}
         threads={threads}
         onDelete={onDelete}
         onOpen={onOpen}

@@ -10,6 +10,7 @@ import { skillProposed, skillRead } from '../skill/skill.utils';
 import { memoryToolFlush } from './memory-tool.utils';
 import {
   MEMORY_RECAP_AFTER_TURNS,
+  MEMORY_RECAP_PENDING_MS,
   MEMORY_RECAP_PROMPT,
   MEMORY_RECAP_QUIET_MS,
   MEMORY_RECAP_QUIET_TURNS,
@@ -18,13 +19,16 @@ import {
 } from './memory.constants';
 import { memoryApply, memoryBotScope, memoryCheapModel, memoryLogged, memoryRead, memoryRedact, memorySpaceScope, memorySpent, memoryUpdate } from './memory.utils';
 import type * as BotTypes from '../../types/bot.types';
-import type { MemoryFile, MemoryRecapState } from '../../types/memory.types';
+import type * as MemoryTypes from '../../types/memory.types';
 import type { Message } from '@earendil-works/pi-ai';
 import type * as PiDurableTypes from '@earendil-works/pi-durable';
+import type { BotCloseReview } from '@miolo/contracts';
 
-const memoryRecapRunning = new Set<string>();
+const memoryRecapRunning = new Map<string, Promise<void>>();
 
 const memoryRecapQuiet = new Map<string, ReturnType<typeof setTimeout>>();
+
+const memoryRecapPending = new Map<string, MemoryTypes.MemoryRecapPending>();
 
 const MEMORY_RECAP_OWNER_KINDS = new Set(['pi.user', ATTACHMENT_ENTRY]);
 
@@ -53,7 +57,7 @@ export async function memoryRecapSecrets(deps: BotTypes.BotServiceDeps, target: 
   return values.flatMap((value) => (value ? [value] : []));
 }
 
-function memoryRecapStateOf(file: MemoryFile, conversationId: number): MemoryRecapState {
+function memoryRecapStateOf(file: MemoryTypes.MemoryFile, conversationId: number): MemoryTypes.MemoryRecapState {
   return new Map(Object.entries(file.reviews)).get(String(conversationId)) ?? { reviewedEntry: 0, answers: 0 };
 }
 
@@ -66,105 +70,234 @@ export function memoryRecapDrop(target: BotTypes.BotTarget, conversationId: numb
 
   clearTimeout(memoryRecapQuiet.get(key));
   memoryRecapQuiet.delete(key);
+  memoryRecapForget(key);
 }
 
-export async function memoryRecap(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget, open: Pick<BotTypes.BotOpen, 'conversation'>): Promise<void> {
+function memoryRecapForget(key: string) {
+  clearTimeout(memoryRecapPending.get(key)?.timer);
+  memoryRecapPending.delete(key);
+}
+
+async function memoryRecapPropose(
+  deps: BotTypes.BotServiceDeps,
+  target: BotTypes.BotTarget,
+  open: Pick<BotTypes.BotOpen, 'conversation'>,
+): Promise<MemoryTypes.MemoryRecapProposal> {
+  const scope = memoryBotScope(target.dir);
+  const file = memoryRead(scope);
+
+  const page = await open.conversation.commit(async (tx) => tx.scanEntries({
+    conversationId: open.conversation.id,
+    order: 'descending',
+  }, MEMORY_RECAP_WINDOW * 2, undefined), BACKGROUND_CONTEXT);
+
+  const { reviewedEntry } = memoryRecapStateOf(file, open.conversation.id);
+  const entries = [...page.items].reverse().filter((entry) => entry.id > reviewedEntry);
+  const latest = entries.at(-1)?.id ?? reviewedEntry;
+  const said = entries.filter((entry) => MEMORY_RECAP_OWNER_KINDS.has(entry.kind) || entry.kind === 'pi.assistant');
+  const secrets = await memoryRecapSecrets(deps, target);
+  const wantsSkills = target.skillLearning !== 'off';
+  const nothing: MemoryTypes.MemoryRecapProposal = { status: 'nothing', conversationId: open.conversation.id, latest, ops: [], changes: [], skill: null };
+
+  const chat = said.slice(-MEMORY_RECAP_WINDOW).flatMap((entry) => (entry.model ?? []).flatMap((message) => {
+    const text = message.role === 'user' || message.role === 'assistant' ? memoryRecapText(message).trim() : '';
+
+    return text ? [`${message.role === 'user' ? 'Owner' : 'Bot'}: ${memoryRedact(text, secrets)}`] : [];
+  })).join('\n\n');
+
+  const steps = wantsSkills ? memoryRecapSteps(entries.slice(-MEMORY_RECAP_WINDOW * 2), secrets) : '';
+
+  const model = await memoryCheapModel(deps, target);
+
+  if (!chat || !said.some((entry) => MEMORY_RECAP_OWNER_KINDS.has(entry.kind)) || !model) {
+    return nothing;
+  }
+
+  const space = memorySpaceScope(target);
+
+  const shown = JSON.stringify({
+    count: file.memories.length,
+    limit: scope.limit,
+    memories: file.memories,
+    spaceMemories: space ? memoryRead(space).memories.map((memory) => memory.text) : [],
+  }).slice(0, MEMORY_RECAP_SHOWN_CHARS);
+
+  const learned = wantsSkills ? skillRead(target.dir) : null;
+
+  const usageId = randomUUID();
+
+  const reply = await deps.models.models.completeSimple(model, {
+    systemPrompt: learned ? [MEMORY_RECAP_PROMPT, SKILL_REVIEW_RULES, target.skillLearning === 'auto' ? SKILL_REVIEW_AUTO : SKILL_REVIEW_ASK, SKILL_REVIEW_ANSWER].join('\n\n') : MEMORY_RECAP_PROMPT,
+    messages: [{
+      role: 'user',
+      content: [
+        `<memories>${shown}</memories>`,
+        learned ? `<learned_skills>${JSON.stringify({ skills: learned.skills.map(({ slug, name, description }) => ({ slug, name, description })), declined: learned.declined })}</learned_skills>` : '',
+        `<chat>\n${learned && steps ? `${chat}\n\n${steps}` : chat}\n</chat>`,
+      ].filter(Boolean).join('\n\n'),
+      timestamp: Date.now(),
+    }],
+  });
+
+  await memorySpent(scope, reply, 'memory', usageId);
+
+  if (reply.stopReason === 'error' || reply.stopReason === 'aborted') {
+    return { ...nothing, status: 'failed' };
+  }
+
+  const text = memoryRecapText(reply);
+  const answer = memoryRecapReply.safeParse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+
+  const ops = answer.success
+    ? answer.data.operations.map((op): MemoryTypes.MemoryOp => (op.type === 'forget' ? op : { ...op, text: memoryRedact(op.text, secrets), always: op.type === 'add' ? op.always : null }))
+    : [];
+
+  const previewed = ops.flatMap((op) => {
+    const change = memoryApply(file.memories, [op], 'review', scope.limit).changes.at(0);
+
+    return change ? [{ op, change }] : [];
+  });
+
+  const skill = learned && answer.success && answer.data.skill
+    ? { idea: answer.data.skill, context: `${chat}\n\n${steps}`.slice(-SKILL_CONTEXT_MAX), secrets }
+    : null;
+
+  return {
+    status: previewed.length > 0 ? 'ready' : 'nothing',
+    conversationId: open.conversation.id,
+    latest,
+    ops: previewed.map(({ op }) => op),
+    changes: previewed.map(({ change }) => change),
+    skill,
+  };
+}
+
+async function memoryRecapApply(
+  deps: BotTypes.BotServiceDeps,
+  target: BotTypes.BotTarget,
+  { proposal, keep }: MemoryTypes.MemoryRecapApplyParams,
+): Promise<void> {
+  if (proposal.status === 'failed') {
+    return;
+  }
+
+  const scope = memoryBotScope(target.dir);
+  const kept = keep === 'all' ? proposal.ops : proposal.ops.filter((_op, index) => keep.includes(index));
+  const reviewed = { [String(proposal.conversationId)]: { reviewedEntry: proposal.latest, answers: 0 } };
+
+  await memoryUpdate(scope, (now) => {
+    const applied = memoryApply(now.memories, kept, 'review', scope.limit);
+
+    return {
+      ...now,
+      memories: applied.memories,
+      reviews: { ...now.reviews, ...reviewed },
+      log: memoryLogged(now, proposal.latest, applied.changes),
+    };
+  });
+
+  if (proposal.skill) {
+    await skillProposed(deps, target, proposal.skill.idea, proposal.skill.context, proposal.skill.secrets, proposal.conversationId);
+  }
+}
+
+export async function memoryRecapReview(
+  deps: BotTypes.BotServiceDeps,
+  target: BotTypes.BotTarget,
+  open: Pick<BotTypes.BotOpen, 'conversation'>,
+): Promise<BotCloseReview> {
+  const key = memoryRecapKey(target, open.conversation.id);
+
+  memoryRecapForget(key);
+
+  return memoryRecapLocked(key, async () => {
+    const proposal = await memoryRecapPropose(deps, target, open).catch((): null => null);
+
+    if (proposal?.status === 'nothing') {
+      await memoryRecapApply(deps, target, { proposal, keep: 'all' });
+    }
+
+    if (proposal?.status !== 'ready') {
+      return { status: proposal?.status ?? 'failed', reviewId: null, changes: [] };
+    }
+
+    const reviewId = randomUUID();
+
+    memoryRecapPending.set(key, {
+      reviewId,
+      proposal,
+      timer: setTimeout(() => memoryRecapForget(key), MEMORY_RECAP_PENDING_MS),
+    });
+
+    return { status: 'ready', reviewId, changes: proposal.changes };
+  });
+}
+
+async function memoryRecapLocked<T>(key: string, run: () => Promise<T>): Promise<T> {
+  await memoryRecapRunning.get(key);
+
+  const work = run();
+  const settled = work.then(() => undefined, () => undefined);
+
+  memoryRecapRunning.set(key, settled);
+
+  try {
+    return await work;
+  } finally {
+    if (memoryRecapRunning.get(key) === settled) {
+      memoryRecapRunning.delete(key);
+    }
+  }
+}
+
+function memoryRecapTake(target: BotTypes.BotTarget, conversationId: number, reviewId: string): MemoryTypes.MemoryRecapProposal | null {
+  const key = memoryRecapKey(target, conversationId);
+  const pending = memoryRecapPending.get(key);
+
+  if (pending?.reviewId !== reviewId) {
+    return null;
+  }
+
+  memoryRecapForget(key);
+
+  return pending.proposal;
+}
+
+async function memoryRecap(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget, open: Pick<BotTypes.BotOpen, 'conversation'>): Promise<void> {
   const key = memoryRecapKey(target, open.conversation.id);
 
   if (memoryRecapRunning.has(key)) {
     return;
   }
 
-  memoryRecapRunning.add(key);
+  await memoryRecapLocked(key, async () => {
+    const proposal = await memoryRecapPropose(deps, target, open);
 
-  try {
-    const scope = memoryBotScope(target.dir);
-    const file = memoryRead(scope);
+    await memoryRecapApply(deps, target, { proposal, keep: 'all' });
+  });
+}
 
-    const page = await open.conversation.commit(async (tx) => tx.scanEntries({
-      conversationId: open.conversation.id,
-      order: 'descending',
-    }, MEMORY_RECAP_WINDOW * 2, undefined), BACKGROUND_CONTEXT);
+export async function memoryRecapClose(
+  deps: BotTypes.BotServiceDeps,
+  target: BotTypes.BotTarget,
+  { open, memory }: MemoryTypes.MemoryRecapCloseParams,
+): Promise<void> {
+  if (!target.memory || !target.learns || memory === 'skip') {
+    return;
+  }
 
-    const { reviewedEntry } = memoryRecapStateOf(file, open.conversation.id);
-    const entries = [...page.items].reverse().filter((entry) => entry.id > reviewedEntry);
-    const latest = entries.at(-1)?.id ?? reviewedEntry;
-    const reviewed = { [String(open.conversation.id)]: { reviewedEntry: latest, answers: 0 } };
-    const said = entries.filter((entry) => MEMORY_RECAP_OWNER_KINDS.has(entry.kind) || entry.kind === 'pi.assistant');
-    const secrets = await memoryRecapSecrets(deps, target);
-    const wantsSkills = target.skillLearning !== 'off';
+  if (memory) {
+    const proposal = memoryRecapTake(target, open.conversation.id, memory.reviewId);
 
-    const chat = said.slice(-MEMORY_RECAP_WINDOW).flatMap((entry) => (entry.model ?? []).flatMap((message) => {
-      const text = message.role === 'user' || message.role === 'assistant' ? memoryRecapText(message).trim() : '';
-
-      return text ? [`${message.role === 'user' ? 'Owner' : 'Bot'}: ${memoryRedact(text, secrets)}`] : [];
-    })).join('\n\n');
-
-    const steps = wantsSkills ? memoryRecapSteps(entries.slice(-MEMORY_RECAP_WINDOW * 2), secrets) : '';
-
-    const model = await memoryCheapModel(deps, target);
-
-    if (!chat || !said.some((entry) => MEMORY_RECAP_OWNER_KINDS.has(entry.kind)) || !model) {
-      await memoryUpdate(scope, (now) => ({ ...now, reviews: { ...now.reviews, ...reviewed } }));
-
-      return;
+    if (proposal) {
+      await memoryRecapApply(deps, target, { proposal, keep: memory.keep });
     }
 
-    const space = memorySpaceScope(target);
+    return;
+  }
 
-    const shown = JSON.stringify({
-      count: file.memories.length,
-      limit: scope.limit,
-      memories: file.memories,
-      spaceMemories: space ? memoryRead(space).memories.map((memory) => memory.text) : [],
-    }).slice(0, MEMORY_RECAP_SHOWN_CHARS);
-
-    const learned = wantsSkills ? skillRead(target.dir) : null;
-
-    const usageId = randomUUID();
-
-    const reply = await deps.models.models.completeSimple(model, {
-      systemPrompt: learned ? [MEMORY_RECAP_PROMPT, SKILL_REVIEW_RULES, target.skillLearning === 'auto' ? SKILL_REVIEW_AUTO : SKILL_REVIEW_ASK, SKILL_REVIEW_ANSWER].join('\n\n') : MEMORY_RECAP_PROMPT,
-      messages: [{
-        role: 'user',
-        content: [
-          `<memories>${shown}</memories>`,
-          learned ? `<learned_skills>${JSON.stringify({ skills: learned.skills.map(({ slug, name, description }) => ({ slug, name, description })), declined: learned.declined })}</learned_skills>` : '',
-          `<chat>\n${learned && steps ? `${chat}\n\n${steps}` : chat}\n</chat>`,
-        ].filter(Boolean).join('\n\n'),
-        timestamp: Date.now(),
-      }],
-    });
-
-    await memorySpent(scope, reply, 'memory', usageId);
-
-    if (reply.stopReason === 'error' || reply.stopReason === 'aborted') {
-      return;
-    }
-
-    const text = memoryRecapText(reply);
-    const answer = memoryRecapReply.safeParse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-
-    const ops = answer.success
-      ? answer.data.operations.map((op) => (op.type === 'forget' ? op : { ...op, text: memoryRedact(op.text, secrets), always: op.type === 'add' ? op.always : null }))
-      : [];
-
-    await memoryUpdate(scope, (now) => {
-      const applied = memoryApply(now.memories, ops, 'review', scope.limit);
-
-      return {
-        ...now,
-        memories: applied.memories,
-        reviews: { ...now.reviews, ...reviewed },
-        log: memoryLogged(now, latest, applied.changes),
-      };
-    });
-
-    if (learned && answer.success && answer.data.skill) {
-      await skillProposed(deps, target, answer.data.skill, `${chat}\n\n${steps}`.slice(-SKILL_CONTEXT_MAX), secrets, open.conversation.id);
-    }
-  } finally {
-    memoryRecapRunning.delete(key);
+  if (target.closeMemory !== 'off') {
+    await memoryRecap(deps, target, open);
   }
 }
 
@@ -175,6 +308,9 @@ export async function memoryRecapAfterRun(
   view: PiDurableTypes.ConversationView,
 ): Promise<void> {
   const key = memoryRecapKey(target, open.conversation.id);
+
+  memoryRecapForget(key);
+
   const last = [...view.entries].reverse().find((entry) => entry.kind === 'pi.assistant' || entry.kind === 'pi.tool-result');
   const reply = last?.model?.at(-1);
   const isDone = reply?.role === 'assistant' && reply.stopReason !== 'error' && reply.stopReason !== 'aborted';

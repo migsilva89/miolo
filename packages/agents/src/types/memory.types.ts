@@ -3,7 +3,9 @@ import { MEMORY_TEXT_LIMIT, memoryChange, memoryItem, memoryLearning, usageCall 
 import { Type } from 'typebox';
 import { z } from 'zod';
 import { skillIdea } from './skill.types';
-import type { MemoryChange, MemoryItem } from '@miolo/contracts';
+import type { BotOpen } from './bot.types';
+import type { SkillIdea } from './skill.types';
+import type { BotCloseMemoryChoice, MemoryChange, MemoryItem } from '@miolo/contracts';
 
 const memoryLog = z.object({
   afterEntryId: z.number(),
@@ -97,6 +99,31 @@ export type MemoryOp =
   | { type: 'update'; memoryId: string; text: string; always: boolean | null }
   | { type: 'forget'; memoryId: string }
   | { type: 'giveBack'; memoryId: string };
+
+export interface MemoryRecapProposal {
+  status: 'nothing' | 'failed' | 'ready';
+  conversationId: number;
+  latest: number;
+  ops: MemoryOp[];
+  changes: MemoryChange[];
+  skill: { idea: SkillIdea; context: string; secrets: string[] } | null;
+}
+
+export interface MemoryRecapPending {
+  reviewId: string;
+  proposal: MemoryRecapProposal;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+export interface MemoryRecapCloseParams {
+  open: Pick<BotOpen, 'conversation'>;
+  memory: BotCloseMemoryChoice | undefined;
+}
+
+export interface MemoryRecapApplyParams {
+  proposal: MemoryRecapProposal;
+  keep: number[] | 'all';
+}
 
 export interface MemoryApplied {
   memories: MemoryItem[];

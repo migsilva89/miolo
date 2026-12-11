@@ -20,5 +20,3 @@ export function makeLockService(deps: LockTypes.LockServiceDeps) {
     },
   };
 }
-
-export type LockService = ReturnType<typeof makeLockService>;

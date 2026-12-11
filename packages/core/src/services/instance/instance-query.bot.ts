@@ -41,6 +41,7 @@ export function instanceQueryBot(deps: InstanceTypes.InstanceServiceDeps, params
     on: values.on,
     model: values.model ?? deps.state.config.defaultModel,
     backgroundModel: deps.state.config.backgroundModel,
+    closeMemory: deps.state.config.closeMemory ?? 'ask',
     fallback: values.fallback ?? undefined,
     thinking: values.thinking ?? undefined,
     instructions: values.instructions,

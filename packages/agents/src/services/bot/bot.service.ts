@@ -18,6 +18,7 @@ import { botActionAnswer } from './bot-action.answer';
 import { botActionCancelWait } from './bot-action.cancel-wait';
 import { botActionClearHistory } from './bot-action.clear-history';
 import { botActionClose } from './bot-action.close';
+import { botActionCloseReview } from './bot-action.close-review';
 import { botActionCommand } from './bot-action.command';
 import { botActionDeleteConversation } from './bot-action.delete-conversation';
 import { botActionDeleteMessage } from './bot-action.delete-message';
@@ -118,6 +119,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
       moveConversations: async (input: BotTypes.BotMoveConversationsParams) => botActionMoveConversations(deps, input),
       renameConversation: async (input: BotTypes.BotRenameConversationParams) => botActionRenameConversation(deps, input),
       deleteConversation: async (input: BotTypes.BotDeleteConversationParams) => botActionDeleteConversation(deps, input),
+      closeReview: async (input: BotTypes.BotCloseReviewParams) => botActionCloseReview(deps, input),
       answer: async (input: BotTypes.BotAnswerParams) => botActionAnswer(deps, input),
       reply: async ({ questionId, choices, other, ...target }: BotTypes.BotQuestionReplyParams) => {
         const question = botQuestionFind(deps, target, questionId);

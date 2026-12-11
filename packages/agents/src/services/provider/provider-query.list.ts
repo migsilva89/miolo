@@ -4,7 +4,7 @@ import { providerCredentialType, providerLatest, providerSessionView, providerSw
 import type * as ProviderTypes from '../../types/provider.types';
 import type * as ContractsTypes from '@miolo/contracts';
 
-export function providerQueryList(deps: ProviderTypes.ProviderServiceDeps): Omit<ContractsTypes.ProviderList, 'defaultModel' | 'backgroundModel'> {
+export function providerQueryList(deps: ProviderTypes.ProviderServiceDeps): Omit<ContractsTypes.ProviderList, 'defaultModel' | 'backgroundModel' | 'closeMemory'> {
   providerSweep(deps);
 
   const { runtime } = deps.models;

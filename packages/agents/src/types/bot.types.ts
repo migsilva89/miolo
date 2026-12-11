@@ -45,6 +45,7 @@ export interface BotTarget {
   on: boolean;
   model?: ContractsTypes.BotModel;
   backgroundModel?: ContractsTypes.BotModel;
+  closeMemory: ContractsTypes.ProviderCloseMemory;
   fallback?: ContractsTypes.BotModel;
   thinking?: ContractsTypes.BotThinking;
   instructions: string;
@@ -260,6 +261,11 @@ export interface BotForkParams extends BotTargetParams {
 
 export interface BotDeleteConversationParams extends BotTargetParams {
   conversationId: number;
+  memory?: ContractsTypes.BotCloseMemoryChoice;
+}
+
+export interface BotCloseReviewParams extends BotTargetParams {
+  conversationId: number;
 }
 
 export interface BotMoveConversationsParams extends BotTargetParams {
@@ -319,6 +325,7 @@ export interface BotAnswerParams extends BotTargetParams {
 export interface BotCommandParams extends BotTargetParams {
   command: ContractsTypes.BotCommand;
   note: string;
+  memory?: ContractsTypes.BotCloseMemoryChoice;
 }
 
 export interface BotSubagentParams extends BotTargetParams {

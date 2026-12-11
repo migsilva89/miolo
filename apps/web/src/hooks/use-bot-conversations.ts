@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { rpc } from '../services/rpc/rpc.client';
-import type { BotConversation } from '@miolo/contracts';
+import type { BotCloseMemoryChoice, BotConversation } from '@miolo/contracts';
 
 const CONVERSATIONS_REFRESH_MS = 3000;
 
@@ -120,11 +120,12 @@ export function useBotConversations(instanceId: string, botId: string) {
         entryId,
       }).then(conversationsAdded, conversationsFailed);
     },
-    remove: async (conversationId: number) => {
+    remove: async (conversationId: number, memory?: BotCloseMemoryChoice) => {
       const removed = await rpc.bots.deleteConversation({
         instanceId,
         botId,
         conversationId,
+        memory,
       }).then(() => true, conversationsRefused);
 
       if (removed) {
@@ -137,7 +138,7 @@ export function useBotConversations(instanceId: string, botId: string) {
 
       setTick((count) => count + 1);
     },
-    startOver: async (isBusy: boolean) => {
+    startOver: async (isBusy: boolean, memory?: BotCloseMemoryChoice) => {
       if (isBusy) {
         await rpc.bots.command({
           instanceId,
@@ -152,6 +153,7 @@ export function useBotConversations(instanceId: string, botId: string) {
         botId,
         command: 'reset',
         note: '',
+        memory,
       }).catch(conversationsFailed);
       pick(null);
       setTick((count) => count + 1);

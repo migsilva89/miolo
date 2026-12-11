@@ -172,6 +172,7 @@ export const bots = {
   moveConversations: authedRouter.bots.moveConversations.handler(async ({ context, input }) => context.bots.actions.moveConversations(input)),
   renameConversation: authedRouter.bots.renameConversation.handler(async ({ context, input }) => context.bots.actions.renameConversation(input)),
   deleteConversation: authedRouter.bots.deleteConversation.handler(async ({ context, input }) => context.bots.actions.deleteConversation(input)),
+  closeReview: authedRouter.bots.closeReview.handler(async ({ context, input }) => context.bots.actions.closeReview(input)),
   answer: authedRouter.bots.answer.handler(async ({ context, input }) => context.bots.actions.answer(input)),
   reply: authedRouter.bots.reply.handler(async ({ context, input }) => context.bots.actions.reply(input)),
   react: authedRouter.bots.react.handler(async ({ context, input }) => context.bots.actions.react(input)),
