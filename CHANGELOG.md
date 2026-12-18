@@ -2,6 +2,18 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.62
+
+- **Delete many files at once.** The Media pane can show all files, only the ones bots sent, or only your
+  uploads. Tick files, or Select all, and delete them together after a check that lists each one. Chat
+  messages stay and show the file as deleted.
+- **Enter makes a new line on the phone.** On a phone or tablet, Enter in a bot's chat adds a line and the
+  Send arrow sends. On the computer, Enter still sends.
+- **Phone notifications you can tell apart.** Android shows the Miolo badge instead of a solid square, a
+  bot's notifications carry its face, and Settings can send a test notification to each paired phone.
+- **OpenRouter shows the key's limit.** Its usage popover now reads "Key limit" and shows what the key
+  spent this month, instead of a Balance that looked like your account's credits.
+
 ## 0.1.61
 
 - **Instructions for every bot.** Settings has a new Bots tab with one text that all your bots read before
