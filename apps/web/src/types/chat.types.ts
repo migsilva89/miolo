@@ -127,6 +127,7 @@ export interface ChatVoiceTalk {
   start: () => void;
   end: () => void;
   mute: (isMuted: boolean) => void;
+  hush: () => void;
 }
 
 export interface ChatVoiceTalkReply {

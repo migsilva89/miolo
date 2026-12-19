@@ -157,12 +157,6 @@ export function useVoiceTalk({ scope, chat, voice, send }: UseVoiceTalkParams): 
   const heard = (current: UseVoiceTalkRun, event: VoiceTalkEvent) => {
     if (event.kind === 'speech-start') {
       update({ base: 'hearing' });
-
-      if (isPlaying(current)) {
-        voiceSpeakStop();
-        reading.current = null;
-        update({ isWaiting: false });
-      }
     } else if (event.kind === 'speech-end') {
       update({ base: 'listening' });
     } else if (event.kind === 'turn') {
@@ -352,6 +346,33 @@ export function useVoiceTalk({ scope, chat, voice, send }: UseVoiceTalkParams): 
     void rpc.voice.talk.mute({ sessionId: current.sessionId, muted: isMuted }).catch(() => undefined);
   };
 
+  const hush = (): boolean => {
+    const current = run.current;
+
+    if (!current || !isPlaying(current)) {
+      return false;
+    }
+
+    voiceSpeakStop();
+    reading.current = null;
+    update({ isWaiting: false });
+
+    return true;
+  };
+
+  const hushKey = useEffectEvent((event: KeyboardEvent) => {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+
+    if (target?.isContentEditable || target?.closest('input, textarea, select')) {
+      return;
+    }
+
+    if (hush()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  });
+
   const read = useEffectEvent((next: BotChat | null) => {
     latest.current = next;
 
@@ -409,6 +430,12 @@ export function useVoiceTalk({ scope, chat, voice, send }: UseVoiceTalkParams): 
     }
 
     const voiceTalkEscape = (event: KeyboardEvent) => {
+      if (event.key === ' ') {
+        hushKey(event);
+
+        return;
+      }
+
       if (event.key !== 'Escape') {
         return;
       }
@@ -475,5 +502,6 @@ export function useVoiceTalk({ scope, chat, voice, send }: UseVoiceTalkParams): 
     start: () => void start(),
     end,
     mute,
+    hush: () => void hush(),
   };
 }

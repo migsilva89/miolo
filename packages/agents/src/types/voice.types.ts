@@ -59,6 +59,7 @@ export interface VoiceTalkSession {
   turn: Float32Array[] | null;
   turnStartedAt: number;
   playing: boolean;
+  heldUntil: number;
   muted: boolean;
   idle: ReturnType<typeof setTimeout> | null;
   hearing: Promise<void>;

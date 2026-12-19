@@ -1,5 +1,5 @@
 import { Tooltip } from '@miolo/ui';
-import { AudioLines, Mic, MicOff, X } from 'lucide-react';
+import { AudioLines, Mic, MicOff, Square, X } from 'lucide-react';
 import styles from './chat-voice-talk.module.css';
 import type * as ChatTypes from '../../types/chat.types';
 
@@ -86,6 +86,16 @@ function ChatVoiceTalkBar({ talk }: ChatVoiceTalkBarProps) {
         <b>{isMuted && !isFailed ? 'Muted' : CHAT_VOICE_TALK_LABELS[phase]}{percent === null ? '' : ` · ${percent}%`}</b>
         {reason ? <span className={styles.reason} data-failed={isFailed || undefined}>{reason}</span> : null}
       </span>
+      {phase === 'speaking' ? (
+        <Tooltip content="Stop reading, then speak (Space)" side="top">
+          <button
+            aria-label="Stop reading"
+            className={styles.icon}
+            type="button"
+            onClick={talk.hush}
+          ><Square size={14} /></button>
+        </Tooltip>
+      ) : null}
       {isFailed ? (
         <button
           className={styles.action}

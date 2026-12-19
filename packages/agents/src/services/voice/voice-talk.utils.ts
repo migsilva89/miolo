@@ -62,6 +62,7 @@ export async function voiceTalkOpen(deps: VoiceTypes.VoiceServiceDeps): Promise<
       turn: null,
       turnStartedAt: 0,
       playing: false,
+      heldUntil: 0,
       muted: false,
       idle: null,
       hearing: Promise.resolve(),
@@ -238,8 +239,19 @@ function voiceTalkSend(session: VoiceTypes.VoiceTalkSession, event: ContractsTyp
 }
 
 function voiceTalkStep(deps: VoiceTypes.VoiceServiceDeps, session: VoiceTypes.VoiceTalkSession, window: Float32Array): void {
-  const detected = session.vad.isDetected();
   const { phase, clock } = session;
+
+  if (session.playing) {
+    session.heldUntil = clock + VOICE_TALK_TIMING.echoTailMs;
+  }
+
+  if (clock < session.heldUntil) {
+    voiceTalkHold(deps, session);
+
+    return;
+  }
+
+  const detected = session.vad.isDetected();
 
   session.preroll = [...session.preroll, window].slice(-VOICE_TALK_PREROLL);
 
@@ -255,12 +267,10 @@ function voiceTalkStep(deps: VoiceTypes.VoiceServiceDeps, session: VoiceTypes.Vo
   session.turn?.push(window);
 
   if (phase.state === 'confirming') {
-    const needed = session.playing ? VOICE_TALK_TIMING.cutInMs : VOICE_TALK_TIMING.startMs;
-
     if (!detected) {
       session.phase = { state: 'idle' };
       session.turn = null;
-    } else if (clock - phase.startedAt >= needed) {
+    } else if (clock - phase.startedAt >= VOICE_TALK_TIMING.startMs) {
       session.phase = { state: 'speaking' };
       session.turnStartedAt = phase.startedAt;
       voiceTalkSend(session, { kind: 'speech-start' });
@@ -287,6 +297,17 @@ function voiceTalkStep(deps: VoiceTypes.VoiceServiceDeps, session: VoiceTypes.Vo
     session.phase = { state: 'speaking' };
   } else if (clock - phase.startedAt >= VOICE_TALK_TIMING.silenceMs) {
     voiceTalkFinish(deps, session);
+  }
+}
+
+function voiceTalkHold(deps: VoiceTypes.VoiceServiceDeps, session: VoiceTypes.VoiceTalkSession): void {
+  session.preroll = [];
+
+  if (session.phase.state === 'speaking' || session.phase.state === 'ending') {
+    voiceTalkFinish(deps, session);
+  } else {
+    session.phase = { state: 'idle' };
+    session.turn = null;
   }
 }
 
