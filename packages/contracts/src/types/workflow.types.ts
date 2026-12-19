@@ -65,6 +65,7 @@ export const workflowEdge = z.object({
 export const workflowFields = z.object({
   name: z.string().trim().min(1).max(80),
   isEnabled: z.boolean(),
+  instanceId: z.string().min(1).nullable(),
   nodes: z.array(workflowNode).max(60),
   edges: z.array(workflowEdge).max(120),
 });

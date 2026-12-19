@@ -1,4 +1,4 @@
-import { makeBotMcpService, makeBotService, makeBrowserService, makeModelService, makeProviderService, modelDecide, routineScheduleNextRunAt } from '@miolo/agents';
+import { makeBotMcpService, makeBotService, makeBrowserService, makeModelService, makeProviderService } from '@miolo/agents';
 import {
   lockUrl,
   makeArtifactService,
@@ -6,7 +6,6 @@ import {
   makeBrainService,
   makeCardService,
   makeConfigService,
-  makeEventService,
   makeInstanceService,
   makeLockService,
   makeMediaService,
@@ -17,7 +16,6 @@ import {
   makeSignInService,
   makeSystemService,
   makeTerminalService,
-  makeWorkflowService,
   PHONE_PAIR_PATH,
   rpcAuthorized,
   secretService,
@@ -41,6 +39,7 @@ import { serviceRpc } from './service-rpc';
 import { serviceSpaces } from './service-spaces';
 import { serviceBotFind } from './service-tools';
 import { SERVICE_HOST_DIR, serviceWeb } from './service-web';
+import { serviceWorkflows } from './service-workflows';
 import { SERVICE_BRAIN_REFRESH_MS, SERVICE_BUILT, SERVICE_MODULES, SERVICE_PACKAGE, SERVICE_PHONE_FOLLOW_MS, SERVICE_REQUEST_MAX_BYTES, SERVICE_ROOT, SERVICE_STOP_MS, SERVICE_WAKE_MS, SERVICE_WORKER_FLAG } from './service.constants';
 import { servicePackage } from './types/service.types';
 import type { ServiceToolsParams } from './types/service.types';
@@ -337,29 +336,13 @@ export async function serviceStart(dataDir: string): Promise<void> {
     }
   };
 
-  const workflows = makeWorkflowService({
+  const { workflows, events } = serviceWorkflows({
     dataDir,
-    ask: async (params) => bots.actions.workflowAsk(params),
-    newConversation: async (params) => (await bots.actions.newConversation(params)).id,
-    botName: (target) => {
-      const isThere = instances.queries.allBots().some((bot) => bot.instanceId === target.instanceId && bot.botId === target.botId);
-
-      return isThere ? instances.queries.botSettings(target).name : null;
-    },
-    defaultModel: () => instances.queries.defaultModel(),
-    decide: async (params) => modelDecide(models, params),
-    nextRunAt: routineScheduleNextRunAt,
+    instances,
+    bots,
+    models,
+    toolDeps,
   });
-
-  workflows.actions.start();
-
-  const events = makeEventService({
-    running: instances.queries.running,
-    workflows: () => workflows.queries.list(),
-    start: (workflowId, event) => workflows.actions.runEvent(workflowId, event),
-  });
-
-  toolDeps.later.workflowTools = () => workflows.queries.tools({ sources: () => events.queries.sources() });
 
   const token = randomBytes(32).toString('base64url');
   const { phone, hooks: phoneHooks } = servicePhone(dataDir);

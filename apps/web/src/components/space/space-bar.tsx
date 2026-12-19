@@ -1,6 +1,6 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { BotFace, DialogClose, ModuleIcon, Tooltip } from '@miolo/ui';
-import { FileChartColumn, Globe, LayoutGrid, Maximize2, Minimize2, PenLine, Settings, SquareTerminal, X } from 'lucide-react';
+import { FileChartColumn, Globe, LayoutGrid, Maximize2, Minimize2, PenLine, Settings, SquareTerminal, Workflow, X } from 'lucide-react';
 import { useModuleIcons } from '../../hooks/use-module-icons';
 import { ChatModel } from '../chat/chat-model';
 import { chatBotMood } from '../chat/chat.utils';
@@ -115,6 +115,7 @@ export function SpaceBar(props: SpaceBarProps) {
           {hasShelf ? tool('artifacts', 'Media & Artifacts', FileChartColumn) : null}
           {tool('web', 'Web', Globe)}
           {tool('whiteboards', 'Whiteboards', PenLine)}
+          {instance.id === BOT_NO_SPACE ? null : tool('workflows', 'Workflows', Workflow)}
           <SpaceBarTool
             Icon={SquareTerminal}
             isOpen={isTerminal}

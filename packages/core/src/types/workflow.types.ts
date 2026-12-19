@@ -3,7 +3,13 @@ import { z } from 'zod';
 import type { BotWorkflowAnswer, BotWorkflowAskParams } from '@miolo/agents';
 import type * as ContractsTypes from '@miolo/contracts';
 
-export const workflowStored = z.object({ workflows: z.array(workflow) }).catch({ workflows: [] });
+const workflowStoredRow = workflow.extend({ instanceId: z.string().nullable().optional().catch(undefined) });
+
+export const workflowStored = z.object({ workflows: z.array(workflowStoredRow) }).catch({ workflows: [] });
+
+export type WorkflowStoredRow = z.infer<typeof workflowStoredRow>;
+
+export const workflowRows = z.array(workflow);
 
 export const workflowRunsStored = workflowRunList.catch([]);
 
@@ -27,6 +33,7 @@ export interface WorkflowServiceParams {
   decide: (params: WorkflowDecideParams) => Promise<boolean>;
   defaultModel: () => WorkflowDecideParams['model'] | null;
   nextRunAt: (schedule: ContractsTypes.RoutineSchedule, after: number) => number;
+  spaceIds: () => string[];
 }
 
 export interface WorkflowActive {
@@ -123,6 +130,7 @@ export type WorkflowToolStep = z.infer<typeof workflowToolStep>;
 export type WorkflowToolTrigger = z.infer<typeof workflowToolTrigger>;
 
 export interface WorkflowToolsParams {
+  instanceId: string;
   sources: () => ContractsTypes.WorkflowEventSources;
 }
 

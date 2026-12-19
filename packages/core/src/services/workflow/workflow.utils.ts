@@ -1,4 +1,4 @@
-import { WORKFLOW_RUNS_KEPT } from '@miolo/contracts';
+import { BOT_NO_SPACE, WORKFLOW_RUNS_KEPT } from '@miolo/contracts';
 import { Errors } from '@miolo/errors';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,12 +21,42 @@ function workflowRunsFile(deps: WorkflowTypes.WorkflowServiceDeps, workflowId: s
   return join(deps.dataDir, WORKFLOW_RUNS_FOLDER, `${workflowId}.json`);
 }
 
-export function workflowReadAll(deps: WorkflowTypes.WorkflowServiceDeps): ContractsTypes.Workflow[] {
+export function workflowReadStored(deps: WorkflowTypes.WorkflowServiceDeps): WorkflowTypes.WorkflowStoredRow[] {
   try {
     return workflowStored.parse(JSON.parse(workflowReadText(join(deps.dataDir, WORKFLOW_FILE)))).workflows;
   } catch {
     return [];
   }
+}
+
+export function workflowOwner(instanceId: string | null | undefined): string | null {
+  return instanceId && instanceId !== BOT_NO_SPACE ? instanceId : null;
+}
+
+export function workflowReadAll(deps: WorkflowTypes.WorkflowServiceDeps): ContractsTypes.Workflow[] {
+  return workflowReadStored(deps).map((row) => ({ ...row, instanceId: workflowOwner(row.instanceId) }));
+}
+
+export function workflowFirstSpace({ nodes, edges }: Pick<ContractsTypes.Workflow, 'nodes' | 'edges'>): string | null {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const trigger = nodes.find((node) => node.kind === 'trigger');
+  const seen = new Set(trigger ? [trigger.id] : []);
+  const pending = [...seen];
+
+  for (let nodeId = pending.shift(); nodeId !== undefined; nodeId = pending.shift()) {
+    const node = byId.get(nodeId);
+
+    if (node?.kind === 'bot' && node.botId) {
+      return workflowOwner(node.instanceId);
+    }
+
+    for (const edge of edges.filter((each) => each.from === nodeId && !seen.has(each.to))) {
+      seen.add(edge.to);
+      pending.push(edge.to);
+    }
+  }
+
+  return null;
 }
 
 export function workflowWriteAll(deps: WorkflowTypes.WorkflowServiceDeps, workflows: ContractsTypes.Workflow[]) {

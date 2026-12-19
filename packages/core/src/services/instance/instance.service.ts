@@ -179,6 +179,7 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
         label: instance.label ?? deps.modules.get(instance.module)?.definition.name ?? instance.module,
       })),
       find: (instanceId: string) => instanceFind(deps, instanceId),
+      ids: () => deps.state.config.instances.map((instance) => instance.id),
       account: async (params: InstanceTypes.InstanceAccountParams) => instanceAccount(deps, params),
       accountIds: (instanceId: string) => {
         const running = instanceRunningOf(deps, instanceId);

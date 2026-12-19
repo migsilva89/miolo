@@ -110,6 +110,7 @@ export function workflowToolSummary(workflow: ContractsTypes.Workflow) {
     id: workflow.id,
     name: workflow.name,
     isEnabled: workflow.isEnabled,
+    spaceId: workflow.instanceId,
     trigger: workflowToolTriggerOf(workflow),
     boxes: workflow.nodes.filter((node) => node.kind !== 'trigger').map((node) => {
       if (node.kind === 'bot') {

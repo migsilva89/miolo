@@ -70,10 +70,16 @@ async function eventSpace(deps: EventTypes.EventServiceDeps, space: InstanceRunn
 }
 
 export function eventDrain(deps: EventTypes.EventServiceDeps) {
+  if (deps.waiting.size === 0) {
+    return;
+  }
+
+  const paused = new Set(deps.workflows().filter((workflow) => !workflow.isEnabled).map((workflow) => workflow.id));
+
   for (const [workflowId, queued] of deps.waiting) {
     const next = queued.at(0);
 
-    if (next === undefined) {
+    if (next === undefined || paused.has(workflowId)) {
       deps.waiting.delete(workflowId);
       continue;
     }

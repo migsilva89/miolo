@@ -87,8 +87,24 @@ export function spaceAskOther(instances: InstanceSummary[], text: string, option
   return true;
 }
 
+export function spaceAskOwn({ instanceId, botId }: Omit<BotTarget, 'botId'> & { botId: string | null }, text: string, set: SpaceTypes.SpaceViewChange, onNew: () => void) {
+  if (botId === null) {
+    onNew();
+
+    return;
+  }
+
+  void rpc.bots.send({
+    instanceId,
+    botId,
+    text,
+  }).catch(() => undefined);
+  set({ botId, isChatHidden: false });
+}
+
 export function spaceLastSave(view: SpaceTypes.SpaceView) {
-  const pane = view.pane === 'board' || view.pane === 'web' || view.pane === 'artifacts' || view.pane === 'whiteboards' || view.pane === 'media' ? view.pane : null;
+  const kept = ['board', 'web', 'artifacts', 'whiteboards', 'workflows', 'media'] as const;
+  const pane = kept.find((each) => each === view.pane) ?? null;
 
   localStorage.setItem(SPACE_LAST_KEY, JSON.stringify({
     ...spaceLastAll(),

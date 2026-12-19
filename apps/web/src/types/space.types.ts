@@ -4,19 +4,20 @@ import type { ChatTraceRange } from './chat.types';
 import type * as ContractsTypes from '@miolo/contracts';
 import type { ViewBoardProps, ViewRunResult } from '@miolo/module-kit';
 
-export type SpacePane = 'board' | 'web' | 'artifacts' | 'whiteboards' | 'media' | 'file' | 'bot' | 'spaces' | 'space';
+export type SpacePane = 'board' | 'web' | 'artifacts' | 'whiteboards' | 'workflows' | 'media' | 'file' | 'bot' | 'spaces' | 'space';
 
-export const SPACE_TABS = ['board', 'artifacts', 'web', 'whiteboards', 'bot'] as const;
+export const SPACE_TABS = ['board', 'artifacts', 'web', 'whiteboards', 'workflows', 'bot'] as const;
 
 export type SpaceTab = (typeof SPACE_TABS)[number];
 
-export const SPACE_HEADED_PANES = new Set<SpacePane | null>(['web', 'whiteboards', 'artifacts', 'media', 'file']);
+export const SPACE_HEADED_PANES = new Set<SpacePane | null>(['web', 'whiteboards', 'workflows', 'artifacts', 'media', 'file']);
 
 export const SPACE_PANE_TITLES = {
   board: 'Board',
   web: 'Web',
   artifacts: 'Media & Artifacts',
   whiteboards: 'Whiteboards',
+  workflows: 'Workflows',
   media: 'Media & Artifacts',
   file: 'File',
   bot: 'Bot',
@@ -59,7 +60,7 @@ export const spaceWindowSizes = z.record(z.string(), z.object({ width: z.number(
 export const spaceLast = z.record(z.string(), z.object({
   botId: z.string().nullable(),
   isChatHidden: z.boolean(),
-  pane: z.enum(['board', 'web', 'artifacts', 'whiteboards', 'media']).nullable(),
+  pane: z.enum(['board', 'web', 'artifacts', 'whiteboards', 'workflows', 'media']).nullable(),
   panes: z.array(z.enum(SPACE_TABS)).catch([]).default([]),
 })).catch({});
 
@@ -92,6 +93,8 @@ export interface SpaceBoardPending {
 }
 
 export type SpaceBoardInput = Record<string, string | number | boolean>;
+
+export type SpaceViewChange = (change: Partial<SpaceView>) => void;
 
 export interface SpaceBoardRunner {
   run: ViewBoardProps['run'];
