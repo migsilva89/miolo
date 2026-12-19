@@ -2,6 +2,19 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.63
+
+- **Talk with a bot by voice.** A Talk button next to Dictate starts a spoken conversation with the bot of
+  the open chat: speak, and it answers aloud, sentence by sentence, with no clicks. Speak over it to cut in;
+  Mute and End are on the bar that replaces the writing box.
+- **Workflows in each space.** Every space has a Workflows tab with its own workflows: create, edit, pause,
+  run, delete and see their past runs without leaving the space. Workflows at the top of the home screen
+  still lists them all, each with its space. When a space is removed, its workflows stay, paused and
+  without a space.
+- **Board actions answer at once.** After you allow an action on a Board, such as archiving an email, the
+  Board shows the result straight away instead of after a few seconds. If the action fails, the change is
+  put back, with a warning beside the button.
+
 ## 0.1.62
 
 - **Delete many files at once.** The Media pane can show all files, only the ones bots sent, or only your
