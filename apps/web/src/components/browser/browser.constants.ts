@@ -28,7 +28,26 @@ const BROWSER_PRELOAD_FIND = `addEventListener('keydown', function (event) {
   }
 }, true);`;
 
-export const BROWSER_PRELOAD = `${BROWSER_PRELOAD_CLOSE}\n${BROWSER_PRELOAD_MENU}\n${BROWSER_PRELOAD_FIND}`;
+const BROWSER_PRELOAD_SPACE_KEYS = `function mioloKeySend(event) {
+  window.__electrobunSendToHost({ mioloKey: { type: event.type, key: event.key, metaKey: event.metaKey, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey } });
+}
+addEventListener('keydown', function (event) {
+  var isMac = navigator.userAgent.indexOf('Mac') !== -1;
+  var isHeld = isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+  var isDigit = isHeld && !event.altKey && !event.shiftKey && /^[1-9]$/.test(event.key);
+  var isSwitch = event.ctrlKey && event.key === 'Tab' && !event.metaKey && !event.altKey;
+  if (window.__electrobunSendToHost && (isDigit || isSwitch)) {
+    event.preventDefault();
+    mioloKeySend(event);
+  }
+}, true);
+addEventListener('keyup', function (event) {
+  if (window.__electrobunSendToHost && event.key === 'Control') {
+    mioloKeySend(event);
+  }
+}, true);`;
+
+export const BROWSER_PRELOAD = `${BROWSER_PRELOAD_CLOSE}\n${BROWSER_PRELOAD_MENU}\n${BROWSER_PRELOAD_FIND}\n${BROWSER_PRELOAD_SPACE_KEYS}`;
 
 export const BROWSER_WARM_TRY_MS = 600;
 

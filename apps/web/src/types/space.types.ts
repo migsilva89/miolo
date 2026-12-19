@@ -64,6 +64,10 @@ export const spaceLast = z.record(z.string(), z.object({
   panes: z.array(z.enum(SPACE_TABS)).catch([]).default([]),
 })).catch({});
 
+export const spaceRecent = z.array(z.string()).max(50).catch([]);
+
+export type SpaceSwitchMode = 'held' | 'click';
+
 export const spaceSideWidth = z.number().int().min(1).nullable().catch(null);
 
 export type SpaceSendKind = 'web' | 'whiteboards' | 'media';

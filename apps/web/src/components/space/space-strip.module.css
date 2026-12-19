@@ -1,0 +1,6 @@
+.strip { display: flex; flex: 1; align-items: center; min-width: 32px; height: 32px; margin-left: var(--space-2); overflow: hidden; }
+.chip { position: relative; display: grid; flex: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.chip:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.chip[aria-pressed='true'] { background: var(--control-active); color: var(--foreground); }
+.asking { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--peach); box-shadow: 0 0 0 2px var(--surface); }

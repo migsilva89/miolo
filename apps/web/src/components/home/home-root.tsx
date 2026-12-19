@@ -8,7 +8,9 @@ import { useBrowserJobs } from '../../hooks/use-browser-jobs';
 import { useDockForward } from '../../hooks/use-dock-forward';
 import { useDockOpen } from '../../hooks/use-dock-open';
 import { useInstances } from '../../hooks/use-instances';
+import { useModuleIcons } from '../../hooks/use-module-icons';
 import { useSpaceLook } from '../../hooks/use-space-look';
+import { useSpaceSwitch } from '../../hooks/use-space-switch';
 import { useWorkflowState } from '../../hooks/use-workflow-state';
 import { rpc } from '../../services/rpc/rpc.client';
 import { BrainCentre } from '../brain/brain-centre';
@@ -18,8 +20,9 @@ import { fileLinkOf } from '../file/file.utils';
 import { NotesRoot } from '../notes/notes-root';
 import { SettingsRoot } from '../settings/settings-root';
 import { SpaceLook } from '../space/space-look';
+import { SpaceStrip } from '../space/space-strip';
 import { SpaceWindow } from '../space/space-window';
-import { spaceLastSave, spaceLastView } from '../space/space.utils';
+import { spaceLastSave, spaceLastView, spaceSwitchable } from '../space/space.utils';
 import { UsageDialog } from '../usage/usage-dialog';
 import { WelcomeRoot } from '../welcome/welcome-root';
 import { WorkflowRoot } from '../workflow/workflow-root';
@@ -32,6 +35,7 @@ import styles from './home-root.module.css';
 import { HomeSearch } from './home-search';
 import { HomeStarting } from './home-starting';
 import { HomeSupport } from './home-support';
+import { HomeSwitch } from './home-switch';
 import toolStyles from './home-tools.module.css';
 import { HomeUpdate } from './home-update';
 import { HOME_LOOSE, homeBotPane } from './home.utils';
@@ -94,6 +98,7 @@ export function HomeRoot() {
   }, []);
 
   const conversationsPick = useBotConversationsPick();
+  const icons = useModuleIcons();
   const [mini, setMini] = useState<{ instanceId: string; botId: string; anchor: HTMLElement } | null>(null);
   const miniBot = instances?.find((instance) => instance.id === mini?.instanceId)?.bots.find((bot) => bot.id === mini?.botId) ?? null;
 
@@ -125,6 +130,13 @@ export function HomeRoot() {
       isExpanded: false,
     } : spaceLastView(instanceId));
   };
+
+  const switcher = useSpaceSwitch(instances, view, (next) => {
+    setMini(null);
+    setView(next);
+  });
+
+  const spaces = spaceSwitchable(known);
 
   const openMiniLink = (url: string, { instanceId, botId }: { instanceId: string; botId: string }) => {
     const fileUrl = fileLinkOf(url);
@@ -332,6 +344,15 @@ export function HomeRoot() {
         <SpaceWindow
           instance={open}
           instances={known}
+          strip={spaces.length > 1 && view ? (
+            <SpaceStrip
+              currentId={view.instanceId}
+              icons={icons}
+              spaces={spaces}
+              onMore={() => switcher.setMode('click')}
+              onSpace={switcher.go}
+            />
+          ) : null}
           view={view}
           onChanged={reload}
           onView={(next) => {
@@ -358,6 +379,23 @@ export function HomeRoot() {
             });
           }}
         />
+        {switcher.mode ? (
+          <HomeSwitch
+            currentId={view?.instanceId ?? null}
+            icons={icons}
+            instances={known}
+            mode={switcher.mode}
+            onBot={(instanceId, botId) => {
+              if (view && view.instanceId !== instanceId) {
+                spaceLastSave(view);
+              }
+
+              openCard(instanceId, botId);
+            }}
+            onClose={() => switcher.setMode(null)}
+            onSpace={switcher.go}
+          />
+        ) : null}
         {looking ? <SpaceLook looking={looking} /> : null}
       </main>
       {isWelcomeShown ? (

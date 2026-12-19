@@ -68,7 +68,25 @@ export const browserMenuMessage = z.object({
   }),
 });
 
-export const browserFindMessage = z.object({ mioloFind: z.literal(true) });
+const browserFindMessage = z.object({ mioloFind: z.literal(true) });
+
+const browserKeyMessage = z.object({
+  mioloKey: z.object({
+    type: z.enum(['keydown', 'keyup']),
+    key: z.string().max(32),
+    metaKey: z.boolean(),
+    ctrlKey: z.boolean(),
+    shiftKey: z.boolean(),
+    altKey: z.boolean(),
+  }),
+});
+
+export const browserKeysMessage = z.union([
+  browserFindMessage.transform(() => ({ kind: 'find' as const })),
+  browserKeyMessage.transform(({ mioloKey }) => ({ kind: 'key' as const, ...mioloKey })),
+]);
+
+export type BrowserKeysMessage = z.infer<typeof browserKeysMessage>;
 
 export type BrowserMenuClick = z.infer<typeof browserMenuMessage>['mioloMenu'];
 
