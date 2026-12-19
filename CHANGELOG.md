@@ -2,6 +2,13 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.64
+
+- **Talk no longer answers itself.** On speakers, Miolo could hear its own reply, cut it short and answer it
+  as if you had spoken. Now it stops listening while it reads. To cut in, press Space or the Stop reading
+  button on the Talk bar.
+- **A tidier writing box.** The context meter lines up with the Dictate, Talk and Send buttons.
+
 ## 0.1.63
 
 - **Talk with a bot by voice.** A Talk button next to Dictate starts a spoken conversation with the bot of
