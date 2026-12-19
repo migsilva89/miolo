@@ -8,9 +8,10 @@ interface UseChatSpeakParams {
   isBusy: boolean;
   openedAt: number;
   isShown: boolean;
+  isTalking: boolean;
 }
 
-export function useChatSpeak({ bot, messages, isBusy, openedAt, isShown }: UseChatSpeakParams) {
+export function useChatSpeak({ bot, messages, isBusy, openedAt, isShown, isTalking }: UseChatSpeakParams) {
   const { speak, stop } = useVoiceSpeak();
   const spoken = useRef<string | null>(null);
   const last = messages.at(-1);
@@ -25,7 +26,10 @@ export function useChatSpeak({ bot, messages, isBusy, openedAt, isShown }: UseCh
     }
 
     spoken.current = id;
-    speak(id, text, bot.voice.id);
+
+    if (!isTalking) {
+      speak(id, text, bot.voice.id);
+    }
   });
 
   useEffect(() => {

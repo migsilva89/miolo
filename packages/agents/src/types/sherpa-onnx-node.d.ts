@@ -15,7 +15,16 @@ declare module 'sherpa-onnx-node' {
     generateAsync(request: { text: string; generationConfig: { sid: number; speed: number; numSteps: number; extra: { lang: string } } }): Promise<{ samples: Float32Array; sampleRate: number }>;
   }
 
-  const sherpa: { OfflineRecognizer: typeof OfflineRecognizer; OfflineTts: typeof OfflineTts };
+  export class Vad {
+    constructor(config: unknown, bufferSizeInSeconds: number);
+    acceptWaveform(samples: Float32Array): void;
+    isDetected(): boolean;
+    isEmpty(): boolean;
+    clear(): void;
+    reset(): void;
+  }
+
+  const sherpa: { OfflineRecognizer: typeof OfflineRecognizer; OfflineTts: typeof OfflineTts; Vad: typeof Vad };
 
   export default sherpa;
 }

@@ -9,11 +9,11 @@ import { voiceWav } from './voice.utils';
 import type * as VoiceTypes from '../../types/voice.types';
 import type * as ContractsTypes from '@miolo/contracts';
 
-function voiceLocalFolder(deps: VoiceTypes.VoiceServiceParams, model: ContractsTypes.VoiceLocalModel): string {
+export function voiceLocalFolder(deps: VoiceTypes.VoiceServiceParams, model: ContractsTypes.VoiceLocalModel): string {
   return join(deps.dataDir, VOICE_LOCAL_FOLDER, model);
 }
 
-function voiceLocalIsReady(deps: VoiceTypes.VoiceServiceParams, model: ContractsTypes.VoiceLocalModel): boolean {
+export function voiceLocalIsReady(deps: VoiceTypes.VoiceServiceParams, model: ContractsTypes.VoiceLocalModel): boolean {
   const folder = voiceLocalFolder(deps, model);
 
   return VOICE_LOCAL_FILES[model].every((file) => {

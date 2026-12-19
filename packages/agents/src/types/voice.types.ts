@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type * as ContractsTypes from '@miolo/contracts';
-import type { OfflineRecognizer, OfflineTts } from 'sherpa-onnx-node';
+import type { OfflineRecognizer, OfflineTts, Vad } from 'sherpa-onnx-node';
 
 export const voiceGeminiResponse = z.object({
   candidates: z.array(z.object({
@@ -41,10 +41,36 @@ export interface VoiceLoaded {
   recognizer: Promise<OfflineRecognizer>;
 }
 
+export type VoiceTalkPhase =
+  | { state: 'idle' }
+  | { state: 'confirming'; startedAt: number }
+  | { state: 'speaking' }
+  | { state: 'ending'; startedAt: number };
+
+export interface VoiceTalkSession {
+  id: string;
+  vad: Vad;
+  events: EventTarget;
+  phase: VoiceTalkPhase;
+  clock: number;
+  seq: number;
+  pending: Float32Array;
+  preroll: Float32Array[];
+  turn: Float32Array[] | null;
+  turnStartedAt: number;
+  playing: boolean;
+  muted: boolean;
+  idle: ReturnType<typeof setTimeout> | null;
+  hearing: Promise<void>;
+}
+
+export type VoiceTalkWatchParams = ContractsTypes.VoiceTalkTarget & { signal?: AbortSignal };
+
 export interface VoiceServiceDeps extends VoiceServiceParams {
   downloads: Map<ContractsTypes.VoiceLocalModel, VoiceDownload>;
   loaded: VoiceLoaded | null;
   speaker: Promise<OfflineTts> | null;
+  talk: VoiceTalkSession | null;
 }
 
 export interface VoiceUtterance {

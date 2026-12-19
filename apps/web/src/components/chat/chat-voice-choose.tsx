@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import { ChatVoiceLocal } from './chat-voice-local';
 import styles from './chat-voice.module.css';
-import { CHAT_VOICE_KEY_LINKS, CHAT_VOICE_NOTES, chatVoiceConnect, chatVoiceLanguage } from './chat-voice.utils';
+import { CHAT_VOICE_KEY_LINKS, CHAT_VOICE_NOTES, chatVoiceConnect, chatVoiceDictationModels, chatVoiceLanguage } from './chat-voice.utils';
 import type * as ContractsTypes from '@miolo/contracts';
 
 interface ChatVoiceChooseProps {
@@ -92,7 +92,7 @@ export function ChatVoiceChoose({ status, title, onChosen, onCancel }: ChatVoice
           />
           <span className={styles.logo}><HardDrive size={15} /></span>
           <span className={styles.optionText}>
-            <b>On this computer<span className={styles.pill} data-ready={status.models.some((model) => model.state === 'ready') || undefined}>no key</span></b>
+            <b>On this computer<span className={styles.pill} data-ready={chatVoiceDictationModels(status.models).some((model) => model.state === 'ready') || undefined}>no key</span></b>
             <span>Free and private. Downloads a model once.</span>
           </span>
         </label>

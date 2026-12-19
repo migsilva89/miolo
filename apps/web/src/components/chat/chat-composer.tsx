@@ -8,6 +8,7 @@ import { chatDraftTake, chatDraftWatch } from './chat-draft.utils';
 import { ChatSecret } from './chat-secret';
 import { chatSecretFind } from './chat-secret.utils';
 import { ChatVoice } from './chat-voice';
+import { ChatVoiceTalkRow } from './chat-voice-talk';
 import styles from './chat.module.css';
 import { chatImageFit, chatPlaceholder, chatSuggestions, chatTypedCommand } from './chat.utils';
 import type * as ChatTypes from '../../types/chat.types';
@@ -38,11 +39,12 @@ interface ChatComposerProps {
   onSend: (text: string, attachments: BotAttachmentUpload[]) => Promise<boolean>;
   onSecret: (secret: ChatTypes.ChatSecretSave) => Promise<boolean>;
   onStop: () => void;
+  talk: ChatTypes.ChatVoiceTalk;
 }
 
 export function ChatComposer(props: ChatComposerProps) {
   const { isBusy, isOff, isCompact = false, isCompacting = false, draftKey, ref, lastSent, mentions } = props;
-  const { onSend, onSecret, onStop, onCommand, context = null } = props;
+  const { onSend, onSecret, onStop, onCommand, context = null, talk } = props;
   const [draft, setDraft] = useState(() => localStorage.getItem(`${CHAT_DRAFT_PREFIX}${draftKey}`) ?? '');
 
   const keepDraft = (value: string) => {
@@ -291,114 +293,123 @@ export function ChatComposer(props: ChatComposerProps) {
           </div>
         ) : null}
         <div className={styles.composerRow}>
-          <Tooltip content="Attach files" side="top">
-            <label aria-label="Attach files" className={styles.attach}>
-              <Plus size={17} />
-              <input
-                multiple
-                disabled={isOff || attachments.length >= 4}
-                type="file"
-                onChange={(event) => {
-                  void attach(event.target.files);
-                  event.target.value = '';
-                }}
-              />
-            </label>
-          </Tooltip>
-          <textarea
-            aria-label="Message"
-            className={styles.field}
-            disabled={isOff || isCompacting}
-            enterKeyHint={enterKeyHint}
-            placeholder={chatPlaceholder(isOff, isCompacting)}
-            ref={field}
-            rows={1}
-            value={draft}
-            onChange={(event) => {
-              keepDraft(event.target.value);
-              fit();
-            }}
-            onDragOver={(event) => {
-              if (event.dataTransfer.types.includes('Files')) {
-                event.preventDefault();
-              }
-            }}
-            onDrop={(event) => {
-              if (event.dataTransfer.files.length === 0 || isOff) {
-                return;
-              }
-
-              event.preventDefault();
-              void attach(event.dataTransfer.files);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'ArrowUp' && !draft && lastSent) {
-                event.preventDefault();
-                keepDraft(lastSent);
-                requestAnimationFrame(fit);
-
-                return;
-              }
-
-              if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && suggestions[0]) {
-                event.preventDefault();
-                pick(suggestions[0]);
-
-                return;
-              }
-
-              if (event.key !== 'Enter' || event.shiftKey || isTouch) {
-                return;
-              }
-
-              event.preventDefault();
-              submit();
-            }}
-            onPaste={(event) => {
-              if (event.clipboardData.files.length === 0 || isOff) {
-                return;
-              }
-
-              event.preventDefault();
-              void attach(event.clipboardData.files);
-            }}
-          />
-          <ChatContext
-            context={context}
-            isDisabled={isBusy || isCompacting}
-            onCompact={() => onCommand?.('compact', '')}
-          />
-          <ChatVoice
-            field={field}
+          <ChatVoiceTalkRow
             isCompact={isCompact}
             isOff={isOff}
-            onDraft={(value) => {
-              keepDraft(value);
-              requestAnimationFrame(fit);
-            }}
-            onFailure={setFailure}
-          />
-          <Tooltip content={sendHint} side="top">
-            <button
-              aria-label={isStop ? 'Stop' : 'Send'}
-              className={styles.send}
-              data-busy={isStop || undefined}
-              disabled={!isStop && !canSend}
-              type={isStop ? 'button' : 'submit'}
-              onClick={isStop ? onStop : undefined}
-            >
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className={styles.sendIcon}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: isStop ? -8 : 0, scale: 0.6 }}
-                  initial={reduced ? false : { opacity: 0, scale: 0.6 }}
-                  key={isStop ? 'stop' : 'send'}
-                  transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
-                >{isStop ? <Square fill="currentColor" size={11} /> : <ArrowUp size={16} />}</motion.span>
-              </AnimatePresence>
-            </button>
-          </Tooltip>
+            isStop={isStop}
+            send={(
+              <Tooltip content={sendHint} side="top">
+                <button
+                  aria-label={isStop ? 'Stop' : 'Send'}
+                  className={styles.send}
+                  data-busy={isStop || undefined}
+                  disabled={!isStop && !canSend}
+                  type={isStop ? 'button' : 'submit'}
+                  onClick={isStop ? onStop : undefined}
+                >
+                  <AnimatePresence initial={false} mode="popLayout">
+                    <motion.span
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      className={styles.sendIcon}
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, y: isStop ? -8 : 0, scale: 0.6 }}
+                      initial={reduced ? false : { opacity: 0, scale: 0.6 }}
+                      key={isStop ? 'stop' : 'send'}
+                      transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+                    >{isStop ? <Square fill="currentColor" size={11} /> : <ArrowUp size={16} />}</motion.span>
+                  </AnimatePresence>
+                </button>
+              </Tooltip>
+            )}
+            talk={talk}
+          >
+            <Tooltip content="Attach files" side="top">
+              <label aria-label="Attach files" className={styles.attach}>
+                <Plus size={17} />
+                <input
+                  multiple
+                  disabled={isOff || attachments.length >= 4}
+                  type="file"
+                  onChange={(event) => {
+                    void attach(event.target.files);
+                    event.target.value = '';
+                  }}
+                />
+              </label>
+            </Tooltip>
+            <textarea
+              aria-label="Message"
+              className={styles.field}
+              disabled={isOff || isCompacting}
+              enterKeyHint={enterKeyHint}
+              placeholder={chatPlaceholder(isOff, isCompacting)}
+              ref={field}
+              rows={1}
+              value={draft}
+              onChange={(event) => {
+                keepDraft(event.target.value);
+                fit();
+              }}
+              onDragOver={(event) => {
+                if (event.dataTransfer.types.includes('Files')) {
+                  event.preventDefault();
+                }
+              }}
+              onDrop={(event) => {
+                if (event.dataTransfer.files.length === 0 || isOff) {
+                  return;
+                }
+
+                event.preventDefault();
+                void attach(event.dataTransfer.files);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowUp' && !draft && lastSent) {
+                  event.preventDefault();
+                  keepDraft(lastSent);
+                  requestAnimationFrame(fit);
+
+                  return;
+                }
+
+                if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey && suggestions[0]) {
+                  event.preventDefault();
+                  pick(suggestions[0]);
+
+                  return;
+                }
+
+                if (event.key !== 'Enter' || event.shiftKey || isTouch) {
+                  return;
+                }
+
+                event.preventDefault();
+                submit();
+              }}
+              onPaste={(event) => {
+                if (event.clipboardData.files.length === 0 || isOff) {
+                  return;
+                }
+
+                event.preventDefault();
+                void attach(event.clipboardData.files);
+              }}
+            />
+            <ChatContext
+              context={context}
+              isDisabled={isBusy || isCompacting}
+              onCompact={() => onCommand?.('compact', '')}
+            />
+            <ChatVoice
+              field={field}
+              isCompact={isCompact}
+              isOff={isOff}
+              onDraft={(value) => {
+                keepDraft(value);
+                requestAnimationFrame(fit);
+              }}
+              onFailure={setFailure}
+            />
+          </ChatVoiceTalkRow>
         </div>
       </form>
     </>

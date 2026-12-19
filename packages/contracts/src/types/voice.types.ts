@@ -6,6 +6,7 @@ export const VOICE_LOCAL_MODELS = [
   { id: 'parakeet-v3', name: 'Parakeet v3', bytes: 670_478_772, use: 'dictation' },
   { id: 'whisper-turbo', name: 'Whisper turbo', bytes: 1_311_742_559, use: 'dictation' },
   { id: 'supertonic', name: 'Supertonic 3', bytes: 145_295_768, use: 'speech' },
+  { id: 'silero-vad', name: 'Silero VAD', bytes: 643_854, use: 'turns' },
 ] as const;
 
 export const VOICE_SPEECH_PROVIDERS = ['google', 'openai', 'local'] as const;
@@ -39,7 +40,9 @@ export const voiceCloudProvider = z.enum(VOICE_CLOUD_PROVIDERS);
 
 export const voiceLanguage = z.enum(VOICE_LANGUAGE_IDS);
 
-export const voiceLocalModel = z.enum(['parakeet-v3', 'whisper-turbo', 'supertonic']);
+export const voiceLocalModel = z.enum(['parakeet-v3', 'whisper-turbo', 'supertonic', 'silero-vad']);
+
+export const voiceDictationModel = z.enum(['parakeet-v3', 'whisper-turbo']);
 
 export const voiceSpeech = z.object({
   provider: z.enum(VOICE_SPEECH_PROVIDERS),
@@ -48,7 +51,7 @@ export const voiceSpeech = z.object({
 
 export const voiceDictation = z.object({
   provider: z.enum([...VOICE_CLOUD_PROVIDERS, 'local']),
-  model: z.enum(['parakeet-v3', 'whisper-turbo']).optional(),
+  model: voiceDictationModel.optional(),
   language: voiceLanguage.default('auto'),
 }).refine((dictation) => dictation.provider !== 'local' || dictation.model !== undefined, { message: 'Choose a model.', path: ['model'] });
 
@@ -97,6 +100,37 @@ export const voiceTranscribeResult = z.object({
   text: z.string().nullable(),
   reason: z.string().nullable(),
 });
+
+export const VOICE_TALK = {
+  rate: 16_000,
+  frameBytesMax: 6400,
+} as const;
+
+export const voiceTalkTarget = z.object({ sessionId: z.uuid() });
+
+export const voiceTalkOpened = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('ready'), sessionId: z.uuid() }),
+  z.object({ kind: z.literal('preparing') }),
+  z.object({ kind: z.literal('failed'), reason: z.string() }),
+]);
+
+export const voiceTalkHearInput = voiceTalkTarget.extend({
+  seq: z.number().int().nonnegative(),
+  audio: z.string().min(1).max(Math.ceil(VOICE_TALK.frameBytesMax / 3) * 4).regex(/^[A-Za-z0-9+/]+={0,2}$/u),
+  playing: z.boolean(),
+});
+
+export const voiceTalkDone = z.void();
+
+export const voiceTalkMuteInput = voiceTalkTarget.extend({ muted: z.boolean() });
+
+export const voiceTalkEvent = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('speech-start') }),
+  z.object({ kind: z.literal('speech-end') }),
+  z.object({ kind: z.literal('turn'), text: z.string() }),
+  z.object({ kind: z.literal('failed'), reason: z.string() }),
+  z.object({ kind: z.literal('closed') }),
+]);
 
 export const voiceSpeakInput = z.object({
   text: z.string().trim().min(1).max(4000),
@@ -155,3 +189,13 @@ export type VoiceSpeakResult = z.infer<typeof voiceSpeakResult>;
 export type VoiceKeySaveInput = z.infer<typeof voiceKeySaveInput>;
 
 export type VoiceCheckResult = z.infer<typeof voiceCheckResult>;
+
+export type VoiceTalkTarget = z.infer<typeof voiceTalkTarget>;
+
+export type VoiceTalkOpened = z.infer<typeof voiceTalkOpened>;
+
+export type VoiceTalkHearInput = z.infer<typeof voiceTalkHearInput>;
+
+export type VoiceTalkMuteInput = z.infer<typeof voiceTalkMuteInput>;
+
+export type VoiceTalkEvent = z.infer<typeof voiceTalkEvent>;

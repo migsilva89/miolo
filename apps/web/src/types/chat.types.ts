@@ -113,3 +113,23 @@ export interface ChatThreadTabsChat {
   conversations: ContractsTypes.BotConversation[];
   open: (conversationId: number) => void;
 }
+
+export type ChatVoiceDictationState = ContractsTypes.VoiceModelState & { id: ContractsTypes.VoiceDictationModel };
+
+export type ChatVoiceTalkPhase = 'off' | 'preparing' | 'listening' | 'hearing' | 'thinking' | 'speaking' | 'failed';
+
+export interface ChatVoiceTalk {
+  phase: ChatVoiceTalkPhase;
+  reason: string | null;
+  progress: number | null;
+  level: number;
+  isMuted: boolean;
+  start: () => void;
+  end: () => void;
+  mute: (isMuted: boolean) => void;
+}
+
+export interface ChatVoiceTalkReply {
+  text: string;
+  isBusy: boolean;
+}

@@ -1,6 +1,7 @@
-import { VOICE_LANGUAGE_IDS } from '@miolo/contracts';
+import { VOICE_LANGUAGE_IDS, voiceDictationModel } from '@miolo/contracts';
 import { rpc } from '../../services/rpc/rpc.client';
-import type { VoiceCloudProvider, VoiceLanguage } from '@miolo/contracts';
+import type { ChatVoiceDictationState } from '../../types/chat.types';
+import type * as ContractsTypes from '@miolo/contracts';
 
 export const CHAT_VOICE_KEY_LINKS = {
   google: { label: 'Create a free key in Google AI Studio', url: 'https://aistudio.google.com/apikey' },
@@ -14,13 +15,13 @@ export const CHAT_VOICE_NOTES = {
   groq: 'Very fast Whisper. The audio goes to Groq.',
 } as const;
 
-export async function chatVoiceConnect(provider: VoiceCloudProvider, key: string): Promise<string | null> {
+export async function chatVoiceConnect(provider: ContractsTypes.VoiceCloudProvider, key: string): Promise<string | null> {
   const saved = await rpc.voice.saveKey({ provider, key });
 
   return saved.ok ? null : saved.reason ?? 'The key was not saved. Try again.';
 }
 
-export function chatVoiceLanguage(): VoiceLanguage {
+export function chatVoiceLanguage(): ContractsTypes.VoiceLanguage {
   const spoken = navigator.language;
 
   return VOICE_LANGUAGE_IDS.find((id) => id === spoken) ?? VOICE_LANGUAGE_IDS.find((id) => id === spoken.slice(0, 2)) ?? 'auto';
@@ -73,4 +74,8 @@ export function chatVoiceMegabytes(bytes: number): string {
 
 export function chatVoiceClock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function chatVoiceDictationModels(models: ContractsTypes.VoiceModelState[]): ChatVoiceDictationState[] {
+  return models.filter((model): model is ChatVoiceDictationState => voiceDictationModel.safeParse(model.id).success);
 }

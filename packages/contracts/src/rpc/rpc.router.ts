@@ -86,7 +86,7 @@ import { terminalChangeResult, terminalFrame, terminalList, terminalOpenInput, t
 import { todo, todoCreate, todoGroups, todoList, todoReorder, todoTarget, todoUpdate } from '../types/todo.types';
 import { trashChangeResult, trashList, trashTarget } from '../types/trash.types';
 import { usageInput, usageReport } from '../types/usage.types';
-import { voiceCheckResult, voiceDictation, voiceKeyInput, voiceKeySaveInput, voiceModelInput, voiceSpeakInput, voiceSpeakResult, voiceSpeech, voiceStatus, voiceTranscribeInput, voiceTranscribeResult } from '../types/voice.types';
+import { voiceCheckResult, voiceDictation, voiceKeyInput, voiceKeySaveInput, voiceModelInput, voiceSpeakInput, voiceSpeakResult, voiceSpeech, voiceStatus, voiceTalkDone, voiceTalkEvent, voiceTalkHearInput, voiceTalkMuteInput, voiceTalkOpened, voiceTalkTarget, voiceTranscribeInput, voiceTranscribeResult } from '../types/voice.types';
 import { webSearchInput, webSearchSaveResult, webSearchState } from '../types/web-search.types';
 import { welcomeChangeResult, welcomeState } from '../types/welcome.types';
 import { workflow, workflowAnswerInput, workflowChangeResult, workflowEventSources, workflowList, workflowRun, workflowRunInput, workflowRunList, workflowSaveInput, workflowState, workflowTarget, workflowTestSaveInput, workflowTestTarget } from '../types/workflow.types';
@@ -387,5 +387,12 @@ export const contract = {
     download: ocWrite.input(voiceModelInput).output(voiceStatus),
     remove: ocWrite.input(voiceModelInput).output(voiceStatus),
     transcribe: ocWrite.input(voiceTranscribeInput).output(voiceTranscribeResult),
+    talk: {
+      open: ocWrite.output(voiceTalkOpened),
+      hear: ocWrite.input(voiceTalkHearInput).output(voiceTalkDone),
+      mute: ocWrite.input(voiceTalkMuteInput).output(voiceTalkDone),
+      watch: ocFind.input(voiceTalkTarget).output(asyncIteratorObject(voiceTalkEvent)),
+      close: ocWrite.input(voiceTalkTarget).output(voiceTalkDone),
+    },
   },
 };
