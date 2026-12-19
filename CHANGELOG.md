@@ -2,6 +2,15 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.65
+
+- **Jump between spaces without going home.** Every space's title bar shows the other spaces' icons: click
+  one, or press ⌘1…9 (Ctrl+1…9 on Windows), and it opens where you left it. A "…" at the end holds the
+  ones that don't fit.
+- **⌃Tab, like the Mac's ⌘Tab.** Control+Tab shows every space, most recent first, and every bot, those
+  waiting for you first. A quick ⌃Tab goes back to the last space; hold Control and press Tab to walk on
+  into the bots, and let go to open. The mouse works too.
+
 ## 0.1.64
 
 - **Talk no longer answers itself.** On speakers, Miolo could hear its own reply, cut it short and answer it
