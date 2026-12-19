@@ -137,6 +137,14 @@ changed for Miolo:
 - `packages/core/src/types/module-process.types.ts`
 - `apps/web/src/components/module/module.utils.ts`
 
+Voice conversations take their turn detection from Paseo's voice mode: how Silero VAD confirms speech and
+ends a turn after a silence, and which filler words do not make a turn. Adapted from
+`packages/server/src/server/speech/providers/local/sherpa/silero-vad-session.ts` and
+`packages/server/src/server/session/voice/voice-turn-controller.ts` into:
+
+- `packages/agents/src/services/voice/voice-talk.utils.ts`
+- `packages/agents/src/services/voice/voice.constants.ts` (`VOICE_TALK_VAD`, `VOICE_TALK_TIMING`, `VOICE_TALK_FILLERS`)
+
 ```
 Copyright (c) 2025-present Mohamed Boudra
 

@@ -22,4 +22,17 @@ export const voice = {
   remove: authedRouter.voice.remove.handler(async ({ context, input }) => context.voice.actions.remove(input)),
   saveKey: authedRouter.voice.saveKey.handler(async ({ context, input }) => context.voice.actions.saveKey(input)),
   transcribe: authedRouter.voice.transcribe.handler(async ({ context, input }) => context.voice.actions.transcribe(input)),
+  talk: {
+    open: authedRouter.voice.talk.open.handler(async ({ context }) => context.voice.actions.talkOpen()),
+    hear: authedRouter.voice.talk.hear.handler(({ context, input }) => {
+      context.voice.actions.talkHear(input);
+    }),
+    mute: authedRouter.voice.talk.mute.handler(({ context, input }) => {
+      context.voice.actions.talkMute(input);
+    }),
+    watch: authedRouter.voice.talk.watch.handler(({ context, input, signal }) => context.voice.queries.talkWatch({ ...input, signal })),
+    close: authedRouter.voice.talk.close.handler(({ context, input }) => {
+      context.voice.actions.talkClose(input);
+    }),
+  },
 };

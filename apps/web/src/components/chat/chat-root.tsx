@@ -14,6 +14,7 @@ import { useChatSearch } from '../../hooks/use-chat-search';
 import { useChatSpeak } from '../../hooks/use-chat-speak';
 import { useChatTalkAway } from '../../hooks/use-chat-talk-away';
 import { useChatThreadTabs } from '../../hooks/use-chat-thread-tabs';
+import { useVoiceTalk } from '../../hooks/use-voice-talk';
 import { useWordReveal } from '../../hooks/use-word-reveal';
 import { ChatAsk } from './chat-ask';
 import backdrop from './chat-backdrop.module.css';
@@ -179,12 +180,24 @@ export function ChatRoot({
   const { revealed, isCaughtUp } = useWordReveal(target.text);
   const revealing = isCaughtUp ? null : target.finishedId;
 
+  const talk = useVoiceTalk({
+    scope: `${instanceId}/${bot.id}/${String(conversationId)}`,
+    chat,
+    voice: bot.voice.id,
+    send: async (text, hint) => {
+      toLatest();
+
+      return send(text, [], hint);
+    },
+  });
+
   const { stopReading } = useChatSpeak({
     bot,
     messages: all,
     isBusy,
     openedAt,
     isShown: limit === undefined,
+    isTalking: talk.phase !== 'off',
   });
 
   return (
@@ -367,6 +380,7 @@ export function ChatRoot({
             lastSent={chatLastSent(chat)}
             mentions={mentions}
             ref={composer}
+            talk={talk}
             onCommand={(name, note) => void command(name, note)}
             onSecret={saveSecret}
             onSend={async (text, attachments) => {

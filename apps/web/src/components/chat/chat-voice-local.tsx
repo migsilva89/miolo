@@ -2,7 +2,7 @@ import { Button } from '@miolo/ui';
 import { useEffect, useRef, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import styles from './chat-voice.module.css';
-import { chatVoiceMegabytes } from './chat-voice.utils';
+import { chatVoiceDictationModels, chatVoiceMegabytes } from './chat-voice.utils';
 import type * as ContractsTypes from '@miolo/contracts';
 
 const CHAT_VOICE_LOCAL_POLL_MS = 1000;
@@ -21,7 +21,7 @@ interface ChatVoiceLocalProps {
 
 export function ChatVoiceLocal({ status, language, onChosen, onCancel }: ChatVoiceLocalProps) {
   const [live, setLive] = useState(status);
-  const models = live.models.filter((model): model is ContractsTypes.VoiceModelState & { id: ContractsTypes.VoiceDictationModel } => model.id !== 'supertonic');
+  const models = chatVoiceDictationModels(live.models);
   const ready = models.find((model) => model.state === 'ready');
   const [picked, setPicked] = useState<ContractsTypes.VoiceDictationModel>(status.settings.dictation?.model ?? ready?.id ?? 'parakeet-v3');
   const [isWaiting, setIsWaiting] = useState(false);

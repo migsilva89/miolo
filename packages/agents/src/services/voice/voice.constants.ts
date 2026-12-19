@@ -67,6 +67,8 @@ const VOICE_WHISPER_URL = 'https://huggingface.co/csukuangfj/sherpa-onnx-whisper
 
 const VOICE_SUPERTONIC_URL = 'https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4';
 
+const VOICE_SILERO_URL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models';
+
 export const VOICE_GEMINI_SPEECH = 'gemini-3.8-flash-tts';
 
 export const VOICE_OPENAI_SPEECH = 'gpt-4o-mini-tts';
@@ -107,4 +109,26 @@ export const VOICE_LOCAL_FILES = {
     { name: 'voice.bin', url: `${VOICE_SUPERTONIC_URL}/voice.bin`, bytes: 517_168, sha256: '67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8' },
     { name: 'tts.json', url: `${VOICE_SUPERTONIC_URL}/tts.json`, bytes: 8_253, sha256: '42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09' },
   ],
+  'silero-vad': [
+    { name: 'silero_vad.onnx', url: `${VOICE_SILERO_URL}/silero_vad.onnx`, bytes: 643_854, sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6' },
+  ],
 } as const;
+
+export const VOICE_TALK_VAD = {
+  threshold: 0.5,
+  minSilence: 0.2,
+  minSpeech: 0.1,
+  window: 512,
+  bufferS: 60,
+} as const;
+
+export const VOICE_TALK_TIMING = {
+  startMs: 250,
+  cutInMs: 800,
+  silenceMs: 1000,
+  prerollMs: 1000,
+  turnMaxMs: 60_000,
+  idleMs: 30_000,
+} as const;
+
+export const VOICE_TALK_FILLERS = new Set(['uh', 'uhm', 'um', 'umm', 'hm', 'hmm', 'mm', 'mhm', 'ah', 'eh', 'er', 'oh', 'ã', 'ãh', 'hã', 'éh', 'hum']);

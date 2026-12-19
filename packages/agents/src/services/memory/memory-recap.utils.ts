@@ -1,4 +1,5 @@
 import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
+import { botAttachmentMessage } from '@miolo/contracts';
 import { randomUUID } from 'node:crypto';
 import { match, P } from 'ts-pattern';
 import { memoryRecapReply } from '../../types/memory.types';
@@ -99,11 +100,21 @@ async function memoryRecapPropose(
   const wantsSkills = target.skillLearning !== 'off';
   const nothing: MemoryTypes.MemoryRecapProposal = { status: 'nothing', conversationId: open.conversation.id, latest, ops: [], changes: [], skill: null };
 
-  const chat = said.slice(-MEMORY_RECAP_WINDOW).flatMap((entry) => (entry.model ?? []).flatMap((message) => {
-    const text = message.role === 'user' || message.role === 'assistant' ? memoryRecapText(message).trim() : '';
+  const chat = said.slice(-MEMORY_RECAP_WINDOW).flatMap((entry) => {
+    const own = entry.kind === ATTACHMENT_ENTRY ? botAttachmentMessage.safeParse(entry.data) : null;
 
-    return text ? [`${message.role === 'user' ? 'Owner' : 'Bot'}: ${memoryRedact(text, secrets)}`] : [];
-  })).join('\n\n');
+    if (own?.success) {
+      const text = own.data.text.trim();
+
+      return text ? [`Owner: ${memoryRedact(text, secrets)}`] : [];
+    }
+
+    return (entry.model ?? []).flatMap((message) => {
+      const text = message.role === 'user' || message.role === 'assistant' ? memoryRecapText(message).trim() : '';
+
+      return text ? [`${message.role === 'user' ? 'Owner' : 'Bot'}: ${memoryRedact(text, secrets)}`] : [];
+    });
+  }).join('\n\n');
 
   const steps = wantsSkills ? memoryRecapSteps(entries.slice(-MEMORY_RECAP_WINDOW * 2), secrets) : '';
 
