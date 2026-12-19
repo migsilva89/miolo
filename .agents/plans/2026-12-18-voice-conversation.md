@@ -5,12 +5,20 @@ Status: in progress · 2026-12-19
 ## TLDR
 
 A **Talk** button in a bot's chat turns the chat into a spoken conversation: Miolo listens, sends what you
-said when you stop talking, reads the bot's reply aloud as it is written, and listens again. Speaking while
-the bot talks stops the reading. It is the same bot, with its memory and tools; nothing new to set up beyond the
+said when you stop talking, reads the bot's reply aloud as it is written, and listens again. Space or the
+Stop reading button stops the reading. It is the same bot, with its memory and tools; nothing new to set up beyond the
 voice choices Settings → Voice already holds. It runs on this computer at no extra cost when the local
 models are chosen.
 
 ## Decisions
+
+Changed with the owner on 2026-12-19, after the first real use of 0.1.63: **Talk no longer listens while
+Miolo reads.** On speakers, the reply leaked back into the microphone, cut the reading and came back as a
+turn the owner never said; the word-match echo guard missed it because dictation was set to English and wrote
+the Portuguese reply as other English words ("How do you do?"), so the bot answered itself in a loop. Now the
+service ignores the microphone while Miolo reads and for half a second after (`echoTailMs`), in any language.
+To cut in, the owner presses Space or the Stop reading button on the Talk bar; that stops the reading, never
+the bot. Speaking over the reading no longer stops it.
 
 Made with the owner on 2026-12-18:
 

@@ -124,7 +124,7 @@ export const VOICE_TALK_VAD = {
 
 export const VOICE_TALK_TIMING = {
   startMs: 250,
-  cutInMs: 800,
+  echoTailMs: 500,
   silenceMs: 1000,
   prerollMs: 1000,
   turnMaxMs: 60_000,
