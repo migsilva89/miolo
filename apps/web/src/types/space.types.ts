@@ -2,7 +2,7 @@ import { artifactBoard } from '@miolo/contracts';
 import { z } from 'zod';
 import type { ChatTraceRange } from './chat.types';
 import type * as ContractsTypes from '@miolo/contracts';
-import type { ViewBoardProps } from '@miolo/module-kit';
+import type { ViewBoardProps, ViewRunResult } from '@miolo/module-kit';
 
 export type SpacePane = 'board' | 'web' | 'artifacts' | 'whiteboards' | 'media' | 'file' | 'bot' | 'spaces' | 'space';
 
@@ -84,7 +84,20 @@ export interface SpaceLooking {
 
 export type SpaceViewSet = (view: SpaceView) => void;
 
+export interface SpaceBoardPending {
+  expect: ContractsTypes.CardChange[];
+  x: number;
+  y: number;
+  at: number | null;
+}
+
+export type SpaceBoardInput = Record<string, string | number | boolean>;
+
 export interface SpaceBoardRunner {
   run: ViewBoardProps['run'];
   work: ViewBoardProps['run'] | null;
+  pending: SpaceBoardPending[];
+  calls: Map<string, Promise<ViewRunResult>>;
+  listeners: Set<() => void>;
+  subscribe: (listener: () => void) => () => void;
 }

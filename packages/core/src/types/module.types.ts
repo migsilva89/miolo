@@ -250,12 +250,17 @@ export const moduleServiceHosts = new Map<string, object>([
 ]);
 
 export const moduleToolOutput = z.union([
-  z.string().transform((text) => ({ text, result: null })),
+  z.string().transform((text) => ({ text, result: null, changes: [] })),
   z.object({
     kind: z.string(),
     data: z.json(),
     text: z.string().optional(),
-  }).transform((result) => ({ text: result.text ?? JSON.stringify(result.data), result })),
+    changes: contracts.cardChanges.default([]),
+  }).transform(({ kind, data, text, changes }) => ({ text: text ?? JSON.stringify(data), result: { kind, data }, changes })),
+  z.object({
+    text: z.string(),
+    changes: contracts.cardChanges,
+  }).transform(({ text, changes }) => ({ text, result: null, changes })),
 ]);
 
 export const moduleGitSources = z.partialRecord(z.string(), z.object({

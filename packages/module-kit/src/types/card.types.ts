@@ -1,1 +1,1 @@
-export type { CardLevel, CardState } from '@miolo/contracts';
+export type { CardChange, CardLevel, CardState } from '@miolo/contracts';

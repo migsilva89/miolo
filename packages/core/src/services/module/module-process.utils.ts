@@ -2,6 +2,7 @@ import { Errors } from '@miolo/errors';
 import { randomUUID } from 'node:crypto';
 import { moduleProcessAccount, moduleProcessAsk, moduleProcessChoices, moduleProcessContext, moduleProcessEventCheck, moduleProcessFound, moduleProcessJsonRecord, moduleProcessJsonValue, moduleProcessMessage, moduleProcessNotes, moduleProcessPoll, moduleProcessSignInStart, moduleProcessState, moduleProcessText, moduleProcessZod } from '../../types/module-process.types';
 import { moduleDefinition, moduleParts, moduleSettingsJson } from '../../types/module.types';
+import { ModuleToolLate } from './module-tool-late.utils';
 import { MODULE_CALL_MS, MODULE_LOG_LINES, MODULE_PING_MS, MODULE_START_MS, MODULE_TOOL_MS } from './module.constants';
 import type * as ModuleProcessTypes from '../../types/module-process.types';
 import type * as ModuleTypes from '../../types/module.types';
@@ -168,16 +169,22 @@ export async function moduleProcessStart(params: ModuleTypes.ModuleProcessParams
 
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const late = new Promise<z.core.util.JSONType | undefined>((resolve) => {
+    const late = new Promise<never>((_resolve, fail) => {
       timer = setTimeout(() => {
         if (isTool) {
-          if (isChange) {
-            pending.set(requestId, { resolve: () => onToolLate(invoke.context.instanceId), reject: () => onToolLate(invoke.context.instanceId) });
-          } else {
-            pending.delete(requestId);
-          }
+          const settled = new Promise<number>((done) => {
+            const moduleProcessLateEnd = () => {
+              done(Date.now());
 
-          resolve(`${invoke.name ?? 'the tool'} gave no answer in ${ms / 1000} seconds; it may still finish, so check before running it again`);
+              if (isChange) {
+                onToolLate(invoke.context.instanceId);
+              }
+            };
+
+            pending.set(requestId, { resolve: moduleProcessLateEnd, reject: moduleProcessLateEnd });
+          });
+
+          fail(new ModuleToolLate(invoke.name ?? 'the tool', settled));
 
           return;
         }

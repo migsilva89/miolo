@@ -19,6 +19,30 @@ export interface CardServiceDeps {
   dataAt: Map<string, number>;
   changedAt: Map<string, number>;
   freshNext: Set<string>;
+  runs: Set<string>;
+  late: Map<string, CardLate[]>;
+  kept: Map<string, CardKept[]>;
+}
+
+export interface CardKept {
+  at: number;
+  changes: ContractsTypes.CardChange[];
+}
+
+export interface CardKeptRead {
+  data: ContractsTypes.CardData;
+  since: number;
+  isFresh: boolean;
+}
+
+export interface CardChangedParams extends CardTargetParams {
+  changes: ContractsTypes.CardChange[];
+  at: number;
+}
+
+export interface CardLate {
+  at: number;
+  end: number | null;
 }
 
 export interface CardReads {
@@ -30,6 +54,7 @@ export type CardServiceSources = Pick<CardServiceDeps, 'running' | 'problems' | 
 
 export interface CardCopy {
   at: number;
+  since: number;
   data: ContractsTypes.CardData;
   failure: Error | null;
 }

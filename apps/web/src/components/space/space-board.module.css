@@ -7,3 +7,9 @@
 .links { display: contents; }
 .linkMenu { position: fixed; z-index: 50; width: 0; height: 0; }
 .linkAnchor { display: block; width: 0; height: 0; }
+.mark {
+  position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 16px)); padding: 6px 10px; pointer-events: none;
+  border: 1px solid var(--white-a100); border-radius: var(--radius-pill); background: var(--c-1f1a15); box-shadow: 0 16px 40px -12px var(--black-a700);
+  color: var(--foreground); font-size: var(--text-sm); line-height: 1.4;
+}
+.failure { border-color: color-mix(in oklab, var(--danger) 45%, transparent); border-radius: 14px; color: var(--danger); }

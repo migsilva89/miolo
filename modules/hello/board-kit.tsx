@@ -6,7 +6,7 @@ import { HELLO_GUIDE } from './hello.constants';
 import { helloAgo } from './hello.utils';
 import type { HELLO_ROUTINES } from './hello.constants';
 import type * as HelloSchemas from './hello.schemas';
-import type { ViewBoardProps } from '@miolo/module-kit';
+import type { CardChange, ViewBoardProps } from '@miolo/module-kit';
 import type { ReactNode } from 'react';
 import type { z } from 'zod';
 
@@ -59,11 +59,12 @@ export function BoardBot({ bot, data, now, isAsking }: {
   );
 }
 
-export function BoardWaiting({ bot, text, tool, input = {}, question, ask, run, children }: {
+export function BoardWaiting({ bot, text, tool, input = {}, expect, question, ask, run, children }: {
   bot: (typeof HELLO_ROUTINES)[keyof typeof HELLO_ROUTINES];
   text: string;
   tool: string;
   input?: Record<string, string>;
+  expect?: CardChange[];
   question: string;
   ask: ViewBoardProps['ask'];
   run: ViewBoardProps['run'];
@@ -75,7 +76,7 @@ export function BoardWaiting({ bot, text, tool, input = {}, question, ask, run, 
   const act = async () => {
     setIsBusy(true);
     setFailure(null);
-    const result = await run(tool, input);
+    const result = await run(tool, input, { expect });
 
     setFailure(result.status === 'failed' ? result.reason : null);
     setIsBusy(false);

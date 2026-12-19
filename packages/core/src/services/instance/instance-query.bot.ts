@@ -1,5 +1,6 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { instanceSpaceRefreshInput } from '../../types/instance.types';
+import { ModuleToolLate } from '../module/module-tool-late.utils';
 import { moduleToolText } from '../module/module.utils';
 import { INSTANCE_REFRESH_TOOL } from './instance.constants';
 import { instanceBotDir, instanceBotFind, instanceRunningOf } from './instance.utils';
@@ -119,13 +120,25 @@ export function instanceQueryBot(deps: InstanceTypes.InstanceServiceDeps, params
             return `Refused: ${prefix}${tool.name} was reloaded and now changes data, so it needs a fresh permission check; call it again on your next turn.`;
           }
 
-          const text = moduleToolText(current.module.definition.id, await live.run(live.input.parse(args), current.context));
+          const instanceToolDone = async () => {
+            try {
+              return moduleToolText(current.module.definition.id, await live.run(live.input.parse(args), current.context));
+            } catch (error) {
+              if (error instanceof ModuleToolLate) {
+                return { text: error.message, changes: [] };
+              }
+
+              throw error;
+            }
+          };
+
+          const done = await instanceToolDone();
 
           if (isChange) {
-            deps.onWrote(current.context.instanceId);
+            deps.onWrote(current.context.instanceId, done.changes);
           }
 
-          return text;
+          return done.text;
         },
       };
     });

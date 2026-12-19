@@ -1,4 +1,4 @@
-import { brainTone, cardState } from '@miolo/contracts';
+import { brainTone, cardChanges, cardState } from '@miolo/contracts';
 import { z } from 'zod';
 
 const MODULE_PROCESS_CALLS = ['state', 'data', 'notes', 'choices', 'signin.found', 'signin.account', 'signin.start', 'signin.poll', 'tool', 'ask', 'events.check'] as const;
@@ -103,11 +103,19 @@ export const moduleProcessEventCheck = z.object({
   })),
 });
 
-export const moduleProcessText = z.union([z.string(), z.object({
-  kind: z.string(),
-  data: z.json(),
-  text: z.string().optional(),
-})]);
+export const moduleProcessText = z.union([
+  z.string(),
+  z.object({
+    kind: z.string(),
+    data: z.json(),
+    text: z.string().optional(),
+    changes: cardChanges.optional(),
+  }),
+  z.object({
+    text: z.string(),
+    changes: cardChanges,
+  }),
+]);
 
 export const moduleProcessJsonValue = z.json();
 

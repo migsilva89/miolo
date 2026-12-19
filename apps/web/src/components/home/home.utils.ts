@@ -21,6 +21,7 @@ export const HOME_LOOSE: ContractsTypes.InstanceSummary = {
   label: 'Bots without a space',
   enabled: true,
   parts: [],
+  writes: [],
   state: { level: 'calm', reason: '' },
   place: null,
   peek: null,
