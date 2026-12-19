@@ -1,5 +1,6 @@
 import { workflowActionAnswer } from './workflow-action.answer';
 import { workflowActionEvals } from './workflow-action.evals';
+import { workflowActionRelease } from './workflow-action.release';
 import { workflowActionRun } from './workflow-action.run';
 import { workflowActionSave } from './workflow-action.save';
 import { workflowActionStart } from './workflow-action.start';
@@ -33,7 +34,9 @@ export function makeWorkflowService(params: WorkflowTypes.WorkflowServiceParams)
       },
       run: (input: ContractsTypes.WorkflowRunInput) => workflowActionRun(deps, { ...input, trigger: 'manual' }).run,
       runEvent: (workflowId: string, event: string) => {
-        if (workflowNotReady(workflowFind(deps, workflowId)) !== null) {
+        const workflow = workflowFind(deps, workflowId);
+
+        if (!workflow.isEnabled || workflowNotReady(workflow) !== null) {
           return;
         }
 
@@ -44,6 +47,7 @@ export function makeWorkflowService(params: WorkflowTypes.WorkflowServiceParams)
           event,
         });
       },
+      release: () => workflowActionRelease(deps),
       testSave: (input: ContractsTypes.WorkflowTestSaveInput) => workflowActionTestSave(deps, input),
       testRemove: ({ workflowId, testId }: ContractsTypes.WorkflowTestTarget) => {
         const workflow = workflowFind(deps, workflowId);

@@ -23,7 +23,14 @@ export const instances = {
   remove: authedRouter.instances.remove.handler(async ({ context, input }) => {
     context.terminals.actions.closeSpace(input.instanceId);
     await context.bots.actions.close(input);
-    await context.instances.actions.remove({ ...input, by: instanceTrashScreen(context.reqHeaders) });
+
+    try {
+      await context.instances.actions.remove({ ...input, by: instanceTrashScreen(context.reqHeaders) });
+    } finally {
+      // SAFETY: the space leaves the config before its slower trash move, so its workflows are let go even if that fails.
+      context.workflows.actions.release();
+    }
+
     void context.cards.actions.refresh();
   }),
   place: authedRouter.instances.place.handler(({ context, input }) => {

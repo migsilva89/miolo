@@ -21,5 +21,5 @@ export function serviceBotFind(deps: ServiceToolsParams, params: ServiceBotFind)
 
   const coreTools = [...brain.queries.tools(target), ...artifactTools, ...mediaTools, ...bookmarkTools, ...terminalTools, ...moduleTools, ...noteTools];
 
-  return { ...target, tools: [...target.tools, ...coreTools, ...later.workflowTools()] };
+  return { ...target, tools: [...target.tools, ...coreTools, ...later.workflowTools(target.instanceId)] };
 }

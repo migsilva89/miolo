@@ -8,6 +8,10 @@ import type * as ContractsTypes from '@miolo/contracts';
 export function workflowActionSave(deps: WorkflowTypes.WorkflowServiceDeps, { id, ...fields }: ContractsTypes.WorkflowSaveInput): ContractsTypes.Workflow {
   workflowCheck(fields);
 
+  if (fields.instanceId !== null && !deps.spaceIds().includes(fields.instanceId)) {
+    throw new Errors.VALIDATION_ERROR({ fields: { instanceId: { message: 'That space is not there any more: pick another one, or no space.' } } });
+  }
+
   const all = workflowReadAll(deps);
   const now = Date.now();
   const existing = id === null ? undefined : all.find((each) => each.id === id);

@@ -15,6 +15,7 @@ import frame from '../dialog/dialog-frame.module.css';
 import { FileView } from '../file/file-view';
 import { fileLinkOf } from '../file/file.utils';
 import { TerminalStrip } from '../terminal/terminal-strip';
+import { WorkflowPanel } from '../workflow/workflow-panel';
 import { SpaceBar } from './space-bar';
 import { SpaceBoard } from './space-board';
 import { SpaceBotPane } from './space-bot-pane';
@@ -26,7 +27,7 @@ import { SpaceSettings } from './space-settings';
 import { SpaceSpaces } from './space-spaces';
 import { SpaceSplit } from './space-split';
 import styles from './space-window.module.css';
-import { spaceAskOther, spaceChatSpaces, spaceTabClose, spaceTabOf, spaceTabOpen, spaceTabPane, spaceTabsOpen, spaceWindowBots, spaceWindowKind, spaceWindowPaneClose } from './space.utils';
+import { spaceAskOther, spaceAskOwn, spaceChatSpaces, spaceTabClose, spaceTabOf, spaceTabOpen, spaceTabPane, spaceTabsOpen, spaceWindowBots, spaceWindowKind, spaceWindowPaneClose } from './space.utils';
 import type { SpacePane, SpaceTab, SpaceView } from '../../types/space.types';
 import type { InstanceSummary } from '@miolo/contracts';
 import type { ViewAskOptions } from '@miolo/module-kit';
@@ -102,22 +103,8 @@ export function SpaceWindow({ instance, instances, view, onView, onChanged }: Sp
     />
   ) : null);
 
-  const askOwn = (text: string) => {
-    if (!bot) {
-      openPane('bot', { botPane: 'new' });
-
-      return;
-    }
-
-    void rpc.bots.send({
-      instanceId: space.id,
-      botId: bot.id,
-      text,
-    }).catch(() => undefined);
-    set({ botId: bot.id, isChatHidden: false });
-  };
-
-  const askBot = (text: string, options?: ViewAskOptions) => spaceAskOther(instances, text, options, onView) || askOwn(text);
+  const askBot = (text: string, options?: ViewAskOptions) => spaceAskOther(instances, text, options, onView)
+    || spaceAskOwn({ instanceId: space.id, botId: bot?.id ?? null }, text, set, () => openPane('bot', { botPane: 'new' }));
 
   const openLink = (url: string) => {
     const fileUrl = fileLinkOf(url);
@@ -190,6 +177,17 @@ export function SpaceWindow({ instance, instances, view, onView, onChanged }: Sp
           key={`${space.id}/whiteboards`}
           onArtifact={(artifactId) => set({ artifactId })}
           onLink={openLink}
+        />
+      );
+    }
+
+    if (pane === 'workflows') {
+      return (
+        <WorkflowPanel
+          controls={maximize(false)}
+          instanceId={space.id}
+          instances={instances}
+          key={`${space.id}/workflows`}
         />
       );
     }

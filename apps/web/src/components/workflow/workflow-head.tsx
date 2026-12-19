@@ -12,11 +12,12 @@ interface WorkflowHeadListProps {
   list: ContractsTypes.WorkflowSummary[];
   selectedId: string | null;
   now: number;
+  spaces: Map<string, string>;
   onOpen: (workflowId: string) => void;
   onCreate: () => void;
 }
 
-export function WorkflowHeadList({ list, selectedId, now, onOpen, onCreate }: WorkflowHeadListProps) {
+export function WorkflowHeadList({ list, selectedId, now, spaces, onOpen, onCreate }: WorkflowHeadListProps) {
   return (
     <div
       aria-label="Workflows"
@@ -34,6 +35,7 @@ export function WorkflowHeadList({ list, selectedId, now, onOpen, onCreate }: Wo
           onClick={() => onOpen(each.id)}
         >
           <strong>{each.name}</strong>
+          <span>{(each.instanceId === null ? null : spaces.get(each.instanceId)) ?? 'No space'}</span>
           <span>
             {[
               each.isEnabled ? null : 'Off',
@@ -52,13 +54,51 @@ export function WorkflowHeadList({ list, selectedId, now, onOpen, onCreate }: Wo
   );
 }
 
+interface WorkflowHeadPickerProps {
+  list: ContractsTypes.WorkflowSummary[];
+  selectedId: string | null;
+  controls: React.ReactNode;
+  onOpen: (workflowId: string) => void;
+  onCreate: () => void;
+}
+
+export function WorkflowHeadPicker({ list, selectedId, controls, onOpen, onCreate }: WorkflowHeadPickerProps) {
+  return (
+    <div className={styles.picker}>
+      <select
+        aria-label="Workflow"
+        className={styles.select}
+        value={selectedId ?? ''}
+        onChange={(event) => onOpen(event.target.value)}
+      >
+        {selectedId === null ? <option disabled value="">Pick a workflow</option> : null}
+        {list.map((each) => (
+          <option
+            key={each.id}
+            value={each.id}
+          >{each.isEnabled ? each.name : `${each.name} · Off`}</option>
+        ))}
+      </select>
+      <button
+        className={styles.button}
+        type="button"
+        onClick={onCreate}
+      ><Plus size={12} />New workflow</button>
+      <span className={styles.grow} />
+      {controls}
+    </div>
+  );
+}
+
 interface WorkflowHeadProps {
   draft: ContractsTypes.Workflow;
   runs: ContractsTypes.WorkflowRun[];
   shownRun: ContractsTypes.WorkflowRun | null;
   isRunning: boolean;
   now: number;
+  spaces: Map<string, string>;
   onChange: (next: ContractsTypes.Workflow) => void;
+  onMove: (instanceId: string | null) => void;
   onShowRun: (runId: string) => void;
   onRemove: () => void;
   onRun: () => void;
@@ -68,7 +108,7 @@ interface WorkflowHeadProps {
 }
 
 export function WorkflowHead(props: WorkflowHeadProps) {
-  const { draft, runs, shownRun, isRunning, now, onChange, onShowRun, onRemove, onRun, onSaved, onEvals, controls } = props;
+  const { draft, runs, shownRun, isRunning, now, spaces, onChange, onMove, onShowRun, onRemove, onRun, onSaved, onEvals, controls } = props;
   const trigger = draft.nodes.find((node) => node.kind === 'trigger');
 
   let when = 'Runs when you press Run';
@@ -95,6 +135,21 @@ export function WorkflowHead(props: WorkflowHeadProps) {
         />
         On
       </label>
+      <select
+        aria-label="Space"
+        className={styles.select}
+        value={draft.instanceId ?? ''}
+        onChange={(event) => onMove(event.target.value || null)}
+      >
+        <option value="">No space</option>
+        {draft.instanceId !== null && !spaces.has(draft.instanceId) ? <option value={draft.instanceId}>A removed space</option> : null}
+        {[...spaces].map(([id, label]) => (
+          <option
+            key={id}
+            value={id}
+          >{label}</option>
+        ))}
+      </select>
       <span className={styles.status}>{when}</span>
       <span className={styles.grow} />
       {runs.length > 0 ? (

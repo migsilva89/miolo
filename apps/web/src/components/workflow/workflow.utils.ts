@@ -1,3 +1,4 @@
+import { BOT_NO_SPACE } from '@miolo/contracts';
 import type { WorkflowSchedulePick } from '../../types/workflow.types';
 import type * as ContractsTypes from '@miolo/contracts';
 
@@ -79,11 +80,12 @@ export function workflowNewNode(kind: Exclude<ContractsTypes.WorkflowNodeKind, '
   };
 }
 
-export function workflowBlank(name: string): ContractsTypes.WorkflowSaveInput {
+export function workflowBlank(name: string, instanceId: string | null): ContractsTypes.WorkflowSaveInput {
   return {
     id: null,
     name,
     isEnabled: true,
+    instanceId,
     nodes: [{
       id: 'trigger',
       kind: 'trigger',
@@ -103,6 +105,10 @@ export function workflowBots(instances: ContractsTypes.InstanceSummary[]) {
     bot,
     space: instance.label,
   })));
+}
+
+export function workflowSpaces(instances: ContractsTypes.InstanceSummary[]): Map<string, string> {
+  return new Map(instances.filter((instance) => instance.id !== BOT_NO_SPACE).map((instance) => [instance.id, instance.label]));
 }
 
 export function workflowWhen(at: number, now: number): string {

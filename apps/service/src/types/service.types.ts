@@ -1,6 +1,6 @@
 import { trashBy } from '@miolo/contracts';
 import { z } from 'zod';
-import type { BotTool, makeBotService } from '@miolo/agents';
+import type { BotTool, makeBotService, ModelService } from '@miolo/agents';
 import type { InstanceSummary } from '@miolo/contracts';
 import type * as CoreTypes from '@miolo/core';
 
@@ -97,6 +97,14 @@ export interface ServicePushParams {
 
 export type ServiceBotFind = Parameters<ReturnType<typeof CoreTypes.makeInstanceService>['queries']['bot']>[0];
 
+export interface ServiceWorkflowsParams {
+  dataDir: string;
+  instances: ReturnType<typeof CoreTypes.makeInstanceService>;
+  bots: ReturnType<typeof makeBotService>;
+  models: ModelService;
+  toolDeps: ServiceToolsParams;
+}
+
 export interface ServiceToolsParams {
   instances: ReturnType<typeof CoreTypes.makeInstanceService>;
   artifacts: ReturnType<typeof CoreTypes.makeArtifactService>;
@@ -110,7 +118,7 @@ export interface ServiceToolsParams {
 }
 
 export interface ServiceLater {
-  workflowTools: () => BotTool[];
+  workflowTools: (instanceId: string) => BotTool[];
 }
 
 export interface ServiceReviveParams {

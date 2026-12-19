@@ -2,14 +2,16 @@ import { workflowToolCreateInput, workflowToolListInput, workflowToolUpdateInput
 import { workflowActionSave } from './workflow-action.save';
 import { workflowQueryList } from './workflow-query.list';
 import { workflowToolMake, workflowToolNodes, workflowToolSay, workflowToolSummary, workflowToolTriggerNode, workflowToolTriggerOf } from './workflow-tool.utils';
-import { workflowFind } from './workflow.utils';
+import { workflowFind, workflowOwner } from './workflow.utils';
 import type * as WorkflowTypes from '../../types/workflow.types';
 import type { BotTool } from '@miolo/agents';
 
-export function workflowQueryTools(deps: WorkflowTypes.WorkflowServiceDeps, { sources }: WorkflowTypes.WorkflowToolsParams): BotTool[] {
+export function workflowQueryTools(deps: WorkflowTypes.WorkflowServiceDeps, { instanceId, sources }: WorkflowTypes.WorkflowToolsParams): BotTool[] {
+  const owner = workflowOwner(instanceId);
+
   const list = workflowToolMake({
     name: 'workflow_list',
-    description: 'List Miolo\'s workflows (a trigger, then boxes that run in order: bots, conditions, the owner\'s approval, an end) and the events each space can start one with.',
+    description: 'List Miolo\'s workflows (a trigger, then boxes that run in order: bots, conditions, the owner\'s approval, an end), the space each lives in (spaceId, null for none) and the events each space can start one with.',
     input: workflowToolListInput,
     ask: null,
     run: () => JSON.stringify({
@@ -29,10 +31,13 @@ export function workflowQueryTools(deps: WorkflowTypes.WorkflowServiceDeps, { so
         id: null,
         name,
         isEnabled: true,
+        instanceId: owner,
         ...workflowToolNodes(trigger, steps),
       });
 
-      return `Created "${saved.name}" (${saved.id}). The owner can see and change it in Workflows, at the top of the home screen.`;
+      const where = owner === null ? 'in Workflows, at the top of the home screen' : 'in this space\'s Workflows tab, and in Workflows at the top of the home screen';
+
+      return `Created "${saved.name}" (${saved.id}). The owner can see and change it ${where}.`;
     },
   });
 
@@ -60,6 +65,7 @@ export function workflowQueryTools(deps: WorkflowTypes.WorkflowServiceDeps, { so
         id: current.id,
         name: name ?? current.name,
         isEnabled: isEnabled ?? current.isEnabled,
+        instanceId: current.instanceId,
         nodes,
         edges: rebuilt?.edges ?? current.edges,
       });
