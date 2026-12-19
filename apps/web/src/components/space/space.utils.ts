@@ -1,6 +1,6 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { rpc } from '../../services/rpc/rpc.client';
-import { SPACE_TABS, spaceLast } from '../../types/space.types';
+import { SPACE_TABS, spaceLast, spaceRecent } from '../../types/space.types';
 import type { ChatSpaces } from '../../types/chat.types';
 import type * as SpaceTypes from '../../types/space.types';
 import type { BotTarget, InstanceSummary } from '@miolo/contracts';
@@ -103,6 +103,10 @@ export function spaceAskOwn({ instanceId, botId }: Omit<BotTarget, 'botId'> & { 
 }
 
 export function spaceLastSave(view: SpaceTypes.SpaceView) {
+  if (view.instanceId !== BOT_NO_SPACE) {
+    spaceRecentSave(view.instanceId);
+  }
+
   const kept = ['board', 'web', 'artifacts', 'whiteboards', 'workflows', 'media'] as const;
   const pane = kept.find((each) => each === view.pane) ?? null;
 
@@ -236,4 +240,56 @@ export function spaceBoardShown(pending: SpaceTypes.SpaceBoardPending[], at: num
 
 export function spaceBoardWork(instanceId: string, work: SpaceTypes.SpaceBoardRunner['work']): void {
   spaceBoardRunner(instanceId).work = work;
+}
+
+function spaceIsMac() {
+  return document.documentElement.dataset.platform === 'mac';
+}
+
+export function spaceSwitchable(instances: InstanceSummary[]) {
+  return instances.filter((instance) => instance.enabled && instance.id !== BOT_NO_SPACE);
+}
+
+export function spaceKeyName(digit: number) {
+  return spaceIsMac() ? `⌘${digit}` : `Ctrl+${digit}`;
+}
+
+export function spaceKeyDigit(event: KeyboardEvent) {
+  const isHeld = spaceIsMac() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+
+  if (!isHeld || event.altKey || event.shiftKey || !/^[1-9]$/u.test(event.key)) {
+    return null;
+  }
+
+  return Number(event.key);
+}
+
+const SPACE_RECENT_KEY = 'miolo.spaceRecent';
+
+export function spaceRecentAll() {
+  try {
+    return spaceRecent.parse(JSON.parse(localStorage.getItem(SPACE_RECENT_KEY) ?? '[]'));
+  } catch {
+    return spaceRecent.parse([]);
+  }
+}
+
+function spaceRecentSave(instanceId: string) {
+  localStorage.setItem(SPACE_RECENT_KEY, JSON.stringify([instanceId, ...spaceRecentAll().filter((id) => id !== instanceId)].slice(0, 50)));
+}
+
+export function spaceSwitchTo(view: SpaceTypes.SpaceView | null, instanceId: string): SpaceTypes.SpaceView | null {
+  if (view?.instanceId === instanceId) {
+    return null;
+  }
+
+  if (view) {
+    spaceLastSave(view);
+  }
+
+  return { ...spaceLastView(instanceId), isExpanded: view?.isExpanded ?? false };
+}
+
+export function spaceSwitchKeyName() {
+  return spaceIsMac() ? '⌃Tab' : 'Ctrl+Tab';
 }

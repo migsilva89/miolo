@@ -180,3 +180,23 @@ export function homeTalkPath(start: { x: number; y: number }, end: { x: number; 
 export function homeTalkLeaveAt(talk: ContractsTypes.BotTalk): number | null {
   return talk.endedAt === null ? null : Math.max(talk.endedAt, talk.startedAt + HOME_TALK.walkMs + HOME_TALK.holdMs);
 }
+
+export function homeSwitchSpaces(spaces: ContractsTypes.InstanceSummary[], recent: string[], currentId: string | null) {
+  const order = currentId ? [currentId, ...recent] : recent;
+  const homeSwitchPlace = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+
+  return [...spaces].sort((one, other) => homeSwitchPlace(one.id) - homeSwitchPlace(other.id));
+}
+
+export function homeSwitchBots(instances: ContractsTypes.InstanceSummary[]) {
+  const homeSwitchRank = (bot: ContractsTypes.BotSummary) => {
+    if (bot.asking) {
+      return 0;
+    }
+
+    return bot.busy ? 1 : 2;
+  };
+
+  return instances.flatMap((space) => space.bots.map((bot) => ({ space, bot })))
+    .sort((one, other) => homeSwitchRank(one.bot) - homeSwitchRank(other.bot) || one.bot.name.localeCompare(other.bot.name));
+}

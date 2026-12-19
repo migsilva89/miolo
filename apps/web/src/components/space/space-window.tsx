@@ -31,17 +31,18 @@ import { spaceAskOther, spaceAskOwn, spaceChatSpaces, spaceTabClose, spaceTabOf,
 import type { SpacePane, SpaceTab, SpaceView } from '../../types/space.types';
 import type { InstanceSummary } from '@miolo/contracts';
 import type { ViewAskOptions } from '@miolo/module-kit';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 interface SpaceWindowProps {
   instance: InstanceSummary | null;
   instances: InstanceSummary[];
   view: SpaceView | null;
+  strip: ReactNode;
   onView: (view: SpaceView | null) => void;
   onChanged: () => Promise<void>;
 }
 
-export function SpaceWindow({ instance, instances, view, onView, onChanged }: SpaceWindowProps) {
+export function SpaceWindow({ instance, instances, view, strip, onView, onChanged }: SpaceWindowProps) {
   const [shown, setShown] = useState({ instance, view });
   const kind = spaceWindowKind(instance ?? shown.instance, view ?? shown.view, instances);
   const { size, onGripDown } = useWindowSize(kind, instance !== null && view !== null);
@@ -365,6 +366,7 @@ export function SpaceWindow({ instance, instances, view, onView, onChanged }: Sp
               />
             )}
             shownTab={shownTab}
+            strip={strip}
             tabs={tabs}
             onBotPane={() => (pane === 'bot' ? setPane(null) : openPane('bot', { botPane: current.botPane ?? 'settings' }))}
             onCloseTab={closeTab}

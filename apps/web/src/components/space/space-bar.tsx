@@ -24,6 +24,7 @@ interface SpaceBarProps {
   hasShelf: boolean;
   chatBot: BotSummary | null;
   send: ReactNode;
+  strip: ReactNode;
   isChatShown: boolean;
   onPane: (pane: SpacePane | null) => void;
   onTab: (tab: SpaceTab) => void;
@@ -35,7 +36,7 @@ interface SpaceBarProps {
 }
 
 export function SpaceBar(props: SpaceBarProps) {
-  const { send, instance, loose, pane, tabs, shownTab, isExpanded, isTerminal, hasBoard, hasShelf, chatBot, isChatShown } = props;
+  const { send, strip, instance, loose, pane, tabs, shownTab, isExpanded, isTerminal, hasBoard, hasShelf, chatBot, isChatShown } = props;
   const { onPane, onTab, onCloseTab, onBotPane, onExpand, onTerminal, onModelPage } = props;
   const icons = useModuleIcons();
   const isBotShown = pane === 'bot';
@@ -102,7 +103,7 @@ export function SpaceBar(props: SpaceBarProps) {
           />
         </span>
       ) : null}
-      <span className={styles.grow} />
+      {isHomeWeb || !strip ? <span className={styles.grow} /> : strip}
       {isHomeWeb ? send : null}
       {loose || !hasBoard ? null : (
         <>
