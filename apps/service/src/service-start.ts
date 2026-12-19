@@ -122,7 +122,7 @@ export async function serviceStart(dataDir: string): Promise<void> {
     secrets,
     state: { config, running: [], problems: [] },
     account: async ({ id }) => accounts.queries.access({ id }),
-    onWrote: (instanceId) => void cards.actions.round(instanceId, { isFresh: true }),
+    onWrote: (instanceId, changes) => cards.actions.wrote(instanceId, changes),
     onRefresh: async (instanceId) => cards.actions.round(instanceId, { isFresh: true }),
   });
 

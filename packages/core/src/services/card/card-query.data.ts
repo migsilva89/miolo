@@ -1,10 +1,11 @@
 import { cardData } from '@miolo/contracts';
 import { Errors } from '@miolo/errors';
 import { cardActionRound } from './card-action.round';
+import { cardReadAt } from './card.utils';
 import type * as CardTypes from '../../types/card.types';
-import type { CardData } from '@miolo/contracts';
+import type { CardDataRead } from '@miolo/contracts';
 
-export async function cardQueryData(deps: CardTypes.CardServiceDeps, { instanceId }: CardTypes.CardTargetParams): Promise<CardData> {
+export async function cardQueryData(deps: CardTypes.CardServiceDeps, { instanceId }: CardTypes.CardTargetParams): Promise<CardDataRead> {
   const instance = deps.running().find((candidate) => candidate.context.instanceId === instanceId);
 
   if (!instance) {
@@ -12,7 +13,10 @@ export async function cardQueryData(deps: CardTypes.CardServiceDeps, { instanceI
   }
 
   if (deps.refreshOf(instanceId) === null) {
-    return cardData.parse(await instance.module.data?.(instance.context, { isFresh: deps.freshNext.delete(instanceId) }) ?? null);
+    const since = Date.now();
+    const data = cardData.parse(await instance.module.data?.(instance.context, { isFresh: deps.freshNext.delete(instanceId) }) ?? null);
+
+    return { data, at: cardReadAt(deps, instanceId, since) };
   }
 
   if (!deps.copies.has(instanceId)) {
@@ -25,5 +29,5 @@ export async function cardQueryData(deps: CardTypes.CardServiceDeps, { instanceI
     throw copy.failure;
   }
 
-  return cardData.parse(copy?.data ?? null);
+  return { data: cardData.parse(copy?.data ?? null), at: cardReadAt(deps, instanceId, copy?.since ?? 0) };
 }

@@ -12,5 +12,5 @@ export async function cardActionTick(deps: CardTypes.CardServiceDeps): Promise<v
     return minutes !== null && !deps.reads.get(instanceId)?.running && now - at >= minutes * 60_000 - CARD_ROUND_SLACK_MS;
   });
 
-  await Promise.all(due.map(async (instanceId) => cardActionRound(deps, { instanceId })));
+  await Promise.all(due.map(async (instanceId) => cardActionRound(deps, { instanceId, isFresh: deps.kept.has(instanceId) })));
 }

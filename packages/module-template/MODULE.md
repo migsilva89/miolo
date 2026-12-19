@@ -12,7 +12,7 @@ parts the module needs. `modules/hello` is a finished example of every part at w
 | `card.tsx` | The card drawn on the home screen | Yes |
 | `board.tsx` | The large panel opened from the card. `ask(text)` writes to the space's bot; `ask(text, { bot: 'Cody' })` writes to that bot (by name or id) wherever it lives, even with no space, and opens its chat | Yes |
 | `peek.tsx` | The mini Board: a small view opened from an arrow under the card, on the home screen; it gets the Board's data | Yes |
-| `tools.ts` | Tools the space's bots and its Board can call; a tool that changes data says `changes`, so Miolo reads the space again at once; a tool with `writes` also asks the owner first. A tool may return `{ kind, data, text }` instead of text, and the chat draws it with the matching entry of `results.tsx` | Yes: `template_greeting`, drawn |
+| `tools.ts` | Tools the space's bots and its Board can call; a tool that changes data says `changes`, so Miolo reads the space again in the background; a tool with `writes` also asks the owner first. A tool may return `{ kind, data, text }` instead of text, and the chat draws it with the matching entry of `results.tsx`; it may add `changes`, or return `{ text, changes }`, to say what it changed in the Board data (see below) | Yes: `template_greeting`, drawn |
 | `results.tsx` | How the chat draws a tool's `{ kind, data }`: for each kind, a zod schema for `data` and a component; an unknown kind or data that fails the schema stays text | Yes: `greeting` |
 | `bots.ts` | Bots the module suggests, each with a one-line `about` and the routines it brings; they fill the bot form, and the owner creates them | No |
 | `data.ts` | Data the card and board read from the service; it gets `{ isFresh }` and skips any cache when it is true | No |
@@ -26,6 +26,30 @@ A suggestion from `bots.ts` only fills the form. The bot the owner creates from 
 
 Hello uses every part listed here, on made-up data: read its `data.ts`, `notes.ts`, `signin.ts`,
 `choices.ts` and `bots.ts` for those the template leaves out.
+
+**Actions that feel instant.** The owner never waits for an action to see its result:
+
+- The Board passes `expect` to `run`: the changes the action will make to the Board data. Miolo shows them
+  the moment the owner allows the action (at once for a tool without `writes`), runs it in the background,
+  and puts the Board back, with a warning beside the button, if it fails.
+- The tool returns the same `changes` it really made, `{ text, changes }`. Miolo applies them to the space's
+  data without reading the space again; its next scheduled read checks them.
+- A change is one of `{ op: 'remove', list, match }`, `{ op: 'put', list, match, item }` (merged into the
+  matching items, or added when none match) or `{ op: 'set', path, value }`. `list` and `path` are dotted
+  paths into what `data.ts` returns (`rows`, `money.bills`); `match` is a few fields that pick the items
+  (`{ id: 'm9', account: 'work' }`).
+- A list the Board loaded itself with `run` (a search, a second page) is the Board's own: change it in
+  `onAllowed`, which Miolo calls the moment the owner allows, and put it back if `run` answers `failed`.
+- Disable only the pressed item's buttons while its action runs, never every button: Miolo already refuses
+  the same action twice.
+
+```tsx
+run('mail_archive', { id: row.id }, { expect: [{ op: 'remove', list: 'rows', match: { id: row.id } }] });
+```
+
+`run` answers `done`, `failed` (already put back and shown), `cancelled`, or `late` when the tool is still
+running after two minutes: nothing is put back then, and the Board updates when the tool ends. `hello`'s
+Jira tab (`hello_jira_move`, `BoardWaiting`) is a working example.
 
 **Data.** Where a space keeps its data, JSON or SQLite, how to design its tables and its tools, and how
 it shows a change at once: `packages/module-kit/DATA.md` (`module_examples` returns it as `data`).

@@ -117,6 +117,10 @@ other modules never touch the database.
   must approve first (sending, paying, deleting): it asks in the Board and asks bots set to "ask". A
   read tool says neither, and running it never makes Miolo read the space again. `isBoardOnly` hides a
   tool from bots.
+- **What changed.** A tool that changes data returns `{ text, changes }`: the changes it made to what
+  `data.ts` returns (remove, put or set, as in `MODULE.md`, "Actions that feel instant"). Miolo applies
+  them without reading the space again, and the Board passes the same changes as `expect`, so the owner
+  sees the result the moment they allow it.
 - **Errors** in words the owner understands, never a stack.
 - **`data.ts`** returns only what the card and the Board need on first paint: counts, the first page,
   what waits for the owner. Everything else comes through `_list` and `_get`.
@@ -126,17 +130,20 @@ other modules never touch the database.
 **The owner acts in the Board**
 
 ```
-Board: run('hello_mail_send', { id })
-  → the tool writes, in one transaction
-  → Miolo reads the space again, fresh (state and data with isFresh: true)
+Board: run('hello_jira_move', {}, { expect })
+  → the owner allows; the Board shows `expect` at once
+  → the tool writes, in one transaction, and returns { text, changes }
+  → Miolo applies `changes` to the space's data (no read); without `changes`, it reads the space again,
+    fresh, in the background
   → changedAt moves
   → the card and the Board show the change; the Board reloads its lists
+  → if the tool fails, the Board drops `expect` and shows why beside the button
 ```
 
 **A bot acts**
 
 ```
-bot: hello_mail_send { id }          → the same fresh read
+bot: hello_jira_move {}             → its `changes`, or the same fresh read
 bot: a shell command or a file edit  → it calls space_refresh { spaceId } → the same fresh read
 ```
 
@@ -184,6 +191,7 @@ timer: Miolo reads the space again after every change. A space with `events.ts` 
 
 - Does every tool that changes data say `changes: true`?
 - Does a change made in the Board show on the card and the Board at once?
+- Does every Board action that changes data pass `expect`, and does its tool return `changes`?
 - Does a change made by a bot show at once, without opening anything?
 - Does the Board open at once when the outside source is slow?
 - Do two spaces of the module keep separate data?

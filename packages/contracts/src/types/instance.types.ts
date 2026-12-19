@@ -19,6 +19,7 @@ export const instanceSummary = z.object({
   label: z.string(),
   enabled: z.boolean(),
   parts: z.array(z.string()),
+  writes: z.array(z.string()).default([]),
   state: cardState,
   place: instancePlace.nullable(),
   peek: instancePeek.nullable(),

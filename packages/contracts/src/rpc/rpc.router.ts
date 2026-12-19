@@ -66,7 +66,7 @@ import {
 } from '../types/bot.types';
 import { brainGraph, brainReadInput, brainReadResult } from '../types/brain.types';
 import { browserAnswer, browserChangeResult, browserJob } from '../types/browser.types';
-import { cardData, cardFrame, cardRunInput, cardRunResult } from '../types/card.types';
+import { cardDataRead, cardFrame, cardRunInput, cardRunResult } from '../types/card.types';
 import { instanceAddInput, instanceChangeResult, instanceColourInput, instanceEnableInput, instanceExportInput, instanceExportResult, instanceFolderInput, instanceImportInput, instanceList, instancePeekInput, instancePlaceInput, instanceRefreshInput, instanceRenameInput, instanceSummary, instanceTarget, instanceTintInput } from '../types/instance.types';
 import { judgeInput, judgeRules, judgeSaveResult, judgeState } from '../types/judge.types';
 import { mediaChangeResult, mediaData, mediaList, mediaManyResult, mediaManyTarget, mediaSaved, mediaTarget } from '../types/media.types';
@@ -180,7 +180,7 @@ export const contract = {
   },
   cards: {
     watch: ocAuth.output(asyncIteratorObject(cardFrame)),
-    data: ocFind.input(instanceTarget).output(cardData),
+    data: ocFind.input(instanceTarget).output(cardDataRead),
     run: ocWrite.input(cardRunInput).output(cardRunResult),
   },
   terminals: {

@@ -35,6 +35,19 @@ export function BoardJira({ data, now, ask, run }: { data: z.infer<typeof HelloS
           <BoardWaiting
             ask={ask}
             bot={HELLO_ROUTINES.standup}
+            expect={[
+              {
+                op: 'put',
+                list: 'jira.issues',
+                match: { key: jira.proposal.key },
+                item: { status: 'done' },
+              },
+              {
+                op: 'set',
+                path: 'jira.proposal',
+                value: null,
+              },
+            ]}
             question="What is at risk in this sprint, and what should I unblock first?"
             run={run}
             text={jira.proposal.text}

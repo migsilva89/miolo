@@ -76,7 +76,22 @@ const helloJiraMove = {
       helloDid(db, 'Standup', `Moved ${key} to Done`);
     })();
 
-    return `${key} is Done.`;
+    return {
+      text: `${key} is Done.`,
+      changes: [
+        {
+          op: 'put',
+          list: 'jira.issues',
+          match: { key },
+          item: { status: 'done' },
+        },
+        {
+          op: 'set',
+          path: 'jira.proposal',
+          value: null,
+        },
+      ],
+    };
   }),
 } satisfies ModuleTool<z.infer<typeof settings>, typeof helloNone>;
 

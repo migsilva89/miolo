@@ -1,5 +1,5 @@
 import { Errors } from '@miolo/errors';
-import { cardEmit, cardStateOf, cardStateRead } from './card.utils';
+import { cardEmit, cardKept, cardStamp, cardStateOf, cardStateRead } from './card.utils';
 import type * as CardTypes from '../../types/card.types';
 import type { CardState } from '@miolo/contracts';
 
@@ -13,14 +13,6 @@ export async function cardActionRound(deps: CardTypes.CardServiceDeps, { instanc
   const entry = deps.reads.get(instanceId) ?? { running: null, queued: null };
 
   deps.reads.set(instanceId, entry);
-
-  const cardStamp = (map: Map<string, number>) => {
-    const at = Math.max(Date.now(), (map.get(instanceId) ?? 0) + 1);
-
-    map.set(instanceId, at);
-
-    return at;
-  };
 
   const cardRead = async (isFreshRead: boolean, attempt = 0): Promise<CardState | null> => {
     const space = cardSpace();
@@ -42,19 +34,24 @@ export async function cardActionRound(deps: CardTypes.CardServiceDeps, { instanc
 
       if (isFreshRead) {
         deps.freshNext.add(instanceId);
-        cardStamp(deps.changedAt);
+        cardStamp(deps.changedAt, instanceId);
       }
 
-      cardStamp(deps.dataAt);
+      cardStamp(deps.dataAt, instanceId);
 
       return state;
     }
 
+    const since = Date.now();
     const state = await cardStateRead(space, { isFresh: isFreshRead });
-    const copy: CardTypes.CardCopy = { at: 0, data: null, failure: null };
+    const copy: CardTypes.CardCopy = { at: 0, since, data: null, failure: null };
 
     try {
-      copy.data = await space.module.data?.(space.context, { isFresh: isFreshRead }) ?? null;
+      copy.data = cardKept(deps, instanceId, {
+        data: await space.module.data?.(space.context, { isFresh: isFreshRead }) ?? null,
+        since,
+        isFresh: isFreshRead,
+      });
     } catch (error) {
       copy.failure = error instanceof Error ? error : new Errors.INTERNAL_ERROR({ internal: String(error) });
     }
@@ -65,11 +62,11 @@ export async function cardActionRound(deps: CardTypes.CardServiceDeps, { instanc
       return cardAgain();
     }
 
-    copy.at = cardStamp(deps.dataAt);
+    copy.at = cardStamp(deps.dataAt, instanceId);
     deps.copies.set(instanceId, copy);
 
     if (isFreshRead) {
-      cardStamp(deps.changedAt);
+      cardStamp(deps.changedAt, instanceId);
     }
 
     return state;

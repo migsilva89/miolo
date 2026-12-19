@@ -60,7 +60,7 @@ export interface InstanceServiceDeps {
   secrets: SecretService;
   state: InstanceState;
   account: (params: InstanceAccountTarget) => Promise<InstanceAccount | null>;
-  onWrote: (instanceId: string) => void;
+  onWrote: (instanceId: string, changes: ContractsTypes.CardChange[]) => void;
   onRefresh: (instanceId: string) => Promise<ContractsTypes.CardState | null>;
 }
 

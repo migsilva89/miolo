@@ -6,8 +6,10 @@ import { basename, join, resolve } from 'node:path';
 import { moduleDefinition, moduleParts, moduleSettingsJson, moduleToolOutput } from '../../types/module.types';
 import { moduleBuild, moduleBuildEvaluate } from './module-build.utils';
 import { moduleProcessStart } from './module-process.utils';
+import { ModuleToolLate } from './module-tool-late.utils';
 import { MODULE_CALL_MS, MODULE_SERVICE_PARTS, MODULE_TOOL_MS } from './module.constants';
 import type * as ModuleTypes from '../../types/module.types';
+import type { CardChange } from '@miolo/contracts';
 import type { ModuleTool, ModuleToolResult } from '@miolo/module-kit';
 import type { z } from 'zod';
 
@@ -130,12 +132,14 @@ function moduleToolTimed(tool: ModuleTool, onToolLate: (instanceId: string) => v
     const work = Promise.resolve(tool.run(input, context));
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const silent = new Promise<string>((answer) => {
+    const silent = new Promise<never>((_answer, fail) => {
       timer = setTimeout(() => {
+        const settled = work.then(() => Date.now(), () => Date.now());
+
         if (tool.writes === true || tool.changes === true) {
-          void work.then(() => onToolLate(context.instanceId), () => onToolLate(context.instanceId));
+          void settled.then(() => onToolLate(context.instanceId));
         }
-        answer(`${moduleLate(tool.name, MODULE_TOOL_MS)}; it may still finish, so check before running it again`);
+        fail(new ModuleToolLate(tool.name, settled));
       }, MODULE_TOOL_MS);
     });
 
@@ -194,16 +198,16 @@ export function moduleDirs(root: string): string[] {
     .filter((dir) => statSync(dir, { throwIfNoEntry: false })?.isDirectory() === true);
 }
 
-export function moduleToolText(moduleId: string, result: string | ModuleToolResult): string {
-  const { text, result: drawn } = moduleToolOutput.parse(result);
+export function moduleToolText(moduleId: string, result: string | ModuleToolResult) {
+  const { text, result: drawn, changes } = moduleToolOutput.parse(result);
 
-  return drawn ? JSON.stringify({ result: { module: moduleId, kind: drawn.kind, data: drawn.data }, text }) : text;
+  return { text: drawn ? JSON.stringify({ result: { module: moduleId, kind: drawn.kind, data: drawn.data }, text }) : text, changes };
 }
 
-export function moduleToolPlain(result: string | ModuleToolResult): { text: string; data?: z.core.util.JSONType } {
-  const { text, result: drawn } = moduleToolOutput.parse(result);
+export function moduleToolPlain(result: string | ModuleToolResult): { text: string; data?: z.core.util.JSONType; changes: CardChange[] } {
+  const { text, result: drawn, changes } = moduleToolOutput.parse(result);
 
-  return drawn ? { text, data: drawn.data } : { text };
+  return drawn ? { text, data: drawn.data, changes } : { text, changes };
 }
 
 export function moduleBuildId(dir: string): string {

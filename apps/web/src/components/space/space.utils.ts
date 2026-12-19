@@ -188,12 +188,34 @@ export function spaceBoardRunner(instanceId: string): SpaceTypes.SpaceBoardRunne
 
   const runner: SpaceTypes.SpaceBoardRunner = {
     work: null,
-    run: async (tool: string, input?: Record<string, string | number | boolean>) => (runner.work ? runner.work(tool, input) : { status: 'failed', reason: 'The Board is not open.' }),
+    run: async (tool, input, options) => (runner.work ? runner.work(tool, input, options) : { status: 'failed', reason: 'The Board is not open.' }),
+    pending: [],
+    calls: new Map(),
+    listeners: new Set(),
+    subscribe: (listener) => {
+      runner.listeners.add(listener);
+
+      return () => {
+        runner.listeners.delete(listener);
+      };
+    },
   };
 
   spaceBoardRunners.set(instanceId, runner);
 
   return runner;
+}
+
+export function spaceBoardPending(runner: SpaceTypes.SpaceBoardRunner, change: (pending: SpaceTypes.SpaceBoardPending[]) => SpaceTypes.SpaceBoardPending[]) {
+  runner.pending = change(runner.pending);
+
+  for (const listener of runner.listeners) {
+    listener();
+  }
+}
+
+export function spaceBoardShown(pending: SpaceTypes.SpaceBoardPending[], at: number | null): SpaceTypes.SpaceBoardPending[] {
+  return pending.filter((entry) => entry.at === null || at === null || entry.at > at);
 }
 
 export function spaceBoardWork(instanceId: string, work: SpaceTypes.SpaceBoardRunner['work']): void {

@@ -24,6 +24,7 @@ A button. `variant`: primary, secondary, ghost, danger; `size`: sm, md, lg; `loa
 
 ```tsx
 <Button size="sm" variant="secondary" onClick={() => void run('my_tool')}>Refresh</Button>
+<Button size="sm" onClick={() => void run('my_archive', { id }, { expect: [{ op: 'remove', list: 'rows', match: { id } }] })}>Archive</Button>
 ```
 
 ### Input

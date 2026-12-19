@@ -1,4 +1,4 @@
-import type { CardState } from './card.types';
+import type { CardChange, CardState } from './card.types';
 import type { ConnectorWay } from './connector.types';
 import type { InstanceContext } from './instance.types';
 import type { BotFace, BotGivenPermission, CardData } from '@miolo/contracts';
@@ -29,11 +29,7 @@ export type ModuleState<Settings extends object = object> = (context: InstanceCo
 
 export type ModuleData<Settings extends object = object> = (context: InstanceContext<Settings>, options: ModuleReadOptions) => CardData | Promise<CardData>;
 
-export interface ModuleToolResult {
-  kind: string;
-  data: CardData;
-  text?: string;
-}
+export type ModuleToolResult = { kind: string; data: CardData; text?: string; changes?: CardChange[] } | { text: string; changes: CardChange[] };
 
 export interface ModuleTool<Settings extends object = object, Input extends z.ZodObject = z.ZodObject> {
   name: string;

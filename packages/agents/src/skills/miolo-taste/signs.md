@@ -54,3 +54,5 @@ These are material, not slop. Leaving them out when the recipe asks for them is 
 - **The name-cover test fails:** with the space's name hidden, the Board could belong to any space.
 - **Something is cut, overlaps or wraps one word per line** at 360 px.
 - **A region shows only its full state:** no skeleton, no empty line, no error with its fix.
+- **A slow action:** after Allow, the Board stays as it was until the action ends, or every button locks
+  while one runs.

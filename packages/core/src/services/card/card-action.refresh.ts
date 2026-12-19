@@ -4,7 +4,7 @@ import type * as CardTypes from '../../types/card.types';
 import type { InstanceRunning } from '../../types/instance.types';
 
 export async function cardActionRefresh(deps: CardTypes.CardServiceDeps, { moduleId }: CardTypes.CardRefreshParams = {}): Promise<void> {
-  const { running, problems, states, shown, copies, dataAt, changedAt, reads, freshNext } = deps;
+  const { running, problems, states, shown, copies, dataAt, changedAt, reads, freshNext, late, kept } = deps;
 
   const current = new Set([...running().map(({ context }) => context.instanceId), ...problems().map(({ instanceId }) => instanceId)]);
 
@@ -17,6 +17,8 @@ export async function cardActionRefresh(deps: CardTypes.CardServiceDeps, { modul
       changedAt.delete(instanceId);
       reads.delete(instanceId);
       freshNext.delete(instanceId);
+      late.delete(instanceId);
+      kept.delete(instanceId);
     }
   }
 

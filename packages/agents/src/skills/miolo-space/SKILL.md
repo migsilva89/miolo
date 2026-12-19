@@ -184,6 +184,9 @@ the owner to allow the mock.
   click that does nothing. Give `writes: true` and an `ask` question only to tools the owner must approve
   first (sending, paying, deleting, archiving). A tool that saves what the owner just typed says only
   `changes: true`, so the Board saves on the first click.
+- Every action that changes the Board is instant: the Board passes `expect` to `run` and its tool returns
+  the same `changes` (`MODULE.md`, "Actions that feel instant"). Disable only the pressed item's buttons
+  while it runs.
 - **One thing at a time.** While you build a space, touch nothing outside it: no other module, no
   skill, no other bot's instructions, no repository. Never commit or push during a build. Anything
   the space needs from outside, and anything else you notice (another space to fix, an idea), goes to
@@ -198,7 +201,7 @@ the owner to allow the mock.
 
 Call space_look on the space and check the card, the mini Board (if it has one) and the Board as the owner sees
 them. Then change something through the space (a Board button with space_look's `click`, or one of
-its tools) and look again: the card and Board must show the change at once. Go through the check at the end of the design guide and `miolo-taste/signs.md`, and fix every "no"
+its tools) and look again: the card and Board must show the change at once, before the tool answers. Go through the check at the end of the design guide and `miolo-taste/signs.md`, and fix every "no"
 before you say anything; look again after the fixes. Compare with the approved mock and name any difference.
 
 space_look takes `tab` (the text of a tab to open), `width` (`phone`, `pane` or `wide`) and `click` (the
