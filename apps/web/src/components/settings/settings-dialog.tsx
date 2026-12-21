@@ -72,6 +72,7 @@ export function SettingsDialog({ instances, isAtStorage, onClose, onChanged, onO
     >
       <DialogContent
         bare
+        data-browser-mask
         className={`${frame.frame} ${styles.dialog} ${styles.settings}`}
         data-expanded={isExpanded || undefined}
         overlayClassName={frame.backdrop}

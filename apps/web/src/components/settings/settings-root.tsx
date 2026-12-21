@@ -14,10 +14,11 @@ interface SettingsRootProps {
   onMedia: (instanceId: string) => void;
   onWelcome: () => void;
   onAddSpace: () => void;
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
 }
 
-export function SettingsRoot({ instances, onChanged, onOpen, onChat, onMedia, onWelcome, onAddSpace }: SettingsRootProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function SettingsRoot({ instances, isOpen, setIsOpen, onChanged, onOpen, onChat, onMedia, onWelcome, onAddSpace }: SettingsRootProps) {
   const [isAtStorage, setIsAtStorage] = useState(false);
 
   return (
@@ -55,7 +56,10 @@ export function SettingsRoot({ instances, onChanged, onOpen, onChat, onMedia, on
             setIsOpen(false);
             onChat(bot);
           }}
-          onClose={() => setIsOpen(false)}
+          onClose={() => {
+            setIsAtStorage(false);
+            setIsOpen(false);
+          }}
           onMedia={(instanceId) => {
             setIsOpen(false);
             onMedia(instanceId);

@@ -6,12 +6,10 @@ import frame from '../dialog/dialog-frame.module.css';
 import { spaceRecentAll, spaceSwitchable, spaceSwitchKeyName } from '../space/space.utils';
 import styles from './home-switch.module.css';
 import { homeSwitchBots, homeSwitchSpaces } from './home.utils';
-import type { SpaceSwitchMode } from '../../types/space.types';
 import type { InstanceSummary } from '@miolo/contracts';
 import type { MouseEvent } from 'react';
 
 interface HomeSwitchProps {
-  mode: SpaceSwitchMode;
   instances: InstanceSummary[];
   currentId: string | null;
   icons: Partial<Record<string, string>>;
@@ -20,7 +18,7 @@ interface HomeSwitchProps {
   onBot: (instanceId: string, botId: string) => void;
 }
 
-export function HomeSwitch({ mode, instances, currentId, icons, onClose, onSpace, onBot }: HomeSwitchProps) {
+export function HomeSwitch({ instances, currentId, icons, onClose, onSpace, onBot }: HomeSwitchProps) {
   const spaces = homeSwitchSpaces(spaceSwitchable(instances), spaceRecentAll(), currentId);
   const bots = homeSwitchBots(instances);
   const [row, setRow] = useState(0);
@@ -78,7 +76,7 @@ export function HomeSwitch({ mode, instances, currentId, icons, onClose, onSpace
     };
 
     const keyUp = (event: KeyboardEvent) => {
-      if (mode === 'held' && event.key === 'Control') {
+      if (event.key === 'Control') {
         pick(row, index);
       }
     };
@@ -205,7 +203,7 @@ export function HomeSwitch({ mode, instances, currentId, icons, onClose, onSpace
           </>
         ) : null}
         <p className={styles.keys}>
-          {mode === 'held' ? `${spaceSwitchKeyName()} next, on to the bots · ⇧ back · let go to open` : 'Tab or arrows choose · ↵ open · esc close'}
+          {`${spaceSwitchKeyName()} next, on to the bots · ⇧ back · let go to open`}
         </p>
       </DialogContent>
     </Dialog>

@@ -1,0 +1,39 @@
+/* The sidebar of spaces and bots: a 60 px column of icons, or 260 px with names.
+   The button at its foot switches between the two, like the space rail's; the choice is kept on this device. */
+.nav { display: flex; flex: none; flex-direction: column; gap: 2px; width: 60px; padding: var(--space-3) 9px; border-left: 1px solid var(--border);
+  background: var(--window-side); box-sizing: border-box; overflow: hidden; transition: width var(--duration-fast) var(--ease-standard); }
+.nav[data-open] { width: 260px; }
+
+.list { display: flex; flex: 1; flex-direction: column; gap: 2px; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.label { display: flex; align-items: center; height: 26px; margin: var(--space-2) 0 0; padding: 0 9px; color: var(--text-muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.label::before { content: ''; flex: none; width: 24px; border-top: 1px solid var(--border); }
+.nav[data-open] .label::before { display: none; }
+.nav:not([data-open]) .label > span { display: none; }
+
+.row { display: flex; flex: none; align-items: center; gap: 10px; width: 100%; min-width: 0; box-sizing: border-box; height: 34px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary);
+  font: inherit; font-size: var(--text-sm); text-align: left; white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.row:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+.row[aria-pressed='true'] { background: var(--control-active); color: var(--foreground); }
+.row[data-kid] { height: 30px; }
+.spaceRow > .row { flex: 1; }
+.nav[data-open] .row[data-kid] { padding-left: 32px; }
+.row[data-off] .icon > :first-child { opacity: .45; }
+.row[data-muted] { color: var(--text-muted); }
+
+.icon { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; }
+.dot { position: absolute; top: -1px; right: -2px; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--success); box-shadow: 0 0 0 2px var(--window-side, var(--window)); }
+.dot[data-asking] { background: var(--peach); }
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.note { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; }
+.key { margin-left: auto; color: var(--text-muted); font-size: 11px; }
+.nav:not([data-open]) :is(.name, .note, .key) { display: none; }
+
+.spaceRow { display: flex; align-items: center; }
+.group[data-unfolded] { display: flex; flex: none; flex-direction: column; gap: 2px; padding-bottom: 2px; border-radius: var(--radius-control); background: color-mix(in oklab, var(--surface-muted) 55%, transparent); box-shadow: inset 0 0 0 1px var(--border); }
+.fold { display: grid; flex: none; place-items: center; width: 22px; height: 22px; margin-left: 2px; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; }
+.fold:hover { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+
+/* On the left (Settings → General → Sidebar): before the space's own rail. */
+:global(:root[data-nav-side='left']) .nav { order: -1; border-left: 0; border-right: 1px solid var(--border); }
+
+@media (prefers-reduced-motion: reduce) { .nav { transition: none; } }

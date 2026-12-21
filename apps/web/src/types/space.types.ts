@@ -66,7 +66,7 @@ export const spaceLast = z.record(z.string(), z.object({
 
 export const spaceRecent = z.array(z.string()).max(50).catch([]);
 
-export type SpaceSwitchMode = 'held' | 'click';
+export const spaceNavUnfolded = z.array(z.string()).max(200).catch([]);
 
 export const spaceSideWidth = z.number().int().min(1).nullable().catch(null);
 

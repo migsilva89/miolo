@@ -37,12 +37,12 @@ interface SpaceWindowProps {
   instance: InstanceSummary | null;
   instances: InstanceSummary[];
   view: SpaceView | null;
-  strip: ReactNode;
+  nav: ReactNode;
   onView: (view: SpaceView | null) => void;
   onChanged: () => Promise<void>;
 }
 
-export function SpaceWindow({ instance, instances, view, strip, onView, onChanged }: SpaceWindowProps) {
+export function SpaceWindow({ instance, instances, view, nav, onView, onChanged }: SpaceWindowProps) {
   const [shown, setShown] = useState({ instance, view });
   const kind = spaceWindowKind(instance ?? shown.instance, view ?? shown.view, instances);
   const { size, onGripDown } = useWindowSize(kind, instance !== null && view !== null);
@@ -366,7 +366,6 @@ export function SpaceWindow({ instance, instances, view, strip, onView, onChange
               />
             )}
             shownTab={shownTab}
-            strip={strip}
             tabs={tabs}
             onBotPane={() => (pane === 'bot' ? setPane(null) : openPane('bot', { botPane: current.botPane ?? 'settings' }))}
             onCloseTab={closeTab}
@@ -414,6 +413,7 @@ export function SpaceWindow({ instance, instances, view, strip, onView, onChange
             />
           ) : null}
         />
+        {nav}
         <BrowserFloat
           bots={space.bots}
           instanceId={browserKey(space.id, current.botId)}

@@ -31,3 +31,7 @@ export type SettingsProperty = z.infer<typeof settingsProperty>;
 export const settingsLook = z.enum(['graphite', 'classic']).catch('graphite');
 
 export type SettingsLook = z.infer<typeof settingsLook>;
+
+export const settingsNavSide = z.enum(['right', 'left']).catch('right');
+
+export type SettingsNavSide = z.infer<typeof settingsNavSide>;
