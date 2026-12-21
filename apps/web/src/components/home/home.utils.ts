@@ -2,6 +2,7 @@ import { BOT_NEW_PERMISSION, BOT_NO_SPACE, botSettings } from '@miolo/contracts'
 import { COLOR_BY_ID } from '@miolo/ui';
 import { HOME_TALK, HOME_TINT_STRENGTH } from './home.constants';
 import type { HomeBotsRows } from '../../types/home.types';
+import type { SpaceView } from '../../types/space.types';
 import type * as ContractsTypes from '@miolo/contracts';
 import type { CSSProperties } from 'react';
 
@@ -60,6 +61,20 @@ export function homeBotPane(instances: ContractsTypes.InstanceSummary[], { insta
   const bot = loose?.bots.find((candidate) => candidate.id === botId);
 
   return bot?.spaces.some((spaceId) => instances.some((instance) => instance.id === spaceId)) ? 'spaces' : null;
+}
+
+export function homeNavView(
+  instances: ContractsTypes.InstanceSummary[],
+  { instanceId, botId }: { instanceId: string; botId: string | null },
+  isExpanded: boolean,
+): SpaceView {
+  return {
+    instanceId,
+    botId,
+    pane: botId && instanceId === BOT_NO_SPACE ? homeBotPane(instances, { instanceId, botId }) : 'board',
+    isExpanded,
+    isChatHidden: botId === null,
+  };
 }
 
 export function homeLayout(cards: ContractsTypes.InstanceSummary[], loose: ContractsTypes.BotSummary[]) {

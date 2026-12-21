@@ -38,7 +38,7 @@ import { HomeSupport } from './home-support';
 import { HomeSwitch } from './home-switch';
 import toolStyles from './home-tools.module.css';
 import { HomeUpdate } from './home-update';
-import { HOME_LOOSE, homeBotPane } from './home.utils';
+import { HOME_LOOSE, homeBotPane, homeNavView } from './home.utils';
 import type { BrainLit } from '../../types/brain.types';
 import type { SpaceView } from '../../types/space.types';
 import type { ScreenPoint } from '../brain/hub/BrainScene';
@@ -146,6 +146,12 @@ export function HomeRoot() {
   const openBot = (instanceId: string, botId: string) => {
     leaveSpace(instanceId);
     openCard(instanceId, botId);
+  };
+
+  const navOpen = (instanceId: string, botId: string | null) => {
+    leaveSpace(instanceId);
+    setMini(null);
+    setView(homeNavView(known, { instanceId, botId }, view?.isExpanded ?? false));
   };
 
   const openMiniLink = (url: string, { instanceId, botId }: { instanceId: string; botId: string }) => {
@@ -367,13 +373,9 @@ export function HomeRoot() {
                 setView(null);
                 setSpaceRequest((count) => count + 1);
               }}
-              onBot={openBot}
-              onHome={() => {
-                leaveSpace(null);
-                setView(null);
-              }}
+              onBot={navOpen}
               onSettings={() => setIsSettingsOpen(true)}
-              onSpace={switcher.go}
+              onSpace={(instanceId) => navOpen(instanceId, null)}
             />
           ) : null}
           view={view}

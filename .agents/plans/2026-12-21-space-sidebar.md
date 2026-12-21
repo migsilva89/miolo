@@ -57,13 +57,12 @@ all already in `InstanceSummary`.
 built by `home-root` and handed to `SpaceWindow` as a node (`nav`, replacing `strip`), since
 `home-root` owns the view and the switcher. Top to bottom:
 
-- **Home**, which closes the space window (`onView(null)`).
 - **Bots:** the bots of `BOT_NO_SPACE`, face and name, with "asks you" or "working" as muted text
-  when open. Picking one is the switcher's `onBot` (`spaceLastSave` then `openCard(BOT_NO_SPACE, botId)`).
+  when open. Picking one opens its chat.
 - **Spaces:** `spaceSwitchable(instances)`, in that order (the same order ⌘1…9 follow). A row is the
   module icon (`ModuleIcon`), the label, its shortcut (`spaceKeyName`) for the first nine, and a chevron.
-  Picking the row is `switcher.go(id)`: the space opens on the pane it was left on. The chevron shows or
-  hides that space's bots below it, indented; picking one opens that bot's chat the same way as above.
+  Picking the row shows that space's Board with the chat closed, even for the open space. The chevron shows or
+  hides that space's bots below it, indented; picking one opens that bot's chat beside the space's Board.
   The open space always shows its bots, so its row has no chevron.
 - **New space** (the home's existing add flow, `setSpaceRequest`) and **Settings** right under it; then,
   at the foot, the button that shows or hides the names.
@@ -111,7 +110,7 @@ did not; `home-root` leaves `nav` empty there.
 
 ### Phase 1 — The sidebar replaces the row
 
-- [x] `space-nav.tsx` and its CSS: Home, Bots, Spaces with chevrons and indented bots, New space,
+- [x] `space-nav.tsx` and its CSS: Bots, Spaces with chevrons and indented bots, New space,
       Settings; signs and the pressed row; Arc tokens only, in both looks (Graphite and Classic).
 - [x] Open and close with the button at the foot; tooltips on the closed column.
 - [x] `localStorage` for open and unfolded groups, parsed with zod.

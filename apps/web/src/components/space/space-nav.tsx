@@ -1,6 +1,6 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { BotFace, ModuleIcon, Tooltip } from '@miolo/ui';
-import { ChevronDown, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Settings } from 'lucide-react';
+import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { spaceNavUnfolded } from '../../types/space.types';
 import { chatBotMood } from '../chat/chat.utils';
@@ -17,14 +17,13 @@ interface SpaceNavProps {
   icons: Partial<Record<string, string>>;
   currentId: string;
   botId: string | null;
-  onHome: () => void;
   onSpace: (instanceId: string) => void;
   onBot: (instanceId: string, botId: string) => void;
   onAddSpace: () => void;
   onSettings: () => void;
 }
 
-export function SpaceNav({ instances, icons, currentId, botId, onHome, onSpace, onBot, onAddSpace, onSettings }: SpaceNavProps) {
+export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, onAddSpace, onSettings }: SpaceNavProps) {
   const [isOpen, setIsOpen] = useState(() => localStorage.getItem(SPACE_NAV_KEY) === 'true');
 
   const [unfolded, setUnfolded] = useState(() => {
@@ -108,17 +107,6 @@ export function SpaceNav({ instances, icons, currentId, botId, onHome, onSpace, 
       className={styles.nav}
       data-open={isOpen || undefined}
     >
-      {tip('Home', (
-        <button
-          aria-label="Home"
-          className={styles.row}
-          type="button"
-          onClick={onHome}
-        >
-          <span className={styles.icon}><House size={16} /></span>
-          <span className={styles.name}>Home</span>
-        </button>
-      ))}
       <div className={styles.list}>
         {loose.length > 0 ? (
           <>
