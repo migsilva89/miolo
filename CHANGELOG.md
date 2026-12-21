@@ -2,6 +2,15 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.66
+
+- **A sidebar of every space and bot.** Inside a space, a column on the right edge lists your bots without a
+  space, then every space with its bots, with a dot on any bot that is working or waiting for you. The
+  button at its foot shows their names; the open space and its bots sit together in one block, and the
+  arrow beside another space shows its bots. Home, New space and Settings are there too. It replaces the
+  row of space icons in the title bar; ⌘1…9 and ⌃Tab work as before.
+- **Choose its side.** Settings → General → Sidebar puts it on the right or the left.
+
 ## 0.1.65
 
 - **Jump between spaces without going home.** Every space's title bar shows the other spaces' icons: click
