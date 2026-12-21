@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { spaceKeyDigit, spaceSwitchable, spaceSwitchTo } from '../components/space/space.utils';
-import type { SpaceSwitchMode, SpaceView } from '../types/space.types';
+import type { SpaceView } from '../types/space.types';
 import type { InstanceSummary } from '@miolo/contracts';
 
 export function useSpaceSwitch(instances: InstanceSummary[] | null, view: SpaceView | null, onGo: (next: SpaceView) => void) {
-  const [mode, setMode] = useState<SpaceSwitchMode | null>(null);
+  const [isHeld, setIsHeld] = useState(false);
 
   const go = (instanceId: string) => {
     const next = spaceSwitchTo(view, instanceId);
@@ -21,11 +21,11 @@ export function useSpaceSwitch(instances: InstanceSummary[] | null, view: SpaceV
 
       if (space) {
         event.preventDefault();
-        setMode(null);
+        setIsHeld(false);
         go(space.id);
-      } else if (mode === null && event.ctrlKey && event.key === 'Tab' && !event.metaKey && !event.altKey) {
+      } else if (!isHeld && event.ctrlKey && event.key === 'Tab' && !event.metaKey && !event.altKey) {
         event.preventDefault();
-        setMode('held');
+        setIsHeld(true);
       }
     };
 
@@ -34,5 +34,5 @@ export function useSpaceSwitch(instances: InstanceSummary[] | null, view: SpaceV
     return () => window.removeEventListener('keydown', spaceKey, true);
   });
 
-  return { mode, setMode, go };
+  return { isHeld, setIsHeld, go };
 }

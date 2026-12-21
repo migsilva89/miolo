@@ -20,9 +20,9 @@ import { fileLinkOf } from '../file/file.utils';
 import { NotesRoot } from '../notes/notes-root';
 import { SettingsRoot } from '../settings/settings-root';
 import { SpaceLook } from '../space/space-look';
-import { SpaceStrip } from '../space/space-strip';
+import { SpaceNav } from '../space/space-nav';
 import { SpaceWindow } from '../space/space-window';
-import { spaceLastSave, spaceLastView, spaceSwitchable } from '../space/space.utils';
+import { spaceLastSave, spaceLastView } from '../space/space.utils';
 import { UsageDialog } from '../usage/usage-dialog';
 import { WelcomeRoot } from '../welcome/welcome-root';
 import { WorkflowRoot } from '../workflow/workflow-root';
@@ -59,6 +59,7 @@ export function HomeRoot() {
   const [welcoming, setWelcoming] = useState(false);
   const [spaceRequest, setSpaceRequest] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const workflowState = useWorkflowState();
   const [workflowOpen, setWorkflowOpen] = useState<string | null | undefined>(undefined);
 
@@ -136,7 +137,16 @@ export function HomeRoot() {
     setView(next);
   });
 
-  const spaces = spaceSwitchable(known);
+  const leaveSpace = (instanceId: string | null) => {
+    if (view && view.instanceId !== instanceId) {
+      spaceLastSave(view);
+    }
+  };
+
+  const openBot = (instanceId: string, botId: string) => {
+    leaveSpace(instanceId);
+    openCard(instanceId, botId);
+  };
 
   const openMiniLink = (url: string, { instanceId, botId }: { instanceId: string; botId: string }) => {
     const fileUrl = fileLinkOf(url);
@@ -284,6 +294,8 @@ export function HomeRoot() {
           <HomeUpdate />
           <SettingsRoot
             instances={known}
+            isOpen={isSettingsOpen}
+            setIsOpen={setIsSettingsOpen}
             onAddSpace={() => setSpaceRequest((count) => count + 1)}
             onChanged={reload}
             onChat={(bot) => void openChat(bot)}
@@ -344,22 +356,30 @@ export function HomeRoot() {
         <SpaceWindow
           instance={open}
           instances={known}
-          strip={spaces.length > 1 && view ? (
-            <SpaceStrip
+          nav={view && (view.instanceId !== BOT_NO_SPACE || view.botId) ? (
+            <SpaceNav
+              botId={view.botId}
               currentId={view.instanceId}
               icons={icons}
-              spaces={spaces}
-              onMore={() => switcher.setMode('click')}
+              instances={known}
+              onAddSpace={() => {
+                leaveSpace(null);
+                setView(null);
+                setSpaceRequest((count) => count + 1);
+              }}
+              onBot={openBot}
+              onHome={() => {
+                leaveSpace(null);
+                setView(null);
+              }}
+              onSettings={() => setIsSettingsOpen(true)}
               onSpace={switcher.go}
             />
           ) : null}
           view={view}
           onChanged={reload}
           onView={(next) => {
-            if (view && next?.instanceId !== view.instanceId) {
-              spaceLastSave(view);
-            }
-
+            leaveSpace(next?.instanceId ?? null);
             setView(next);
           }}
         />
@@ -379,20 +399,13 @@ export function HomeRoot() {
             });
           }}
         />
-        {switcher.mode ? (
+        {switcher.isHeld ? (
           <HomeSwitch
             currentId={view?.instanceId ?? null}
             icons={icons}
             instances={known}
-            mode={switcher.mode}
-            onBot={(instanceId, botId) => {
-              if (view && view.instanceId !== instanceId) {
-                spaceLastSave(view);
-              }
-
-              openCard(instanceId, botId);
-            }}
-            onClose={() => switcher.setMode(null)}
+            onBot={openBot}
+            onClose={() => switcher.setIsHeld(false)}
             onSpace={switcher.go}
           />
         ) : null}

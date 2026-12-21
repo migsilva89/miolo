@@ -3,8 +3,9 @@ import { Button, Input, SegmentedControl } from '@miolo/ui';
 import { useState } from 'react';
 import { useLargeQuestions } from '../../hooks/use-large-questions';
 import { useLook } from '../../hooks/use-look';
+import { useNavSide } from '../../hooks/use-nav-side';
 import { rpc } from '../../services/rpc/rpc.client';
-import { settingsLook } from '../../types/settings.types';
+import { settingsLook, settingsNavSide } from '../../types/settings.types';
 import styles from '../dialog/dialog.module.css';
 import { SettingsNotices } from './settings-notices';
 import type { SystemInfo } from '@miolo/contracts';
@@ -17,6 +18,7 @@ interface SettingsGeneralProps {
 
 export function SettingsGeneral({ info, onChanged, onWelcome }: SettingsGeneralProps) {
   const { look, choose } = useLook();
+  const navSide = useNavSide();
   const largeQuestions = useLargeQuestions();
   const [failure, setFailure] = useState<string | null>(null);
   const [home, setHome] = useState(info.browserHome);
@@ -113,6 +115,24 @@ export function SettingsGeneral({ info, onChanged, onWelcome }: SettingsGeneralP
 
               if (parsed.success) {
                 choose(parsed.data);
+              }
+            }}
+          />
+        </div>
+        <div className={styles.rowItem}>
+          <span className={styles.rowText}>
+            Sidebar
+            <span>The side of a space's window that lists your spaces and bots. On this device only.</span>
+          </span>
+          <SegmentedControl
+            label="Sidebar"
+            options={[{ value: 'right', label: 'Right' }, { value: 'left', label: 'Left' }]}
+            value={navSide.side}
+            onValueChange={(value) => {
+              const parsed = settingsNavSide.safeParse(value);
+
+              if (parsed.success) {
+                navSide.choose(parsed.data);
               }
             }}
           />
