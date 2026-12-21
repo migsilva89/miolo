@@ -9,6 +9,8 @@
 .label::before { content: ''; flex: none; width: 24px; border-top: 1px solid var(--border); }
 .nav[data-open] .label::before { display: none; }
 .nav:not([data-open]) .label > span { display: none; }
+.label:first-child { margin-top: 0; }
+.nav:not([data-open]) .label:first-child { display: none; }
 
 .row { display: flex; flex: none; align-items: center; gap: 10px; width: 100%; min-width: 0; box-sizing: border-box; height: 34px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary);
   font: inherit; font-size: var(--text-sm); text-align: left; white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
