@@ -2,6 +2,12 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.67
+
+- **The sidebar opens what you click.** A space in the sidebar always shows its Board, even the space already
+  open; a bot opens its chat beside its space's Board. The Home row is gone: the window's close button
+  takes you home. ⌘1…9 and ⌃Tab still bring each space back as you left it.
+
 ## 0.1.66
 
 - **A sidebar of every space and bot.** Inside a space, a column on the right edge lists your bots without a
