@@ -34,7 +34,7 @@
 :global(:root[data-nav-names='names']) .nav:not([data-open]) { width: 88px; padding-inline: 5px; }
 :global(:root[data-nav-names='names']) .nav:not([data-open]) .list .row { flex-direction: column; justify-content: center; gap: 2px; height: 48px; padding: 0 4px; }
 :global(:root[data-nav-names='names']) .nav:not([data-open]) .list .row[data-kid] { height: 44px; }
-:global(:root[data-nav-names='names']) .nav:not([data-open]) :is(.name:not([data-long]), .short) { display: block; max-width: 100%; overflow: hidden; font-size: 11px; line-height: 14px; text-overflow: ellipsis; }
+:global(:root[data-nav-names='names']) .nav:not([data-open]) :is(.name:not([data-has-short]), .short) { display: block; max-width: 100%; overflow: hidden; font-size: 11px; line-height: 14px; text-overflow: ellipsis; }
 :global(:root[data-nav-names='names']) .nav:not([data-open]) > .row, :global(:root[data-nav-names='names']) .nav:not([data-open]) .label { justify-content: center; }
 
 .spaceRow { display: flex; align-items: center; }

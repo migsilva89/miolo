@@ -8,27 +8,14 @@ interface ModuleIconProps {
 
 export function ModuleIcon({ icon, name, size = 18 }: ModuleIconProps) {
   if (icon?.trimStart().startsWith('<svg')) {
-    if (moduleIconHasColours(icon)) {
-      return (
-        <img
-          alt=""
-          src={`data:image/svg+xml;utf8,${encodeURIComponent(moduleIconInk(icon))}`}
-          style={{
-            display: 'inline-block',
-            width: size,
-            height: size,
-            objectFit: 'contain',
-          }}
-        />
-      );
-    }
-
-    const image = `url("data:image/svg+xml;utf8,${encodeURIComponent(icon)}") center / contain no-repeat`;
+    const hasColours = moduleIconHasColours(icon);
+    const image = `url("data:image/svg+xml;utf8,${encodeURIComponent(hasColours ? moduleIconInk(icon) : icon)}") center / contain no-repeat`;
+    const paint = hasColours ? { background: image } : { background: 'currentColor', mask: image, WebkitMask: image };
 
     return (
       <span
         aria-hidden="true"
-        style={{ display: 'inline-block', width: size, height: size, background: 'currentColor', mask: image, WebkitMask: image }}
+        style={{ display: 'inline-block', width: size, height: size, ...paint }}
       />
     );
   }

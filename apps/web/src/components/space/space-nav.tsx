@@ -142,7 +142,7 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
                       />
                       {isUnfolded ? null : sign(space.bots)}
                     </span>
-                    <span className={styles.name} data-long={space.shortLabel === null ? undefined : ''}>{space.label}</span>
+                    <span className={styles.name} data-has-short={space.shortLabel === null ? undefined : ''}>{space.label}</span>
                     {space.shortLabel === null ? null : <span className={styles.short}>{space.shortLabel}</span>}
                     {index < 9 ? <span className={styles.key}>{spaceKeyName(index + 1)}</span> : null}
                   </button>
