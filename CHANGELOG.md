@@ -2,6 +2,11 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.68
+
+- **Claude Opus 5.6 and Sonnet 5.6.** Both are in the model pickers for bots signed in to Claude, and the
+  Space Builder now uses Opus 5.6.
+
 ## 0.1.67
 
 - **The sidebar opens what you click.** A space in the sidebar always shows its Board, even the space already
