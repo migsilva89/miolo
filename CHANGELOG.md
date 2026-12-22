@@ -2,7 +2,7 @@
 
 Changes people who use Miolo will notice, newest first.
 
-## Unreleased
+## 0.1.69
 
 - **Space icons in their own colours.** A module's SVG icon shows its colours and gradients everywhere, the
   sidebar and the card alike; one drawn only in `currentColor` still takes the colour of the text. A new icon
