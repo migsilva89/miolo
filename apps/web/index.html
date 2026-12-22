@@ -19,6 +19,8 @@
         if (localStorage.getItem('miolo.large-questions') !== 'off') document.documentElement.dataset.largeQuestions = 'on';
         // The space window's sidebar of spaces and bots sits on the right unless moved. Keep in step with src/hooks/use-nav-side.ts.
         if (localStorage.getItem('miolo.spaceNav.side') === 'left') document.documentElement.dataset.navSide = 'left';
+        // Its closed column shows icons alone unless names are asked for. Keep in step with src/hooks/use-nav-names.ts.
+        if (localStorage.getItem('miolo.spaceNav.names') === 'names') document.documentElement.dataset.navNames = 'names';
       } catch {}
       // The dock window is transparent: its page draws no background from the first paint. Keep in step with DOCK_PATH and NOTE_QUICK_PATH.
       if (location.pathname === '/dock' || location.pathname === '/quick-note') document.documentElement.dataset.surface = 'dock';

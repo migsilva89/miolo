@@ -27,7 +27,12 @@ export const botManageCreate = botManageFields.partial().required({ name: true }
   permission: z.enum(BOT_GIVEN_PERMISSIONS).optional().describe('Its access, as the owner chose: read-only (only reads), ask (asks before every write), auto (writes what the owner asked for, asks about anything else) or full (writes without asking, the default). Only a bot that looks after spaces may set it.'),
 }).strict();
 
-export const botManageUpdate = botManageFields.partial().extend({
+export const botManageUpdate = botManageFields.extend({
+  inherit: botSettings.shape.inherit.unwrap(),
+  sharedSkills: botSettings.shape.sharedSkills.unwrap(),
+  sharedMcp: botSettings.shape.sharedMcp.unwrap(),
+  spaces: botSettings.shape.spaces.unwrap(),
+}).partial().extend({
   botId: z.string().min(1).max(256).describe('A bot ID from bot_list, or your own.'),
 }).strict();
 

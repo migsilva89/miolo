@@ -15,6 +15,7 @@ interface PanelCardProps {
 export function PanelCard({ instance, onChanged }: PanelCardProps) {
   const views = useModuleViews();
   const [name, setName] = useState(instance.label);
+  const [shortName, setShortName] = useState(instance.shortLabel ?? '');
   const [folder, setFolder] = useState(instance.folder ?? '');
   const [folderProblem, setFolderProblem] = useState<string | null>(null);
 
@@ -24,6 +25,15 @@ export function PanelCard({ instance, onChanged }: PanelCardProps) {
     }
 
     await rpc.instances.rename({ instanceId: instance.id, label: name.trim() });
+    await onChanged();
+  };
+
+  const renameShort = async () => {
+    if (shortName.trim() === (instance.shortLabel ?? '')) {
+      return;
+    }
+
+    await rpc.instances.rename({ instanceId: instance.id, shortLabel: shortName.trim() || null });
     await onChanged();
   };
 
@@ -80,6 +90,26 @@ export function PanelCard({ instance, onChanged }: PanelCardProps) {
           value={name}
           onBlur={() => void rename()}
           onChange={(event) => setName(event.target.value)}
+        />
+      </form>
+      <form
+        className={styles.row}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void renameShort();
+        }}
+      >
+        <label className={styles.rowText} htmlFor={`${instance.id}-short-name`}>
+          <span className={styles.rowTitle}>Short name</span>
+          <span className={styles.rowNote}>Shown under its icon in the sidebar; empty means its name</span>
+        </label>
+        <input
+          className={styles.input}
+          id={`${instance.id}-short-name`}
+          maxLength={24}
+          value={shortName}
+          onBlur={() => void renameShort()}
+          onChange={(event) => setShortName(event.target.value)}
         />
       </form>
       <form

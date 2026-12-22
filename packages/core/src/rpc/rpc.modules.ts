@@ -6,6 +6,7 @@ import { authedRouter } from './rpc.procedures';
 
 export const modules = {
   list: authedRouter.modules.list.handler(({ context }) => context.instances.queries.moduleList()),
+  icons: authedRouter.modules.icons.handler(({ context }) => context.instances.queries.moduleIcons()),
   views: authedRouter.modules.views.handler(({ context }) => context.instances.queries.moduleViews()),
   status: authedRouter.modules.status.handler(({ context }) => context.modules.queries.status()),
   logs: authedRouter.modules.logs.handler(({ context, input }) => context.modules.queries.logs(input.dir)),

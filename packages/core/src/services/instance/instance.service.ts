@@ -49,9 +49,13 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
       }),
       update: (params: InstanceTypes.InstanceUpdateParams) => instanceActionUpdate(deps, params),
       accountUse: (params: InstanceTypes.InstanceAccountUseParams) => instanceActionAccountUse(deps, params),
-      rename: ({ instanceId, label }: ContractsTypes.InstanceRenameInput) => instanceActionUpdate(deps, {
+      rename: ({ instanceId, label, shortLabel }: ContractsTypes.InstanceRenameInput) => instanceActionUpdate(deps, {
         instanceId,
-        change: (instance) => ({ ...instance, label }),
+        change: (instance) => ({
+          ...instance,
+          label: label ?? instance.label,
+          shortLabel: shortLabel === undefined ? instance.shortLabel : shortLabel ?? undefined,
+        }),
       }),
       colour: ({ instanceId, colour }: ContractsTypes.InstanceColourInput) => instanceActionUpdate(deps, {
         instanceId,
@@ -230,6 +234,7 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
         const found = deps.state.config.instances.find((instance) => instance.id === instanceId);
 
         return {
+          shortLabel: found?.shortLabel ?? null,
           peek: found?.peek ?? null,
           isPeekOn: found?.isPeekOn ?? false,
           folder: found?.folder ?? null,
@@ -251,6 +256,7 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
         starter: definition.starter ?? false,
         bots: (bots ?? []).map((bot) => ({ ...bot, routines: bot.routines ?? [] })),
       })),
+      moduleIcons: () => Object.fromEntries([...deps.modules.values()].flatMap(({ definition: { id, icon } }) => (icon ? [[id, icon]] : []))),
       moduleViews: () => [...deps.modules.values()].flatMap(({ definition, view }) => (view ? [{ id: definition.id, ...view }] : [])),
       defaultModel: () => deps.state.config.defaultModel ?? null,
       backgroundModel: () => deps.state.config.backgroundModel ?? null,

@@ -2,6 +2,17 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## Unreleased
+
+- **Space icons in their own colours.** A module's SVG icon shows its colours and gradients everywhere, the
+  sidebar and the card alike; one drawn only in `currentColor` still takes the colour of the text. A new icon
+  shows within seconds of reloading the module.
+- **Names under the sidebar's icons.** Settings → General → Sidebar names puts each space's and bot's name under
+  its icon while the sidebar is collapsed. A space can have a short name just for it, in its settings.
+- **Bots change only what you asked.** A bot that changed one setting of another bot, such as its face, also put
+  its shared skills, MCP servers and spaces back to their defaults. And renaming a space or turning it on or off
+  through a bot works again.
+
 ## 0.1.68
 
 - **Claude Opus 5.6 and Sonnet 5.6.** Both are in the model pickers for bots signed in to Claude, and the

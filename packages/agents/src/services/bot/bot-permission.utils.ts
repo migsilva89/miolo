@@ -4,7 +4,7 @@ import { match, P } from 'ts-pattern';
 import { botManageActivityArgs } from '../../types/bot-manage.types';
 import { botCommandArgs, botMadeId, botModuleArgs, botToolArgs, botToolPath } from '../../types/bot.types';
 import { routineToolAsker, routineToolCreate, routineToolProposed } from '../../types/routine-tool.types';
-import { spaceManageAdd, spaceManageUpdate } from '../../types/space-manage.types';
+import { spaceManageAdd, spaceManageArgs } from '../../types/space-manage.types';
 import { ATTACHMENT_ENTRY } from '../attachment/attachment.constants';
 import { BACKGROUND_TOOL } from '../background/background.constants';
 import { collaborationQueryInput } from '../collaboration/collaboration-query.input';
@@ -59,7 +59,7 @@ function botPermissionBuilding(deps: BotTypes.BotServiceDeps, target: BotTypes.B
   return {
     building,
     built,
-    isBuiltSpace: name === 'space_update' && spaces.has(spaceManageUpdate.partial().catch({}).parse(args).spaceId ?? ''),
+    isBuiltSpace: name === 'space_update' && spaces.has(spaceManageArgs.parse(args).spaceId ?? ''),
   };
 }
 

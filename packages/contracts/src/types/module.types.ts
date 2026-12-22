@@ -31,6 +31,8 @@ export const moduleSummary = z.object({
 
 export const moduleList = z.array(moduleSummary);
 
+export const moduleIcons = z.record(z.string(), z.string());
+
 export const moduleViews = z.array(z.object({
   id: z.string(),
   js: z.string(),

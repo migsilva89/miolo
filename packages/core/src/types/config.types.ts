@@ -16,6 +16,7 @@ const configInstanceSchema = z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/u),
   module: z.string(),
   label: z.string().optional(),
+  shortLabel: z.string().optional(),
   enabled: z.boolean().default(true),
   settings: z.record(z.string(), z.unknown()).default({}),
   place: instancePlace.optional(),

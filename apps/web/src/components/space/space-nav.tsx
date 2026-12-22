@@ -142,7 +142,8 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
                       />
                       {isUnfolded ? null : sign(space.bots)}
                     </span>
-                    <span className={styles.name}>{space.label}</span>
+                    <span className={styles.name} data-has-short={space.shortLabel === null ? undefined : ''}>{space.label}</span>
+                    {space.shortLabel === null ? null : <span className={styles.short}>{space.shortLabel}</span>}
                     {index < 9 ? <span className={styles.key}>{spaceKeyName(index + 1)}</span> : null}
                   </button>
                 ))}
@@ -186,12 +187,12 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
         ))}
       </div>
       <Tooltip
-        content={isOpen ? 'Hide names' : 'Show names'}
+        content={isOpen ? 'Collapse sidebar' : 'Expand sidebar'}
         side={tipSide}
       >
         <button
           aria-expanded={isOpen}
-          aria-label={isOpen ? 'Hide names' : 'Show names'}
+          aria-label={isOpen ? 'Collapse sidebar' : 'Expand sidebar'}
           className={styles.row}
           type="button"
           onClick={toggleNav}

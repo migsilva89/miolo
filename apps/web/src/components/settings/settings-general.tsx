@@ -3,9 +3,10 @@ import { Button, Input, SegmentedControl } from '@miolo/ui';
 import { useState } from 'react';
 import { useLargeQuestions } from '../../hooks/use-large-questions';
 import { useLook } from '../../hooks/use-look';
+import { useNavNames } from '../../hooks/use-nav-names';
 import { useNavSide } from '../../hooks/use-nav-side';
 import { rpc } from '../../services/rpc/rpc.client';
-import { settingsLook, settingsNavSide } from '../../types/settings.types';
+import { settingsLook, settingsNavNames, settingsNavSide } from '../../types/settings.types';
 import styles from '../dialog/dialog.module.css';
 import { SettingsNotices } from './settings-notices';
 import type { SystemInfo } from '@miolo/contracts';
@@ -18,6 +19,7 @@ interface SettingsGeneralProps {
 
 export function SettingsGeneral({ info, onChanged, onWelcome }: SettingsGeneralProps) {
   const { look, choose } = useLook();
+  const navNames = useNavNames();
   const navSide = useNavSide();
   const largeQuestions = useLargeQuestions();
   const [failure, setFailure] = useState<string | null>(null);
@@ -133,6 +135,24 @@ export function SettingsGeneral({ info, onChanged, onWelcome }: SettingsGeneralP
 
               if (parsed.success) {
                 navSide.choose(parsed.data);
+              }
+            }}
+          />
+        </div>
+        <div className={styles.rowItem}>
+          <span className={styles.rowText}>
+            Sidebar names
+            <span>What the sidebar shows while it is collapsed. A space can have a short name for it, in its settings. On this device only.</span>
+          </span>
+          <SegmentedControl
+            label="Sidebar names"
+            options={[{ value: 'icons', label: 'Icons only' }, { value: 'names', label: 'Icons and names' }]}
+            value={navNames.names}
+            onValueChange={(value) => {
+              const parsed = settingsNavNames.safeParse(value);
+
+              if (parsed.success) {
+                navNames.choose(parsed.data);
               }
             }}
           />

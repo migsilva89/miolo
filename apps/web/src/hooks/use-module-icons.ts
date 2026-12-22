@@ -1,14 +1,6 @@
-import { useEffect, useState } from 'react';
-import { rpc } from '../services/rpc/rpc.client';
+import { useSyncExternalStore } from 'react';
+import { moduleIconsRead, moduleViewsSubscribe } from '../components/module/module.utils';
 
 export function useModuleIcons() {
-  const [icons, setIcons] = useState<Partial<Record<string, string>>>({});
-
-  useEffect(() => {
-    void rpc.modules.list().then((modules) => {
-      setIcons(Object.fromEntries(modules.flatMap((module) => (module.icon ? [[module.id, module.icon]] : []))));
-    }, () => undefined);
-  }, []);
-
-  return icons;
+  return useSyncExternalStore(moduleViewsSubscribe, moduleIconsRead);
 }
