@@ -6,7 +6,7 @@ export interface CardServiceDeps {
   problems: () => InstanceProblem[];
   disabled: () => InstanceSleeping[];
   place: (instanceId: string) => ContractsTypes.InstancePlace | null;
-  peek: (instanceId: string) => { peek: ContractsTypes.InstancePeek | null; isPeekOn: boolean; folder: string | null; colour: ContractsTypes.InstanceSummary['colour']; tint: ContractsTypes.InstanceTint; isTintOn: boolean };
+  peek: (instanceId: string) => { shortLabel: string | null; peek: ContractsTypes.InstancePeek | null; isPeekOn: boolean; folder: string | null; colour: ContractsTypes.InstanceSummary['colour']; tint: ContractsTypes.InstanceTint; isTintOn: boolean };
   bots: (instanceId: string) => ContractsTypes.BotSummary[];
   onRefreshed: () => Promise<void>;
   refreshOf: (instanceId: string) => number | null;

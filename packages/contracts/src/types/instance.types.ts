@@ -17,6 +17,7 @@ export const instanceSummary = z.object({
   id: z.string(),
   module: z.string(),
   label: z.string(),
+  shortLabel: z.string().nullable(),
   enabled: z.boolean(),
   parts: z.array(z.string()),
   writes: z.array(z.string()).default([]),
@@ -70,7 +71,8 @@ export const instanceRefreshInput = z.object({
 
 export const instanceRenameInput = z.object({
   instanceId: z.string(),
-  label: z.string().trim().min(1),
+  label: z.string().trim().min(1).optional(),
+  shortLabel: z.string().trim().min(1).max(24).nullable().optional(),
 });
 
 export const instanceColourInput = z.object({

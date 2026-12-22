@@ -20,6 +20,7 @@ export const HOME_LOOSE: ContractsTypes.InstanceSummary = {
   id: BOT_NO_SPACE,
   module: BOT_NO_SPACE,
   label: 'Bots without a space',
+  shortLabel: null,
   enabled: true,
   parts: [],
   writes: [],

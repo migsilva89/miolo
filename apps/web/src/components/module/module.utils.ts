@@ -10,6 +10,10 @@ const moduleViewsListeners = new Set<() => void>();
 
 const moduleViewsSnapshot = new Map<'views', ViewRegistry>();
 
+const MODULE_NO_ICONS: Partial<Record<string, string>> = {};
+
+const moduleIconsSnapshot = new Map<'icons', Partial<Record<string, string>>>();
+
 const moduleViewsTimer = new Map<'timer', ReturnType<typeof setInterval>>();
 
 async function moduleViewLoad({ id, js, css }: ModuleViews[number]): Promise<[string, ViewModule]> {
@@ -38,6 +42,20 @@ async function moduleViewLoad({ id, js, css }: ModuleViews[number]): Promise<[st
   return [id, view];
 }
 
+async function moduleIconsSync(): Promise<void> {
+  const next = await rpc.modules.icons().catch(() => null);
+
+  if (next && JSON.stringify(next) !== JSON.stringify(moduleIconsRead())) {
+    moduleIconsSnapshot.set('icons', next);
+    moduleViewsListeners.forEach((listener) => listener());
+  }
+}
+
+async function moduleSync(): Promise<void> {
+  void moduleIconsSync();
+  await moduleViewsSync();
+}
+
 async function moduleViewsSync(): Promise<void> {
   const list = await rpc.modules.views().catch(() => null);
 
@@ -63,12 +81,16 @@ export function moduleViewsRead(): ViewRegistry | null {
   return moduleViewsSnapshot.get('views') ?? null;
 }
 
+export function moduleIconsRead(): Partial<Record<string, string>> {
+  return moduleIconsSnapshot.get('icons') ?? MODULE_NO_ICONS;
+}
+
 export function moduleViewsSubscribe(listener: () => void): () => void {
   moduleViewsListeners.add(listener);
 
   if (!moduleViewsTimer.has('timer')) {
-    void moduleViewsSync();
-    moduleViewsTimer.set('timer', setInterval(() => void moduleViewsSync(), MODULE_VIEWS_POLL_MS));
+    void moduleSync();
+    moduleViewsTimer.set('timer', setInterval(() => void moduleSync(), MODULE_VIEWS_POLL_MS));
   }
 
   return () => {

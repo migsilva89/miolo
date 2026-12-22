@@ -1,3 +1,5 @@
+import { moduleIconHasColours, moduleIconInk } from './module-icon.utils';
+
 interface ModuleIconProps {
   icon: string | null;
   name: string;
@@ -6,6 +8,21 @@ interface ModuleIconProps {
 
 export function ModuleIcon({ icon, name, size = 18 }: ModuleIconProps) {
   if (icon?.trimStart().startsWith('<svg')) {
+    if (moduleIconHasColours(icon)) {
+      return (
+        <img
+          alt=""
+          src={`data:image/svg+xml;utf8,${encodeURIComponent(moduleIconInk(icon))}`}
+          style={{
+            display: 'inline-block',
+            width: size,
+            height: size,
+            objectFit: 'contain',
+          }}
+        />
+      );
+    }
+
     const image = `url("data:image/svg+xml;utf8,${encodeURIComponent(icon)}") center / contain no-repeat`;
 
     return (

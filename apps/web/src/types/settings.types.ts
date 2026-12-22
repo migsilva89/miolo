@@ -35,3 +35,7 @@ export type SettingsLook = z.infer<typeof settingsLook>;
 export const settingsNavSide = z.enum(['right', 'left']).catch('right');
 
 export type SettingsNavSide = z.infer<typeof settingsNavSide>;
+
+export const settingsNavNames = z.enum(['icons', 'names']).catch('icons');
+
+export type SettingsNavNames = z.infer<typeof settingsNavNames>;

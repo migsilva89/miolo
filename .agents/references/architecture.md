@@ -53,7 +53,7 @@ Miolo builds on other open-source projects; their licences are in `THIRD_PARTY_N
 - **Space window**: a card opens it. A rail of the space's bots on the left, the chosen bot's chat,
   and a pane beside it with the module's Board, the space's or a bot's settings, or the new-bot form.
   On its right edge (or left, in Settings), a sidebar of every space and bot, the bots without a space
-  first: a column of icons that a button at its foot opens into names, like the rail's.
+  first: a column of icons, with names under them if Settings says so, that a button at its foot opens into a named tree.
 - **Mini chat**: a bot's face on the home opens a small chat below its card, without the space window.
 - **Welcome**: a first run, with no spaces, explains spaces, modules and bots, connects a model, and
   offers the Space Builder, a bot that sets up spaces in its chat; creating it opens that chat.
@@ -72,7 +72,7 @@ add `tools.ts` and the bots of its spaces can act with it.
 
 ```
 <module>/
-  module.ts        required: id, name, description, icon (an emoji or an inline SVG), version, requires, single, example (one question for its bot); hidden keeps it off the list of new spaces unless a space already uses it
+  module.ts        required: id, name, description, icon (an emoji or an inline SVG, shown in its own colours, or in the text's colour when it only uses currentColor), version, requires, single, example (one question for its bot); hidden keeps it off the list of new spaces unless a space already uses it
   settings.ts      its settings (zod); the settings form is drawn from it. A field's meta can make
                    it a secret, a sign-in, a secret handed to bots by name with its allowed hosts, or a
                    `choices` list (checkboxes; the stored list holds the unticked values)

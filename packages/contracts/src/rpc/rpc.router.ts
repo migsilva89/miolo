@@ -71,7 +71,7 @@ import { instanceAddInput, instanceChangeResult, instanceColourInput, instanceEn
 import { judgeInput, judgeRules, judgeSaveResult, judgeState } from '../types/judge.types';
 import { mediaChangeResult, mediaData, mediaList, mediaManyResult, mediaManyTarget, mediaSaved, mediaTarget } from '../types/media.types';
 import { memoryChangeResult, memoryGiveBackInput, memoryList, memoryRemoveInput, memorySaveInput, memoryTarget } from '../types/memory.types';
-import { moduleChangeResult, moduleExampleInput, moduleFolderInput, moduleInstallInput, moduleInstallResult, moduleList, moduleLogs, moduleLogsInput, moduleLookRequest, moduleLookResultInput, moduleReloadResult, moduleStatus, moduleTarget, moduleUpdateCheckResult, moduleViews } from '../types/module.types';
+import { moduleChangeResult, moduleExampleInput, moduleFolderInput, moduleIcons, moduleInstallInput, moduleInstallResult, moduleList, moduleLogs, moduleLogsInput, moduleLookRequest, moduleLookResultInput, moduleReloadResult, moduleStatus, moduleTarget, moduleUpdateCheckResult, moduleViews } from '../types/module.types';
 import { note, noteChangeResult, noteImage, noteImageInput, noteList, noteListInput, notePinInput, noteSaveInput, noteTarget } from '../types/note.types';
 import { outsideBotList, outsideReadInput, outsideReadResult, outsideSendInput, outsideSendResult, outsideSetup, outsideWaitInput, outsideWaitResult } from '../types/outside.types';
 import { phoneDeviceTarget, phoneOnInput, phonePair, phonePushInput, phonePushMute, phonePushState, phonePushTestResult, phoneStatus } from '../types/phone.types';
@@ -99,6 +99,7 @@ export const RPC_SOCKET_PATH = '/rpc-socket';
 export const contract = {
   modules: {
     list: ocAuth.output(moduleList),
+    icons: ocAuth.output(moduleIcons),
     views: ocAuth.output(moduleViews),
     status: ocAuth.output(moduleStatus),
     logs: ocAuth.input(moduleLogsInput).output(moduleLogs),
