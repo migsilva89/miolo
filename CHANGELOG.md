@@ -2,6 +2,12 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## 0.1.70
+
+- **Signing in to an AI no longer looks stuck.** In Settings → AI, the next step of a sign-in opens right under
+  the provider you clicked, and scrolls into view. Before, it was drawn below the whole list, out of sight.
+- **A failed sign-in says why.** Its error shows under that provider, in Settings too.
+
 ## 0.1.69
 
 - **Space icons in their own colours.** A module's SVG icon shows its colours and gradients everywhere, the
