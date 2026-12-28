@@ -1,6 +1,6 @@
 import { Button, DropdownMenu, ProviderLogo } from '@miolo/ui';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import { DialogAiSession } from './dialog-ai-session';
 import styles from './dialog.module.css';
@@ -36,7 +36,9 @@ export function DialogAi({ all = false, only, providers: { list, models, reload 
   const accounts = providers.filter((provider) => !DIALOG_FEATURED.includes(provider.id) && dialogAiIsShown(provider));
   const shown = [...featured, ...accounts];
   const others = providers.filter((provider) => !shown.includes(provider));
-  const session = list?.session?.status === 'pending' ? list.session : null;
+  const latest = list?.session ?? null;
+  const session = latest?.status === 'pending' ? latest : null;
+  const isSessionInRow = shown.some((provider) => provider.id === latest?.providerId);
   const connected = providers.filter((provider) => provider.connected).map((provider) => provider.id);
   const ownModels = only ? [] : models.filter((model) => connected.includes(model.provider));
   const current = models.find((model) => model.provider === list?.defaultModel?.provider && model.id === list.defaultModel.id);
@@ -54,38 +56,60 @@ export function DialogAi({ all = false, only, providers: { list, models, reload 
     await reload();
   };
 
+  const sessionView = session ? (
+    <DialogAiSession
+      session={session}
+      onCancel={() => void run(async () => {
+        await rpc.providers.cancel({ id: session.id });
+      })}
+      onReply={(promptId, answer) => void run(async () => {
+        await rpc.providers.answer({
+          id: session.id,
+          promptId,
+          answer,
+        });
+      })}
+    />
+  ) : null;
+
+  const sessionError = latest?.status === 'failed' && latest.error ? <p className={styles.error}>{latest.error}</p> : null;
+  const sessionStep = sessionView ?? sessionError;
+
   return (
     <>
       <div className={styles.rows}>
         {shown.map((provider) => (
-          <div className={styles.rowItem} key={provider.id}>
-            <span className={styles.badge}><ProviderLogo providerId={provider.id} /></span>
-            <span className={styles.rowText}>
-              {provider.name}
-              <span>{provider.connected ? 'Connected' : 'Not connected'}</span>
-            </span>
-            {provider.connected ? <span className={styles.ok}><Check size={14} /></span> : null}
-            {provider.connected && all && provider.source === 'stored' ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => void run(async () => {
-                  await rpc.providers.disconnect({ providerId: provider.id });
-                })}
-              >Sign out</Button>
-            ) : null}
-            {provider.connected ? null : provider.authTypes.filter((authType) => (authType === 'oauth' ? !DIALOG_HIDDEN.includes(provider.id) : all || only !== undefined)).map((authType) => (
-              <Button
-                disabled={session !== null}
-                key={authType}
-                size="sm"
-                variant="secondary"
-                onClick={() => void run(async () => {
-                  await rpc.providers.connect({ providerId: provider.id, authType });
-                })}
-              >{authType === 'oauth' ? 'Sign in' : 'API key'}</Button>
-            ))}
-          </div>
+          <Fragment key={provider.id}>
+            <div className={styles.rowItem}>
+              <span className={styles.badge}><ProviderLogo providerId={provider.id} /></span>
+              <span className={styles.rowText}>
+                {provider.name}
+                <span>{provider.connected ? 'Connected' : 'Not connected'}</span>
+              </span>
+              {provider.connected ? <span className={styles.ok}><Check size={14} /></span> : null}
+              {provider.connected && all && provider.source === 'stored' ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void run(async () => {
+                    await rpc.providers.disconnect({ providerId: provider.id });
+                  })}
+                >Sign out</Button>
+              ) : null}
+              {provider.connected ? null : provider.authTypes.filter((authType) => (authType === 'oauth' ? !DIALOG_HIDDEN.includes(provider.id) : all || only !== undefined)).map((authType) => (
+                <Button
+                  disabled={session !== null}
+                  key={authType}
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void run(async () => {
+                    await rpc.providers.connect({ providerId: provider.id, authType });
+                  })}
+                >{authType === 'oauth' ? 'Sign in' : 'API key'}</Button>
+              ))}
+            </div>
+            {sessionStep && latest?.providerId === provider.id ? <div className={styles.rowSession}>{sessionStep}</div> : null}
+          </Fragment>
         ))}
         {others.length > 0 ? (
           <div className={styles.rowItem}>
@@ -160,21 +184,7 @@ export function DialogAi({ all = false, only, providers: { list, models, reload 
           </div>
         ) : null}
       </div>
-      {session ? (
-        <DialogAiSession
-          session={session}
-          onCancel={() => void run(async () => {
-            await rpc.providers.cancel({ id: session.id });
-          })}
-          onReply={(promptId, answer) => void run(async () => {
-            await rpc.providers.answer({
-              id: session.id,
-              promptId,
-              answer,
-            });
-          })}
-        />
-      ) : null}
+      {isSessionInRow ? null : sessionStep}
       {failure ? <p className={styles.error}>{failure}</p> : null}
     </>
   );

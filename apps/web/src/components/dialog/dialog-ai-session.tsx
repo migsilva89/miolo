@@ -1,5 +1,5 @@
 import { Button, Input } from '@miolo/ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './dialog.module.css';
 import type { ProviderSession } from '@miolo/contracts';
 
@@ -11,10 +11,15 @@ interface DialogAiSessionProps {
 
 export function DialogAiSession({ session, onReply, onCancel }: DialogAiSessionProps) {
   const [answer, setAnswer] = useState('');
+  const panel = useRef<HTMLDivElement>(null);
   const { prompt } = session;
 
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: 'nearest' });
+  }, [prompt?.id]);
+
   return (
-    <div className={styles.session}>
+    <div className={styles.session} ref={panel}>
       {session.events.map((event) => (
         <span key={JSON.stringify(event)}>
           {event.type === 'auth_url' ? (
