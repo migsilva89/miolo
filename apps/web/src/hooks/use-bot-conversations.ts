@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { chatSeenIsUnread, chatSeenRead } from '../components/chat/chat-seen.utils';
 import { rpc } from '../services/rpc/rpc.client';
-import type { BotCloseMemoryChoice, BotConversation } from '@miolo/contracts';
+import type { BotCloseMemoryChoice, BotConversation, InstanceSummary } from '@miolo/contracts';
 
 const CONVERSATIONS_REFRESH_MS = 3000;
 
@@ -37,6 +38,23 @@ export function useBotConversationsPicked(instanceId: string, botId: string) {
 
 export function useBotConversationsPick() {
   return (instanceId: string, botId: string, id: number) => conversationsPick(`${instanceId}/${botId}`, id);
+}
+
+export function useBotConversationsPickWaiting(instances: Pick<InstanceSummary, 'id' | 'bots'>[]) {
+  return (instanceId: string, botId: string | null | undefined) => {
+    const bot = instances.find((instance) => instance.id === instanceId)?.bots.find((candidate) => candidate.id === botId);
+
+    if (!bot) {
+      return;
+    }
+
+    const answeredId = chatSeenIsUnread(instanceId, bot, chatSeenRead()) ? bot.answeredConversationId : null;
+    const waitingId = bot.askingConversationId ?? answeredId;
+
+    if (waitingId !== null) {
+      conversationsPick(`${instanceId}/${bot.id}`, waitingId);
+    }
+  };
 }
 
 function chatOrderRank(order: number[], id: number) {

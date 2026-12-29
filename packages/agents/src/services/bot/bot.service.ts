@@ -74,7 +74,7 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
     alarm,
     open: new Map(),
     busy: new Set(),
-    answeredAt: new Map(),
+    answered: new Map(),
     questions: new Map(),
     building: new Map(),
     buildingSpaces: new Map(),
@@ -323,7 +323,11 @@ export function makeBotService(params: BotTypes.BotServiceParams) {
       talk: (input: ContractsTypes.BotTalkTarget) => botTalkRead(deps, input),
       busy: (input: BotTypes.BotTargetParams) => botToolBusy(deps.busy, input),
       heavyDrafts: (input: BotTypes.BotTargetParams) => deps.heavyDrafts.get(botToolKey(input)) ?? null,
-      answeredAt: (input: BotTypes.BotTargetParams) => deps.answeredAt.get(botToolKey(input)) ?? null,
+      answered: (input: BotTypes.BotTargetParams) => {
+        const last = deps.answered.get(botToolKey(input));
+
+        return { answeredAt: last?.at ?? null, answeredConversationId: last?.conversationId ?? null };
+      },
       asking: (input: BotTypes.BotTargetParams) => {
         const first = deps.questions.get(botToolKey(input))?.at(0);
 

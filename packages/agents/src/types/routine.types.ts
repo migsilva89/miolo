@@ -11,7 +11,7 @@ export interface RoutineServiceDeps {
 
 export interface RoutineTaskDeps {
   blocked: () => string | null;
-  noted: () => void;
+  noted: (conversationId: number) => void;
 }
 
 export type RoutineTask = PiTypes.Task<RoutineTaskInput, RoutineTaskState, null, object>;

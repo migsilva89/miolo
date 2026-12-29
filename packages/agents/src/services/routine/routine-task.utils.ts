@@ -72,7 +72,7 @@ async function routineTaskNote(
     },
   }, context);
 
-  deps.noted();
+  deps.noted(api.conversationId);
 }
 
 async function routineTaskIsQuiet(api: RoutineTypes.RoutineTaskRuntime, settled: PiDurableTypes.SettledSubmissionRecord, context: Context): Promise<boolean> {

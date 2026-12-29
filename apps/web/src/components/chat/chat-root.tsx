@@ -3,7 +3,6 @@ import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useBotChat } from '../../hooks/use-bot-chat';
 import { useBotConversations, useBotConversationsPick } from '../../hooks/use-bot-conversations';
 import { useBotDirectory } from '../../hooks/use-bot-directory';
-import { useBotSeen } from '../../hooks/use-bot-seen';
 import { useBotTalks } from '../../hooks/use-bot-talks';
 import { useBotThreads } from '../../hooks/use-bot-threads';
 import { useBotWaits } from '../../hooks/use-bot-waits';
@@ -29,6 +28,7 @@ import { ChatPins } from './chat-pins';
 import { ChatQueue } from './chat-queue';
 import { ChatRoutines } from './chat-routines';
 import { ChatSearch } from './chat-search';
+import { ChatSeen } from './chat-seen';
 import { ChatSessionEnd } from './chat-session-end';
 import { ChatSkill } from './chat-skill';
 import { ChatSummary } from './chat-summary';
@@ -129,7 +129,6 @@ export function ChatRoot({
     }
   });
 
-  useBotSeen(instanceId, bot);
   const waits = useBotWaits(instanceId, bot.id, conversationId, limit === undefined);
   const isBusy = chat?.busy ?? false;
   const { thread, isPinned, toLatest, release, onScroll } = useChatPin();
@@ -209,6 +208,11 @@ export function ChatRoot({
           data-compact={limit ? true : undefined}
           style={chatBotStyle(bot.face.color)}
         >
+          <ChatSeen
+            activeId={tabs.activeId}
+            bot={bot}
+            instanceId={instanceId}
+          />
           <ChatTabs
             activeId={tabs.activeId}
             botId={bot.id}

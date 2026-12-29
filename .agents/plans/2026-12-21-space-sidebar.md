@@ -39,6 +39,12 @@ repository):
 - **A Settings row at the bottom opens Miolo's settings,** the ones behind the home's gear, which
   are unreachable from inside a space today.
 
+- **A sign is a door** (the owner, 2026-12-29: a dot on a space took two clicks, and then the wrong chat). A
+  folded space with an amber or white dot opens the bot behind it, in the conversation that asks or has the
+  unread answer; with no dot, or once its bots show below it, the space opens its Board as before. Amber is a
+  question, white an unread answer, and work going on a small dim dot, no longer green. An arrow at the edge
+  brings back a bot that needs the owner and is scrolled away. A bot of the open space keeps the open pane.
+
 ## Problem
 
 Since 2026-12-19 a space's title bar carries a row of the other spaces' icons. It leaves out the bots

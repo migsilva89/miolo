@@ -1,16 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { CHAT_SEEN_KEY, chatSeenIsUnread, chatSeenRead } from '../components/chat/chat-seen.utils';
 import { botSeenMap } from '../types/bot.types';
 import type { BotSummary } from '@miolo/contracts';
-
-const BOT_SEEN_KEY = 'miolo.bot.seen';
 
 const BOT_DONE_KEY = 'miolo.bot.done';
 
 const botSeenListeners = new Set<() => void>();
-
-function botSeenRead(name = BOT_SEEN_KEY): Record<string, number> {
-  return botSeenMap.parse(JSON.parse(localStorage.getItem(name) ?? '{}'));
-}
 
 function botSeenTell() {
   botSeenListeners.forEach((listener) => listener());
@@ -23,31 +18,31 @@ function botSeenSubscribe(listener: () => void) {
 }
 
 export function useBotSeenUnread(instanceId: string, bot: Pick<BotSummary, 'id' | 'answeredAt'>): boolean {
-  return useSyncExternalStore(botSeenSubscribe, () => (bot.answeredAt ?? 0) > (botSeenRead()[`${instanceId}/${bot.id}`] ?? 0));
+  return useSyncExternalStore(botSeenSubscribe, () => chatSeenIsUnread(instanceId, bot, chatSeenRead()));
 }
 
 export function useBotSeen(instanceId: string, bot: Pick<BotSummary, 'id' | 'answeredAt'>) {
   const key = `${instanceId}/${bot.id}`;
 
   useEffect(() => {
-    localStorage.setItem(BOT_SEEN_KEY, JSON.stringify({ ...botSeenRead(), [key]: Date.now() }));
+    localStorage.setItem(CHAT_SEEN_KEY, JSON.stringify({ ...chatSeenRead(), [key]: Date.now() }));
     botSeenTell();
   }, [key, bot.answeredAt]);
 }
 
 export function useBotSeenMap(): Record<string, number> {
-  const saved = useSyncExternalStore(botSeenSubscribe, () => localStorage.getItem(BOT_SEEN_KEY) ?? '{}');
+  const saved = useSyncExternalStore(botSeenSubscribe, () => localStorage.getItem(CHAT_SEEN_KEY) ?? '{}');
 
   return botSeenMap.parse(JSON.parse(saved));
 }
 
 export function useBotSeenMarkDone() {
   return (key: string) => {
-    localStorage.setItem(BOT_DONE_KEY, JSON.stringify({ ...botSeenRead(BOT_DONE_KEY), [key]: Date.now() }));
+    localStorage.setItem(BOT_DONE_KEY, JSON.stringify({ ...chatSeenRead(BOT_DONE_KEY), [key]: Date.now() }));
     botSeenTell();
   };
 }
 
 export function useBotSeenDone(key: string): boolean {
-  return useSyncExternalStore(botSeenSubscribe, () => (botSeenRead(BOT_DONE_KEY)[key] ?? 0) > (botSeenRead()[key] ?? 0));
+  return useSyncExternalStore(botSeenSubscribe, () => (chatSeenRead(BOT_DONE_KEY)[key] ?? 0) > (chatSeenRead()[key] ?? 0));
 }
