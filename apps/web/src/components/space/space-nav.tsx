@@ -1,11 +1,14 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { BotFace, ModuleIcon, Tooltip } from '@miolo/ui';
-import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Settings } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
-import { spaceNavUnfolded } from '../../types/space.types';
+import { useBotSeenMap } from '../../hooks/use-bot-seen';
+import { useNavBeyond } from '../../hooks/use-nav-beyond';
+import { SPACE_NAV_SIGN_TEXTS, spaceNavUnfolded } from '../../types/space.types';
 import { chatBotMood } from '../chat/chat.utils';
 import styles from './space-nav.module.css';
-import { spaceKeyName, spaceSwitchable } from './space.utils';
+import { spaceKeyName, spaceNavSign, spaceSwitchable } from './space.utils';
+import type { SpaceNavSign } from '../../types/space.types';
 import type { BotSummary, InstanceSummary } from '@miolo/contracts';
 import type { ReactElement } from 'react';
 
@@ -39,6 +42,14 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
   const spaces = spaceSwitchable(instances);
   const loose = instances.find((instance) => instance.id === BOT_NO_SPACE)?.bots ?? [];
 
+  const seen = useBotSeenMap();
+
+  const calling = instances.flatMap((instance) => instance.bots.map((bot) => ({ key: `${instance.id}/${bot.id}`, sign: spaceNavSign(instance.id, [bot], seen) })))
+    .filter(({ sign }) => sign !== null && sign.kind !== 'working')
+    .map(({ key }) => key);
+
+  const { list, beyond, reach } = useNavBeyond([...calling, currentId, ...unfolded, String(isOpen)].join(' '));
+
   const unfold = (next: string[]) => {
     localStorage.setItem(SPACE_NAV_UNFOLDED_KEY, JSON.stringify(next));
     setUnfolded(next);
@@ -57,44 +68,48 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
     >{row}</Tooltip>
   ));
 
-  const sign = (bots: BotSummary[]) => {
-    if (bots.some((bot) => bot.asking)) {
-      return (
-        <span
-          aria-label="Asks you"
-          className={styles.dot}
-          data-asking=""
-        />
-      );
-    }
+  const dot = (sign: SpaceNavSign | null) => (sign ? (
+    <span
+      aria-hidden
+      className={styles.dot}
+      data-kind={sign.kind}
+    />
+  ) : null);
 
-    return bots.some((bot) => bot.busy) ? <span aria-label="Working" className={styles.dot} /> : null;
+  const note = (sign: SpaceNavSign | null) => (sign ? <span className={styles.note} data-kind={sign.kind}>{SPACE_NAV_SIGN_TEXTS[sign.kind]}</span> : null);
+
+  const calls = (sign: SpaceNavSign | null) => (sign && sign.kind !== 'working' ? '' : undefined);
+
+  const botRow = (instanceId: string, bot: BotSummary, isKid: boolean) => {
+    const sign = spaceNavSign(instanceId, [bot], seen);
+    const label = sign ? `${bot.name}, ${SPACE_NAV_SIGN_TEXTS[sign.kind]}` : bot.name;
+
+    return tip(label, (
+      <button
+        aria-label={label}
+        aria-pressed={instanceId === currentId && bot.id === botId}
+        className={styles.row}
+        data-calls={calls(sign)}
+        data-kid={isKid || undefined}
+        data-off={!bot.on || undefined}
+        key={`${instanceId}/${bot.id}`}
+        type="button"
+        onClick={() => onBot(instanceId, bot.id)}
+      >
+        <span className={styles.icon}>
+          <BotFace
+            body={bot.face.body}
+            color={bot.face.color}
+            mood={chatBotMood(bot)}
+            size={isKid ? 18 : 22}
+          />
+          {dot(sign)}
+        </span>
+        <span className={styles.name}>{bot.name}</span>
+        {note(sign)}
+      </button>
+    ));
   };
-
-  const botRow = (instanceId: string, bot: BotSummary, isKid: boolean) => tip(bot.name, (
-    <button
-      aria-label={bot.name}
-      aria-pressed={instanceId === currentId && bot.id === botId}
-      className={styles.row}
-      data-kid={isKid || undefined}
-      data-off={!bot.on || undefined}
-      key={`${instanceId}/${bot.id}`}
-      type="button"
-      onClick={() => onBot(instanceId, bot.id)}
-    >
-      <span className={styles.icon}>
-        <BotFace
-          body={bot.face.body}
-          color={bot.face.color}
-          mood={chatBotMood(bot)}
-          size={isKid ? 18 : 22}
-        />
-        {sign([bot])}
-      </span>
-      <span className={styles.name}>{bot.name}</span>
-      {bot.asking || bot.busy ? <span className={styles.note}>{bot.asking ? 'asks you' : 'working'}</span> : null}
-    </button>
-  ));
 
   const ToggleIcon = {
     left: isOpen ? PanelLeftClose : PanelLeftOpen,
@@ -107,7 +122,16 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
       className={styles.nav}
       data-open={isOpen || undefined}
     >
-      <div className={styles.list}>
+      {beyond.above ? (
+        <button
+          aria-label="Show the bot above that needs you"
+          className={styles.beyond}
+          data-side="above"
+          type="button"
+          onClick={() => reach('above')}
+        ><ArrowUp size={12} /></button>
+      ) : null}
+      <div className={styles.list} ref={list}>
         {loose.length > 0 ? (
           <>
             <p className={styles.label}><span>Bots</span></p>
@@ -118,6 +142,9 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
         {spaces.map((space, index) => {
           const isCurrent = space.id === currentId;
           const isUnfolded = isCurrent || unfolded.includes(space.id);
+          const sign = isUnfolded ? null : spaceNavSign(space.id, space.bots, seen);
+          const caller = sign && sign.kind !== 'working' ? sign.bot : null;
+          const label = sign ? `${space.label}, ${sign.bot.name} ${sign.kind === 'answered' ? 'has a new answer' : SPACE_NAV_SIGN_TEXTS[sign.kind]}` : space.label;
 
           return (
             <div
@@ -126,13 +153,14 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
               key={space.id}
             >
               <div className={styles.spaceRow}>
-                {tip(space.label, (
+                {tip(label, (
                   <button
-                    aria-label={space.label}
+                    aria-label={label}
                     aria-pressed={isCurrent ? botId === null : false}
                     className={styles.row}
+                    data-calls={calls(sign)}
                     type="button"
-                    onClick={() => onSpace(space.id)}
+                    onClick={() => (caller ? onBot(space.id, caller.id) : onSpace(space.id))}
                   >
                     <span className={styles.icon}>
                       <ModuleIcon
@@ -140,10 +168,11 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
                         name={space.label}
                         size={16}
                       />
-                      {isUnfolded ? null : sign(space.bots)}
+                      {dot(sign)}
                     </span>
                     <span className={styles.name} data-has-short={space.shortLabel === null ? undefined : ''}>{space.label}</span>
                     {space.shortLabel === null ? null : <span className={styles.short}>{space.shortLabel}</span>}
+                    {note(sign)}
                     {index < 9 ? <span className={styles.key}>{spaceKeyName(index + 1)}</span> : null}
                   </button>
                 ))}
@@ -186,6 +215,15 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
           </button>
         ))}
       </div>
+      {beyond.below ? (
+        <button
+          aria-label="Show the bot below that needs you"
+          className={styles.beyond}
+          data-side="below"
+          type="button"
+          onClick={() => reach('below')}
+        ><ArrowDown size={12} /></button>
+      ) : null}
       <Tooltip
         content={isOpen ? 'Collapse sidebar' : 'Expand sidebar'}
         side={tipSide}

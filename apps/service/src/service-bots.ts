@@ -14,7 +14,7 @@ export function serviceCardBots(instances: ReturnType<typeof CoreTypes.makeInsta
     on: values.on,
     busy: bots().queries.busy({ instanceId, botId: id }),
     ...bots().queries.asking({ instanceId, botId: id }),
-    answeredAt: bots().queries.answeredAt({ instanceId, botId: id }),
+    ...bots().queries.answered({ instanceId, botId: id }),
     spaces: values.spaces.filter((spaceId) => spaceId !== instanceId),
     managesSpaces: values.managesSpaces,
     alwaysNotify: values.alwaysNotify,

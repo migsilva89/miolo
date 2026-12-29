@@ -66,6 +66,19 @@ export const spaceLast = z.record(z.string(), z.object({
 
 export const spaceRecent = z.array(z.string()).max(50).catch([]);
 
+export type SpaceNavSignKind = 'asking' | 'answered' | 'working';
+
+export interface SpaceNavSign {
+  kind: SpaceNavSignKind;
+  bot: ContractsTypes.BotSummary;
+}
+
+export const SPACE_NAV_SIGN_TEXTS = {
+  asking: 'asks you',
+  answered: 'new answer',
+  working: 'working',
+} satisfies Record<SpaceNavSignKind, string>;
+
 export const spaceNavUnfolded = z.array(z.string()).max(200).catch([]);
 
 export const spaceSideWidth = z.number().int().min(1).nullable().catch(null);

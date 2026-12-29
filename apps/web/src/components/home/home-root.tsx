@@ -2,7 +2,7 @@ import { BOT_NO_SPACE } from '@miolo/contracts';
 import { Tooltip } from '@miolo/ui';
 import { ChartNoAxesColumn, Globe, Images, PenLine } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useBotConversationsPick } from '../../hooks/use-bot-conversations';
+import { useBotConversationsPickWaiting } from '../../hooks/use-bot-conversations';
 import { useBrain } from '../../hooks/use-brain';
 import { useBrowserJobs } from '../../hooks/use-browser-jobs';
 import { useDockForward } from '../../hooks/use-dock-forward';
@@ -98,21 +98,15 @@ export function HomeRoot() {
     }, () => undefined);
   }, []);
 
-  const conversationsPick = useBotConversationsPick();
+  const pickWaiting = useBotConversationsPickWaiting(known);
   const icons = useModuleIcons();
   const [mini, setMini] = useState<{ instanceId: string; botId: string; anchor: HTMLElement } | null>(null);
   const miniBot = instances?.find((instance) => instance.id === mini?.instanceId)?.bots.find((bot) => bot.id === mini?.botId) ?? null;
 
   const openCard = (instanceId: string, botId?: string, anchor?: HTMLElement) => {
+    pickWaiting(instanceId, botId);
     if (botId && anchor) {
-      const asking = known.find((instance) => instance.id === instanceId)?.bots.find((bot) => bot.id === botId && bot.asking);
       const isSame = mini?.instanceId === instanceId && mini.botId === botId;
-
-      const askingId = asking?.askingConversationId ?? null;
-
-      if (askingId !== null) {
-        conversationsPick(instanceId, botId, askingId);
-      }
 
       setMini(isSame ? null : {
         instanceId,
@@ -149,9 +143,10 @@ export function HomeRoot() {
   };
 
   const navOpen = (instanceId: string, botId: string | null) => {
+    pickWaiting(instanceId, botId);
     leaveSpace(instanceId);
     setMini(null);
-    setView(homeNavView(known, { instanceId, botId }, view?.isExpanded ?? false));
+    setView(homeNavView(known, { instanceId, botId }, view));
   };
 
   const openMiniLink = (url: string, { instanceId, botId }: { instanceId: string; botId: string }) => {
@@ -174,6 +169,7 @@ export function HomeRoot() {
   };
 
   const openChat = async (bot: BotTarget) => {
+    pickWaiting(bot.instanceId, bot.botId);
     await reload();
     setMini(null);
     setView({

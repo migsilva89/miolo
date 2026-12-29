@@ -2,6 +2,15 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## Unreleased
+
+- **One click from the dot to the bot.** In the sidebar, clicking a space with a dot opens the bot that needs you, in
+  the conversation where it asks or answered. It used to open the Board, and then the bot's main chat.
+- **Dots only for what is yours.** Amber: a bot asks you. White: a new answer you have not read, which the sidebar
+  did not show before. A bot at work gets a small dim dot instead of a green one. An arrow shows when a bot that
+  needs you is scrolled out of sight.
+- **An answer in another conversation stays unread** until you open that conversation.
+
 ## 0.1.70
 
 - **Signing in to an AI no longer looks stuck.** In Settings → AI, the next step of a sign-in opens right under

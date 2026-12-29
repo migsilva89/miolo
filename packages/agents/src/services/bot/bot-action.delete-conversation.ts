@@ -69,6 +69,10 @@ export async function botActionDeleteConversation(
     deps.questions.delete(key);
   }
 
+  if (deps.answered.get(key)?.conversationId === conversationId) {
+    deps.answered.delete(key);
+  }
+
   deps.busy.delete(botToolChatKey(base, conversationId));
   memoryRecapDrop(target, conversationId);
   botChatDrop(base, conversationId);

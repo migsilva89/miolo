@@ -15,13 +15,16 @@ function botBackgroundBlocked(deps: BotTypes.BotServiceDeps, target: BotTypes.Bo
   return models.some((model) => deps.models.runtime.hasConfiguredAuth(model.provider)) ? null : `no sign-in for ${models[0]?.provider}`;
 }
 
-function botBackgroundNoted(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget) {
-  deps.answeredAt.set(botToolKey(target), Date.now());
+function botBackgroundNoted(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget, conversationId: number) {
+  deps.answered.set(botToolKey(target), { at: Date.now(), conversationId });
   deps.onBusy(target);
 }
 
 export function botBackgroundRoutineTask(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget) {
-  return routineTaskOf({ blocked: () => botBackgroundBlocked(deps, deps.find(target) ?? target), noted: () => botBackgroundNoted(deps, target) });
+  return routineTaskOf({
+    blocked: () => botBackgroundBlocked(deps, deps.find(target) ?? target),
+    noted: (conversationId) => botBackgroundNoted(deps, target, conversationId),
+  });
 }
 
 export async function botBackgroundOpened(deps: BotTypes.BotServiceDeps, target: BotTypes.BotTarget, harness: PiDurableTypes.Harness): Promise<void> {

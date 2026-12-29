@@ -67,13 +67,21 @@ export function homeBotPane(instances: ContractsTypes.InstanceSummary[], { insta
 export function homeNavView(
   instances: ContractsTypes.InstanceSummary[],
   { instanceId, botId }: { instanceId: string; botId: string | null },
-  isExpanded: boolean,
+  view: SpaceView | null,
 ): SpaceView {
+  const isHere = view?.instanceId === instanceId && (instanceId !== BOT_NO_SPACE || view.botId === botId);
+
+  if (view && isHere && botId !== null) {
+    const isOwnPane = view.pane === 'space' || view.botPane === 'new' || view.botPane === 'trace';
+
+    return { ...view, botId, pane: isOwnPane ? 'board' : view.pane, isChatHidden: false, entryId: undefined };
+  }
+
   return {
     instanceId,
     botId,
     pane: botId && instanceId === BOT_NO_SPACE ? homeBotPane(instances, { instanceId, botId }) : 'board',
-    isExpanded,
+    isExpanded: view?.isExpanded ?? false,
     isChatHidden: botId === null,
   };
 }

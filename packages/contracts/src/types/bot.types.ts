@@ -119,6 +119,7 @@ export const botSummary = z.object({
   asking: z.boolean(),
   askingConversationId: z.number().nullable(),
   answeredAt: z.number().nullable(),
+  answeredConversationId: z.number().nullable(),
   spaces: z.array(z.string()),
   managesSpaces: z.boolean(),
   alwaysNotify: z.boolean(),

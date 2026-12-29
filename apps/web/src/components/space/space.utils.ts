@@ -1,6 +1,7 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { rpc } from '../../services/rpc/rpc.client';
 import { SPACE_TABS, spaceLast, spaceRecent } from '../../types/space.types';
+import { chatSeenIsUnread } from '../chat/chat-seen.utils';
 import type { ChatSpaces } from '../../types/chat.types';
 import type * as SpaceTypes from '../../types/space.types';
 import type { BotTarget, InstanceSummary } from '@miolo/contracts';
@@ -248,6 +249,27 @@ function spaceIsMac() {
 
 export function spaceSwitchable(instances: InstanceSummary[]) {
   return instances.filter((instance) => instance.enabled && instance.id !== BOT_NO_SPACE);
+}
+
+export function spaceNavSign(instanceId: string, bots: InstanceSummary['bots'], seen: Record<string, number>): SpaceTypes.SpaceNavSign | null {
+  const asking = bots.find((bot) => bot.asking);
+
+  if (asking) {
+    return { kind: 'asking', bot: asking };
+  }
+
+  const answered = bots
+    .filter((bot) => !bot.busy && chatSeenIsUnread(instanceId, bot, seen))
+    .sort((one, other) => (other.answeredAt ?? 0) - (one.answeredAt ?? 0))
+    .at(0);
+
+  if (answered) {
+    return { kind: 'answered', bot: answered };
+  }
+
+  const working = bots.find((bot) => bot.busy);
+
+  return working ? { kind: 'working', bot: working } : null;
 }
 
 export function spaceKeyName(digit: number) {

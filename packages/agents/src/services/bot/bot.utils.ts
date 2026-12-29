@@ -185,7 +185,10 @@ async function botChatStart(
         deps.busy.add(key);
       } else {
         deps.busy.delete(key);
-        deps.answeredAt.set(botToolKey(target), botChatIsQuiet(view) ? deps.answeredAt.get(botToolKey(target)) ?? 0 : Date.now());
+
+        if (!botChatIsQuiet(view)) {
+          deps.answered.set(botToolKey(target), { at: Date.now(), conversationId: conversation.id });
+        }
       }
 
       deps.onBusy(target);

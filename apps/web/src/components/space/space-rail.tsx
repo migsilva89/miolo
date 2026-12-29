@@ -1,6 +1,7 @@
 import { BotFace, Tooltip } from '@miolo/ui';
 import { Activity, Brain, CalendarClock, ListChecks, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
+import { useBotConversationsPickWaiting } from '../../hooks/use-bot-conversations';
 import { ChatUnread } from '../chat/chat-unread';
 import { chatBotMood, chatBotStyle } from '../chat/chat.utils';
 import { SpaceBotMenu } from './space-bot-menu';
@@ -36,6 +37,7 @@ export function SpaceRail(props: SpaceRailProps) {
   const { canAdd, instanceId, bots, botId, viewsBot, botPane, openTodos } = props;
   const { onBot, onBotPane, onChanged, onRemoved } = props;
   const [isOpen, setIsOpen] = useState(() => localStorage.getItem(SPACE_RAIL_KEY) === 'true');
+  const pickWaiting = useBotConversationsPickWaiting([{ id: instanceId, bots }]);
   const [menuId, setMenuId] = useState<string | null>(null);
 
   if (bots.length === 0 && !canAdd) {
@@ -72,7 +74,13 @@ export function SpaceRail(props: SpaceRailProps) {
               style={chatBotStyle(bot.face.color)}
               tabIndex={bot.id === botId ? 0 : -1}
               type="button"
-              onClick={() => onBot(bot.id)}
+              onClick={() => {
+                if (bot.id !== botId) {
+                  pickWaiting(instanceId, bot.id);
+                }
+
+                onBot(bot.id);
+              }}
               onKeyDown={(event) => {
                 const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
                 const index = bots.findIndex((candidate) => candidate.id === bot.id);
@@ -91,7 +99,13 @@ export function SpaceRail(props: SpaceRailProps) {
                 mood={chatBotMood(bot)}
                 size={26}
               />
-              {bot.asking ? <span aria-label="Asking you" className={styles.ask}>?</span> : <ChatUnread bot={bot} instanceId={instanceId} />}
+              {bot.asking ? <span aria-label="Asking you" className={styles.ask}>?</span> : (
+                <ChatUnread
+                  bot={bot}
+                  className={styles.new}
+                  instanceId={instanceId}
+                />
+              )}
               {openTodos[bot.id] ? <span aria-label={`${openTodos[bot.id]} open todos`} className={styles.todos}><ListChecks size={9} />{openTodos[bot.id]}</span> : null}
               {isOpen ? <span className={styles.name}>{bot.name}</span> : null}
             </button>

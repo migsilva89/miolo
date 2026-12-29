@@ -237,7 +237,7 @@ export interface BotServiceDeps extends BotServiceParams {
   alarm: AlarmService;
   open: Map<string, Promise<BotOpen>>;
   busy: Set<string>;
-  answeredAt: Map<string, number>;
+  answered: Map<string, { at: number; conversationId: number }>;
   questions: Map<string, BotQuestionWait[]>;
   building: Map<string, Set<string>>;
   buildingSpaces: Map<string, Set<string>>;
