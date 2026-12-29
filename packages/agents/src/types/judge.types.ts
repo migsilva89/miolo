@@ -24,6 +24,7 @@ export interface JudgeServiceParams {
 export interface JudgeVerdict {
   safe: number | null;
   askFirst: number | null;
+  isCut: boolean;
 }
 
 export interface JudgeCall {

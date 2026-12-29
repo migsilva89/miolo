@@ -311,7 +311,7 @@ export interface BotApprovalDocument extends PiDurableTypes.JsonObject {
   approval: BotApproval | null;
 }
 
-export type BotDecision = 'allow' | 'deny' | 'ask' | 'judge';
+export type BotDecision = 'allow' | 'deny' | 'ask' | 'judge' | 'judge-rules';
 
 export interface BotToolCall {
   name: string;
@@ -409,6 +409,19 @@ export interface BotPermissionParams {
 }
 
 export type BotBashKind = 'read' | 'risky' | 'system' | 'normal';
+
+export interface BotBashWord {
+  value: string;
+  isDynamic: boolean;
+  isQuoted: boolean;
+  isGlob: boolean;
+  isTarget: boolean;
+}
+
+export interface BotBashStep {
+  words: BotBashWord[];
+  isPlain: boolean;
+}
 
 export const botTraceTask = z.object({
   id: z.number(),

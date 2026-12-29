@@ -73,7 +73,7 @@ export function PanelBotPermissions({ instanceId, target, draft, learning, onCha
             <div className={styles.row}>
               <DialogJudgeRules
                 rules={draft.judgeRules}
-                text="Rules for this bot only, on top of the ones in Settings, AI, which apply to every bot. Ask first always wins."
+                text="Rules for this bot only, on top of the ones in Settings, AI, which apply to every bot. Jev reads them, so it must be on. Ask first wins, even over Always."
                 title="This bot's approval rules"
                 onSave={(next) => onChange({ judgeRules: next })}
               />

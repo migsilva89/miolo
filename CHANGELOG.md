@@ -10,6 +10,15 @@ Changes people who use Miolo will notice, newest first.
   did not show before. A bot at work gets a small dim dot instead of a green one. An arrow shows when a bot that
   needs you is scrolled out of sight.
 - **An answer in another conversation stays unread** until you open that conversation.
+- **Bots ask for far fewer approvals.** On a Mac, a command that only reads inside Miolo's folder no longer asks,
+  even with several steps in it. Words like "token", "secret" or "open" count only when the command really
+  touches a key or opens something, not when they are in text it searches for or writes.
+- **Always covers commands in the background too.** Choosing Always for a bot's commands no longer leaves it asking
+  again for the ones it runs in the background.
+- **Your Ask first rules win over Always.** For a bot on Auto, a tool you set to Always still asks when one of your
+  Ask first rules applies. Before, Always skipped the rules.
+- **Bypass asks less.** A bot in Bypass works in Miolo's folder without asking, except where it would change
+  bots or touch keys and sign-ins. It still asks before it makes, changes or deletes a bot.
 
 ## 0.1.70
 

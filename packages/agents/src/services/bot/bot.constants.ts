@@ -1,5 +1,5 @@
 import { defineDoc } from '@earendil-works/pi-durable';
-import { BACKGROUND_MESSAGE } from '../background/background.constants';
+import { BACKGROUND_MESSAGE, BACKGROUND_TOOL } from '../background/background.constants';
 import { COLLABORATION_KINDS } from '../collaboration/collaboration.constants';
 import { MEMORY_FILE } from '../memory/memory.constants';
 import { RECALL_FILE } from '../recall/recall.constants';
@@ -214,7 +214,7 @@ export const BOT_MOCK_QUESTION = 'Build this space from the mock beside the chat
 
 export const BOT_MOCK_REFUSED = 'Refused: the owner did not approve the mock. Ask them what to change, change it with artifact_update, then try again.';
 
-export const BOT_ALWAYS_GROUPS: string[][] = [BOT_MODULE_BUILD_TOOLS];
+export const BOT_ALWAYS_GROUPS: string[][] = [BOT_MODULE_BUILD_TOOLS, [BOT_SHELL_TOOL, BACKGROUND_TOOL]];
 
 export const BOT_BASH_READ = new Set([
   'ls', 'cat', 'head', 'tail', 'grep', 'rg', 'find', 'wc', 'pwd', 'which', 'file', 'stat', 'jq', 'tree', 'sort', 'uniq', 'cut', 'diff', 'echo',
@@ -229,7 +229,7 @@ export const BOT_POWERSHELL_RUNS = /[(){}]|::|[a-z]{2,}:/iu;
 
 export const BOT_BASH_SYSTEM = /executionpolicy|\s-(enc|encodedcommand)\s|\breg(\.exe)?\s+(add|delete|import)\b|\bhk(cu|lm|ey_)|\bsetx\b|setenvironmentvariable|schtasks|scheduledtask|\bnetsh\b|netfirewall|mppreference|\bcertutil\b|import-certificate|\bsc(\.exe)?\s+(config|create|delete|stop)\b|\b(set|new|remove|stop|restart|suspend)-service\b|\bbcdedit\b/iu;
 
-export const BOT_BASH_RISKY = /--unmasked|\btokens?\b|secret|passw|credential|\.ssh\b|\.config[\\/]|keychain|\bsecurity\s|\bosascript\b|(^|[\s;&|(])open\s|start-process|providers\.json|service\.json|\.env\b|auth\s+export/iu;
+export const BOT_BASH_RISKY = /--unmasked|\btokens?\b(?!\.(?:css|scss|tsx?|jsx?)\b)|secret(?!ar(?:y|ies)\b)|passw|credential|\.ssh\b|\.config[\\/]|keychain|\bsecurity\s|\bosascript\b|start-process|providers\.json|service\.json|phone\.json|\.env\b|auth\s+export/iu;
 
 export const BOT_SHELL_SLEEP_MAX_S = 10;
 

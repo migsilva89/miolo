@@ -5,7 +5,7 @@ export const PANEL_PERMISSIONS = {
   ask: { title: 'Ask', note: 'Asks you before each change' },
   auto: { title: 'Auto', note: 'Writes what you asked for and asks about the rest. Jev, a judge you set up in Settings, AI, decides which is which; until then it asks before each change, like Ask' },
   full: { title: 'Full access', note: 'Asks only before it makes or changes bots and spaces, turns on a module, or runs a command that touches keys and logins' },
-  bypass: { title: 'Bypass', note: 'Never asks, not even for bots, spaces, modules or commands that touch keys and logins, except for commands that change the computer\'s settings and opening a terminal. It still never reads your keys' },
+  bypass: { title: 'Bypass', note: 'Never asks, not even for spaces, modules or commands that touch keys and logins, except to make, change or delete bots, change the computer\'s settings or open a terminal. It still never reads your keys' },
 } satisfies Record<ContractsTypes.BotPermission, { title: string; note: string }>;
 
 export const PANEL_MODULE_SCOPES = {
