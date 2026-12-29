@@ -2,7 +2,7 @@
 
 Changes people who use Miolo will notice, newest first.
 
-## Unreleased
+## 0.1.71
 
 - **One click from the dot to the bot.** In the sidebar, clicking a space with a dot opens the bot that needs you, in
   the conversation where it asks or answered. It used to open the Board, and then the bot's main chat.
