@@ -35,7 +35,11 @@ function botGuardReal(path: string): string {
     found = dirname(found);
   }
 
-  return join(realpathSync.native(found), ...missing);
+  try {
+    return join(realpathSync.native(found), ...missing);
+  } catch {
+    return path;
+  }
 }
 
 function botGuardInside(path: string, root: string): boolean {
@@ -55,7 +59,14 @@ export function botGuardRoot(botDir: string): string {
   return basename(dirname(owner)) === 'instances' ? dirname(dirname(owner)) : owner;
 }
 
-export function botGuardProtected(target: Pick<BotTypes.BotTarget, 'dir' | 'instanceId' | 'spaces'>, path: string, cwd = target.dir): string | null {
+function botGuardKept(path: string): boolean {
+  const parts = path.toLowerCase().split(/[\\/]/u).filter(Boolean);
+
+  return parts.length === 0 || path === '.' || parts.includes('bots') || /^(?:miolo|(?:.*-)?providers|service|phone|accounts)\.json/u.test(parts[0] ?? '') || (parts[0] === 'instances' && parts.length <= 2)
+    || (parts[0] === 'trash' && parts.length <= 3) || parts.slice(0, 3).some((part) => /[*?[{]/u.test(part));
+}
+
+export function botGuardProtected(target: Pick<BotTypes.BotTarget, 'dir' | 'instanceId' | 'spaces' | 'permission'>, path: string, cwd = target.dir): string | null {
   const root = botGuardReal(botGuardRoot(target.dir));
   const real = botGuardReal(botGuardTarget(path, cwd));
 
@@ -72,14 +83,17 @@ export function botGuardProtected(target: Pick<BotTypes.BotTarget, 'dir' | 'inst
     return botGuardInside(real, space) && !botGuardInside(real, join(space, 'bots'));
   });
 
-  return isFree ? null : relative(root, real) || '.';
+  const inside = relative(root, real) || '.';
+
+  return isFree || (target.permission === 'bypass' && !botGuardKept(inside)) ? null : inside;
 }
 
-export function botGuardShell(target: Pick<BotTypes.BotTarget, 'dir' | 'instanceId' | 'spaces'>, command: string): string | null {
+function botGuardNamed(target: Pick<BotTypes.BotTarget, 'dir' | 'instanceId' | 'spaces' | 'permission'>, command: string): string | null {
+  const text = command.replaceAll(/\$\{HOME\}/gu, '$HOME');
   const root = botGuardRoot(target.dir);
   const forms = [root, root.replace(homedir(), '~'), root.replace(homedir(), '$HOME')].flatMap((form) => [form, form.replaceAll(' ', '\\ ')]);
 
-  const named = forms.flatMap((form) => command.split(form).slice(1).filter((rest) => /^(?:$|[\\/\s'"`;|&)])/u.test(rest)).map((rest) => join(root, /^[^\s'"`;|&)]*/u.exec(rest)?.[0] ?? '')));
+  const named = forms.flatMap((form) => text.split(form).slice(1).filter((rest) => /^(?:$|[\\/\s'"`;|&)])/u.test(rest)).map((rest) => join(root, (/^(?:[^\s'"`;|&)]|['"]+(?=[\w*?[./$-]))*/u.exec(rest)?.[0] ?? '').replaceAll(/['"]/gu, ''))));
 
   const found = named.map((path) => botGuardProtected(target, path)).find((path) => path !== null);
 
@@ -87,10 +101,12 @@ export function botGuardShell(target: Pick<BotTypes.BotTarget, 'dir' | 'instance
     return found;
   }
 
+  const alias = '/\u0001';
+  const aliased = [...forms].sort((a, b) => b.length - a.length).reduce((left, form) => left.replaceAll(form, alias), text);
   let cwd = target.dir;
 
-  for (const segment of command.split(/&&|\|\||[;|\r\n]/u)) {
-    const words = segment.split(/[\s'"`()<>=]+/u).filter(Boolean);
+  for (const segment of aliased.split(/&&|\|\||[;|\r\n]/u)) {
+    const words = segment.split(/[\s'"`()<>=]+/u).filter(Boolean).map((word) => word.replace(alias, root));
     const paths = words.filter((word) => /^[~.@]|[\\/]/u.test(word) && !word.startsWith('-'));
     const here = cwd;
     const hit = paths.map((path) => botGuardProtected(target, path, here)).find((path) => path !== null);
@@ -105,4 +121,18 @@ export function botGuardShell(target: Pick<BotTypes.BotTarget, 'dir' | 'instance
   }
 
   return null;
+}
+
+export function botGuardShell(target: Pick<BotTypes.BotTarget, 'dir' | 'instanceId' | 'spaces' | 'permission'>, command: string): string | null {
+  const named = botGuardNamed(target, command);
+
+  if (named !== null || target.permission !== 'bypass') {
+    return named;
+  }
+
+  const hidden = botGuardNamed({ ...target, permission: 'ask' }, command);
+  const rest = command.replaceAll(target.dir, '').replaceAll(target.dir.replace(homedir(), '~'), '');
+  const isBuilt = [rest, rest.replaceAll(/['"\\]/gu, '')].some((text) => /\.\.|miolo\.json|\bbots\b|dirname|\.parents?\b|pardir/iu.test(text));
+
+  return hidden !== null && (/[$`]/u.test(hidden) || isBuilt) ? hidden : null;
 }

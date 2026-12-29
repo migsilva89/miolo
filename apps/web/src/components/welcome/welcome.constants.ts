@@ -46,7 +46,7 @@ export const WELCOME_BOT_PERMISSION = {
   'ask': 'Asks before every write',
   'auto': 'Writes what you asked for, asks about the rest',
   'full': 'Writes without asking',
-  'bypass': 'Never asks',
+  'bypass': 'Asks only about bots and the computer\'s settings',
 } as const;
 
 export const WELCOME_CHATS = [

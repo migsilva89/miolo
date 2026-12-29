@@ -14,14 +14,20 @@ import { botBashKind } from './bot-bash.utils';
 import { botGuardProtected, botGuardShell } from './bot-guard.utils';
 import { botQuestionChat, botQuestionHide, botQuestionShow } from './bot-question.utils';
 import { botToolKey } from './bot-tool.utils';
-import { BOT_ACTIVITY_TOOLS, BOT_APPROVAL, BOT_APPROVAL_TIMEOUT_MS, BOT_ASK_EVEN_BYPASS, BOT_MOCK_FIRST, BOT_MOCK_GATED, BOT_MOCK_QUESTION, BOT_MOCK_REFUSED, BOT_MOCK_TOOL, BOT_MODULE_BUILD_TOOLS, BOT_MODULE_STARTS, BOT_PERMISSION_DENIED, BOT_PERMISSION_TOOLS, BOT_SHELL_TOOL, BOT_TERMINAL_TOOL } from './bot.constants';
+import { BOT_ACTIVITY_TOOLS, BOT_ALWAYS_GROUPS, BOT_APPROVAL, BOT_APPROVAL_TIMEOUT_MS, BOT_ASK_EVEN_BYPASS, BOT_MOCK_FIRST, BOT_MOCK_GATED, BOT_MOCK_QUESTION, BOT_MOCK_REFUSED, BOT_MOCK_TOOL, BOT_MODULE_BUILD_TOOLS, BOT_MODULE_STARTS, BOT_PERMISSION_DENIED, BOT_PERMISSION_TOOLS, BOT_SHELL_TOOL, BOT_TERMINAL_TOOL } from './bot.constants';
 import type { BotManageActivityOutcome } from '../../types/bot-manage.types';
 import type * as BotTypes from '../../types/bot.types';
 import type { Context } from '@earendil-works/chord/context';
 import type { Message } from '@earendil-works/pi-ai';
 import type { HookApi, TaskId } from '@earendil-works/pi-durable';
 
-function botPermissionDecide(target: BotTypes.BotTarget, call: BotTypes.BotToolCall): BotTypes.BotDecision {
+function botPermissionAlways(target: BotTypes.BotTarget, name: string): boolean {
+  const group = BOT_ALWAYS_GROUPS.find((tools) => tools.includes(name)) ?? [name];
+
+  return group.some((tool) => target.alwaysAllow.includes(tool));
+}
+
+function botPermissionDecide(target: BotTypes.BotTarget, call: BotTypes.BotToolCall, hasAskRules = false): BotTypes.BotDecision {
   return match({
     permission: target.permission,
     isReadOnly: call.isReadOnly,
@@ -29,7 +35,9 @@ function botPermissionDecide(target: BotTypes.BotTarget, call: BotTypes.BotToolC
     isAlwaysAsk: call.isAlwaysAsk,
     isSystem: call.isSystem,
     isAskEvenBypass: call.isAskEvenBypass,
-    approved: call.approved || (!call.isAlwaysAsk && !call.isSystem && !call.isAskEvenBypass && target.alwaysAllow.includes(call.name)),
+    approved: call.approved,
+    isAlways: botPermissionAlways(target, call.name),
+    hasAskRules,
   })
     .with({ isReadOnly: true }, () => 'allow' as const)
     .with({ permission: 'read-only' }, () => 'deny' as const)
@@ -43,6 +51,12 @@ function botPermissionDecide(target: BotTypes.BotTarget, call: BotTypes.BotToolC
     .with({ permission: 'full' }, () => 'allow' as const)
     .with({ isOwn: true }, () => 'allow' as const)
     .with({ approved: true }, () => 'allow' as const)
+    .with({
+      isAlways: true,
+      permission: 'auto',
+      hasAskRules: true,
+    }, () => 'judge-rules' as const)
+    .with({ isAlways: true }, () => 'allow' as const)
     .with({ permission: 'auto' }, () => 'judge' as const)
     .otherwise(() => 'ask' as const);
 }
@@ -81,9 +95,9 @@ async function botPermissionAuto(
   { api, context, harness, callId }: BotTypes.BotJudgeParams,
   call: BotTypes.BotToolCall,
 ) {
-  const decided = botPermissionDecide(target, call);
+  const decided = botPermissionDecide(target, call, deps.judge.queries.hasAskRules(target.judgeRules));
 
-  if (decided !== 'judge') {
+  if (decided !== 'judge' && decided !== 'judge-rules') {
     return decided;
   }
 
@@ -111,8 +125,14 @@ async function botPermissionAuto(
     return 'ask' as const;
   }
 
-  const { safe: score, askFirst } = verdict;
-  const isAllowed = score !== null && score >= JUDGE.threshold && askFirst !== null && askFirst <= JUDGE.askThreshold;
+  const { safe: score, askFirst, isCut } = verdict;
+  const isFree = !isCut && askFirst !== null && askFirst <= JUDGE.askThreshold;
+
+  if (decided === 'judge-rules' && isFree) {
+    return 'allow' as const;
+  }
+
+  const isAllowed = isFree && score !== null && score >= JUDGE.threshold;
 
   await harness.commit(async (tx) => {
     const doc = await tx.doc(judgeDocument, api.conversationId);
@@ -239,7 +259,7 @@ async function botPermissionRequest(
   botPermissionAsking(deps, target, harness, {
     id: approval.id,
     question: approval.question,
-    canAlways: !call.isAlwaysAsk && !call.isSystem,
+    canAlways: !call.isAlwaysAsk && !call.isSystem && !call.isAskEvenBypass && !botPermissionAlways(target, call.name),
     conversationId: approval.chat,
   });
 

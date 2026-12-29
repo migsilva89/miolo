@@ -16,6 +16,7 @@ export function makeJudgeService(deps: JudgeTypes.JudgeServiceParams) {
     },
     queries: {
       state: async () => judgeQueryState(deps),
+      hasAskRules: (rules: ContractsTypes.JudgeRule[]) => deps.source() !== null && [...deps.rules(), ...rules].some((rule) => rule.behavior === 'ask'),
       call: async (call: JudgeTypes.JudgeCall) => judgeQueryCall(deps, call),
     },
   };

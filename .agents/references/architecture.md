@@ -165,10 +165,22 @@ sense only once says `single` in `module.ts`. Spaces are added, turned off and r
   the owner, shown as a question on the card, the face and the chat (every write by an agent is a
   pending action the owner confirms). Bypass is set only by the owner; no bot,
   module suggestion or Space Builder can give it. A bot keeps the level it was created with.
-- **Bots may not change Miolo itself**: whatever its level, even bypass, a bot asks before it writes
-  inside Miolo's data folder outside its own folder and the data of the spaces it works in (Miolo's
-  settings, other bots, other spaces), with the file tools or the shell. The shell check is a guard
-  against mistakes, not a sandbox.
+- **Bots may not change Miolo itself**: a bot asks before it writes inside Miolo's data folder outside
+  its own folder and the data of the spaces it works in (Miolo's settings, other bots, other spaces),
+  with the file tools or the shell. In bypass it asks there only for what would change bots:
+  `miolo.json`, bots' folders and any folder that holds them; and for the files that hold keys and
+  sign-ins. The shell check is a guard against mistakes, not a sandbox: a command that
+  builds a path in code gets past it.
+- **What a shell command is**: on macOS a small parser (`bot-bash-parse.utils.ts`) splits it into
+  programs and words. It counts as a read, which never asks, only when every program is a known reader,
+  with flags from that program's short list, and every path is inside Miolo's data folder. Words such as
+  "token" or "secret" make any command risky, except in text that a command made only of readers and
+  plain file commands searches for, prints or writes to a file. What the parser does not follow is
+  checked whole, and so is Windows.
+- **Always** on the shell covers commands in the background too. It is not offered for what asks even in
+  bypass. On auto, with Jev on and at least one Ask first rule, Jev still reads each call Always covers
+  and the bot asks when a rule applies or Jev does not answer; it does not weigh whether the call is
+  safe.
 - **Routines**: a durable task per routine that sleeps without calling a model and wakes at the
   time; a run missed while the computer was off happens once. Before it runs, it checks that the bot has
   a model it can sign in to; three failures in a row pause it, with one note in the bot's chat; a run

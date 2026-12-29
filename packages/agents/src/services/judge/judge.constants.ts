@@ -12,6 +12,7 @@ export const JUDGE = {
   recentMessages: 3,
   messageChars: 600,
   argumentChars: 1500,
+  commandChars: 6000,
   loggedChars: 200,
 } as const;
 

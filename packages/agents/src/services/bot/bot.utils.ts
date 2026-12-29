@@ -354,7 +354,7 @@ async function botApply(
   });
 
   const readOnly = new Set([
-    'read', 'bot_history', 'bot_search', 'bot_react', 'bot_routine_list', 'bot_secret', 'account_list', 'account_connect', 'bot_question', 'bot_list', 'bot_threads', 'bot_read', 'bot_get', 'bot_catalog', 'activity_list', TOOL_SEARCH_TOOL_NAME, 'bot_model_list', 'space_types', 'space_list',
+    'read', 'bot_history', 'bot_search', 'bot_react', 'bot_routine_list', 'bot_todo_list', 'bot_secret', 'account_list', 'account_connect', 'bot_question', 'bot_list', 'bot_threads', 'bot_read', 'bot_get', 'bot_catalog', 'activity_list', TOOL_SEARCH_TOOL_NAME, 'bot_model_list', 'space_types', 'space_list',
     'browser_open', 'browser_read', BROWSER_SHOT_TOOL, 'browser_back', 'browser_tabs', 'browser_close_tab', 'browser_takeover', 'memory_search', SETTING_LINK_TOOL, WEB_SEARCH_TOOL, WEB_READ_TOOL, VIDEO_TOOL, SCREEN_LIST_TOOL,
     ...target.tools.filter((tool) => !tool.writes).map((tool) => tool.name),
     ...computer.readOnly,
