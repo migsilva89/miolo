@@ -2,7 +2,7 @@
 
 Changes people who use Miolo will notice, newest first.
 
-## Unreleased
+## 0.1.73
 
 - **Long approval rules fit.** In a bot's Permissions, a long rule pushed its edit and delete buttons off the page. It now
   shows in full, with both buttons beside it.
