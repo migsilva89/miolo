@@ -16,12 +16,13 @@ export function browserScriptRead(): string {
       address: location.href,
       elements: elements.slice(0, ${BROWSER_SCRIPT_ELEMENTS_MAX}).map((element, index) => {
         element.setAttribute('data-miolo-ref', String(index + 1));
+        const isSecret = element.tagName === 'INPUT' && element.type === 'password';
         const label = element.tagName === 'SELECT'
           ? (element.getAttribute('aria-label') || element.labels?.[0]?.innerText || element.name || 'list') + ' = ' + (element.selectedOptions[0]?.label ?? '')
-          : element.getAttribute('aria-label') || element.innerText || element.value || element.getAttribute('placeholder') || element.getAttribute('title') || element.getAttribute('href') || '';
+          : element.getAttribute('aria-label') || element.innerText || (isSecret ? '' : element.value) || element.getAttribute('placeholder') || element.getAttribute('title') || element.getAttribute('href') || '';
         const kind = element.getAttribute('role') || (element.tagName === 'INPUT' ? 'input:' + (element.type || 'text') : element.tagName.toLowerCase());
         const href = element.tagName === 'A' && element.href ? String(element.href).slice(0, ${BROWSER_SCRIPT_HREF_MAX}) : undefined;
-        return { ref: index + 1, kind, label: label.trim().replace(/\\s+/g, ' ').slice(0, 80), href };
+        return { ref: index + 1, kind, label: label.trim().replace(/\\s+/g, ' ').slice(0, 80) + (isSecret && element.value ? ' (filled in)' : ''), href };
       }),
       text: (document.body?.innerText ?? '').replace(/\\n{3,}/g, '\\n\\n').slice(0, ${BROWSER_SCRIPT_TEXT_MAX}),
     };

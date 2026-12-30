@@ -43,6 +43,7 @@ export interface BrowserEntry {
   active: string;
   slot: HTMLElement | null;
   shown: string | null;
+  floatClosed: Pick<BrowserTab, 'holder'> | null;
   frame: number;
   version: number;
   listeners: Set<() => void>;

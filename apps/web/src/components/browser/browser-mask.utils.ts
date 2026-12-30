@@ -1,4 +1,4 @@
-import { BROWSER_MASK_INSET, BROWSER_MASK_POPPER, BROWSER_MASK_ROW, BROWSER_MASK_TARGETS, BROWSER_RENDERER } from './browser.constants';
+import { BROWSER_MASK_DIALOGS, BROWSER_MASK_INSET, BROWSER_MASK_POPPER, BROWSER_MASK_ROW, BROWSER_MASK_TARGETS, BROWSER_RENDERER } from './browser.constants';
 import type * as BrowserTypes from '../../types/browser.types';
 
 const browserMaskParts: HTMLElement[] = [];
@@ -70,6 +70,16 @@ function browserMaskLayout(): string {
   }));
 
   return rows.map((row) => `${row.x},${row.y},${row.width},${row.height}`).join(';');
+}
+
+export function browserMaskIsClear(slot: HTMLElement): boolean {
+  if (slot.closest('[data-state="closed"]')) {
+    return false;
+  }
+
+  return ![...document.querySelectorAll(BROWSER_MASK_DIALOGS)].some((dialog) => !dialog.contains(slot)
+    && !dialog.closest(BROWSER_MASK_POPPER)
+    && (slot.compareDocumentPosition(dialog) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
 }
 
 export function browserMaskSync(tag: BrowserTypes.BrowserTag) {

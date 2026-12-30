@@ -5,7 +5,7 @@ import { browserCdpQueue, browserCdpRelease, browserCdpRun } from './browser-cdp
 import { browserDownloadTrack } from './browser-download.utils';
 import { browserGo, browserGoIdle, browserGoLoad } from './browser-go.utils';
 import { browserKeysHeard } from './browser-keys.utils';
-import { browserMaskSync } from './browser-mask.utils';
+import { browserMaskIsClear, browserMaskSync } from './browser-mask.utils';
 import { browserMenuOpen } from './browser-menu.utils';
 import { browserSavedAddressKey, browserSavedRead, browserSavedTabsKey, browserSavedUsed, browserSavedUsedWrite, browserSavedWrite } from './browser-saved.utils';
 import { browserScript, browserScriptSettle } from './browser-script.utils';
@@ -111,7 +111,7 @@ function browserPlace(entry: BrowserTypes.BrowserEntry) {
     return;
   }
 
-  browserVisible(active, entry.slot.closest('[data-state="closed"]') === null);
+  browserVisible(active, browserMaskIsClear(entry.slot));
 
   if (active.isVisible) {
     const rect = entry.slot.getBoundingClientRect();
@@ -242,6 +242,7 @@ function browserCreate(instanceId: string): BrowserTypes.BrowserEntry {
     active: saved.active,
     slot: null,
     shown: null,
+    floatClosed: null,
     frame: 0,
     version: 0,
     listeners: new Set(),
@@ -271,7 +272,7 @@ export function browserShow(instanceId: string, slot: HTMLElement, tabId: string
   const entry = browserEntry(instanceId);
 
   entry.slot = slot;
-  entry.shown = tabId;
+  Object.assign(entry, { shown: tabId }, tabId === null ? { floatClosed: null } : {});
   entry.frame ||= requestAnimationFrame(() => browserPlace(entry));
 }
 

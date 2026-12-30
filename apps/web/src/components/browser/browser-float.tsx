@@ -3,7 +3,7 @@ import { Globe, Maximize2, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { browserAddressHost } from './browser-address.utils';
 import styles from './browser-float.module.css';
-import { browserFloatClamp, browserFloatStatus, browserFloatTab } from './browser-float.utils';
+import { browserFloatClamp, browserFloatClose, browserFloatStatus, browserFloatTab } from './browser-float.utils';
 import { browserWatch, browserWatchVersion } from './browser-watch.utils';
 import { browserZoomHold } from './browser-zoom.utils';
 import { BROWSER_FLOAT_MARGIN, BROWSER_FLOAT_TOP, BROWSER_FLOAT_ZOOM } from './browser.constants';
@@ -25,19 +25,11 @@ export function BrowserFloat({ instanceId, bots, isPaneOpen, onExpand }: Browser
   const drag = useRef<BrowserFloatDrag | null>(null);
   const [spot, setSpot] = useState<BrowserFloatSpot>({ right: BROWSER_FLOAT_MARGIN, top: BROWSER_FLOAT_TOP });
   const [isDragging, setIsDragging] = useState(false);
-  const [closed, setClosed] = useState<{ page: string; isLive: boolean } | null>(null);
 
   useSyncExternalStore(browserWatch, browserWatchVersion);
 
-  const found = isPaneOpen ? null : browserFloatTab(browserFind(instanceId));
-  const foundPage = found ? `${found.id}\n${found.address}` : null;
-  const isFoundLive = found !== null && (found.holder !== null || browserDriver(found) !== null);
-
-  if (closed !== null && (foundPage !== closed.page || (isFoundLive && !closed.isLive))) {
-    setClosed(null);
-  }
-
-  const tab = found && closed === null ? found : null;
+  const entry = isPaneOpen ? null : browserFind(instanceId);
+  const tab = browserFloatTab(entry);
   const tabId = tab?.id ?? null;
 
   useEffect(() => {
@@ -64,7 +56,7 @@ export function BrowserFloat({ instanceId, bots, isPaneOpen, onExpand }: Browser
     return () => browserHide(instanceId, shown);
   }, [instanceId, tabId]);
 
-  if (!tab) {
+  if (!entry || !tab) {
     return null;
   }
 
@@ -148,12 +140,12 @@ export function BrowserFloat({ instanceId, bots, isPaneOpen, onExpand }: Browser
             onClick={() => onExpand(tab.id)}
           ><Maximize2 size={12} /></button>
         </Tooltip>
-        <Tooltip content="Hide until the bot moves in this page; it carries on" side="top">
+        <Tooltip content="Hide; the bot carries on, and this comes back if it needs you" side="top">
           <button
             aria-label="Hide the floating browser"
             className={styles.tool}
             type="button"
-            onClick={() => setClosed({ page: `${tab.id}\n${tab.address}`, isLive })}
+            onClick={() => browserFloatClose(entry, tab)}
           ><X size={13} /></button>
         </Tooltip>
       </div>
