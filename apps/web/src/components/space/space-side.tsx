@@ -36,7 +36,6 @@ export function SpaceSide({ pane, terminal, corner, isTerminalFull, isBleed }: S
     <div className={styles.column}>
       {top}
       <hr
-        data-browser-mask
         aria-label="Resize the terminal"
         className={styles.divider}
         onPointerDown={onDividerDown}

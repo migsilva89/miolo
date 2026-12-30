@@ -1,13 +1,14 @@
 import { BOT_NO_SPACE } from '@miolo/contracts';
 import { BotFace, ModuleIcon, Tooltip } from '@miolo/ui';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Settings } from 'lucide-react';
+import { motion, MotionConfig, Reorder } from 'motion/react';
 import { useState } from 'react';
 import { useBotSeenMap } from '../../hooks/use-bot-seen';
 import { useNavBeyond } from '../../hooks/use-nav-beyond';
 import { SPACE_NAV_SIGN_TEXTS, spaceNavUnfolded } from '../../types/space.types';
 import { chatBotMood } from '../chat/chat.utils';
 import styles from './space-nav.module.css';
-import { spaceKeyName, spaceNavSign, spaceSwitchable } from './space.utils';
+import { spaceKeyName, spaceNavSign, spaceOrdered, spaceSwitchable } from './space.utils';
 import type { SpaceNavSign } from '../../types/space.types';
 import type { BotSummary, InstanceSummary } from '@miolo/contracts';
 import type { ReactElement } from 'react';
@@ -22,11 +23,12 @@ interface SpaceNavProps {
   botId: string | null;
   onSpace: (instanceId: string) => void;
   onBot: (instanceId: string, botId: string) => void;
+  onOrder: (instanceIds: string[]) => Promise<void>;
   onAddSpace: () => void;
   onSettings: () => void;
 }
 
-export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, onAddSpace, onSettings }: SpaceNavProps) {
+export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, onOrder, onAddSpace, onSettings }: SpaceNavProps) {
   const [isOpen, setIsOpen] = useState(() => localStorage.getItem(SPACE_NAV_KEY) === 'true');
 
   const [unfolded, setUnfolded] = useState(() => {
@@ -39,7 +41,9 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
 
   const side = document.documentElement.dataset.navSide === 'left' ? 'left' : 'right';
   const tipSide = side === 'left' ? 'right' : 'left';
-  const spaces = spaceSwitchable(instances);
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const spaces = spaceOrdered(spaceSwitchable(instances), order);
   const loose = instances.find((instance) => instance.id === BOT_NO_SPACE)?.bots ?? [];
 
   const seen = useBotSeenMap();
@@ -58,6 +62,15 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
   const toggleNav = () => {
     localStorage.setItem(SPACE_NAV_KEY, String(!isOpen));
     setIsOpen(!isOpen);
+  };
+
+  const dropSpace = async () => {
+    setDraggedId(null);
+
+    if (order) {
+      await onOrder(order).catch(() => undefined);
+      setOrder(null);
+    }
   };
 
   const tip = (label: string, row: ReactElement) => (isOpen ? row : (
@@ -131,7 +144,11 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
           onClick={() => reach('above')}
         ><ArrowUp size={12} /></button>
       ) : null}
-      <div className={styles.list} ref={list}>
+      <motion.div
+        layoutScroll
+        className={styles.list}
+        ref={list}
+      >
         {loose.length > 0 ? (
           <>
             <p className={styles.label}><span>Bots</span></p>
@@ -139,57 +156,79 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
           </>
         ) : null}
         <p className={styles.label}><span>Spaces</span></p>
-        {spaces.map((space, index) => {
-          const isCurrent = space.id === currentId;
-          const isUnfolded = isCurrent || unfolded.includes(space.id);
-          const sign = isUnfolded ? null : spaceNavSign(space.id, space.bots, seen);
-          const caller = sign && sign.kind !== 'working' ? sign.bot : null;
-          const label = sign ? `${space.label}, ${sign.bot.name} ${sign.kind === 'answered' ? 'has a new answer' : SPACE_NAV_SIGN_TEXTS[sign.kind]}` : space.label;
+        <MotionConfig reducedMotion="user">
+          <Reorder.Group
+            as="div"
+            axis="y"
+            className={styles.spaces}
+            values={spaces.map(({ id }) => id)}
+            onReorder={setOrder}
+          >
+            {spaces.map((space, index) => {
+              const isCurrent = space.id === currentId;
+              const isUnfolded = isCurrent || unfolded.includes(space.id);
+              const sign = isUnfolded ? null : spaceNavSign(space.id, space.bots, seen);
+              const caller = sign && sign.kind !== 'working' ? sign.bot : null;
+              const label = sign ? `${space.label}, ${sign.bot.name} ${sign.kind === 'answered' ? 'has a new answer' : SPACE_NAV_SIGN_TEXTS[sign.kind]}` : space.label;
 
-          return (
-            <div
-              className={styles.group}
-              data-unfolded={(isUnfolded && space.bots.length > 0) || undefined}
-              key={space.id}
-            >
-              <div className={styles.spaceRow}>
-                {tip(label, (
-                  <button
-                    aria-label={label}
-                    aria-pressed={isCurrent ? botId === null : false}
-                    className={styles.row}
-                    data-calls={calls(sign)}
-                    type="button"
-                    onClick={() => (caller ? onBot(space.id, caller.id) : onSpace(space.id))}
-                  >
-                    <span className={styles.icon}>
-                      <ModuleIcon
-                        icon={icons[space.module] ?? null}
-                        name={space.label}
-                        size={16}
-                      />
-                      {dot(sign)}
-                    </span>
-                    <span className={styles.name} data-has-short={space.shortLabel === null ? undefined : ''}>{space.label}</span>
-                    {space.shortLabel === null ? null : <span className={styles.short}>{space.shortLabel}</span>}
-                    {note(sign)}
-                    {index < 9 ? <span className={styles.key}>{spaceKeyName(index + 1)}</span> : null}
-                  </button>
-                ))}
-                {isOpen && space.bots.length > 0 && !isCurrent ? (
-                  <button
-                    aria-expanded={isUnfolded}
-                    aria-label={`${isUnfolded ? 'Hide' : 'Show'} the bots of ${space.label}`}
-                    className={styles.fold}
-                    type="button"
-                    onClick={() => unfold(isUnfolded ? unfolded.filter((id) => id !== space.id) : [...unfolded, space.id])}
-                  >{isUnfolded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
-                ) : null}
-              </div>
-              {isUnfolded ? space.bots.map((bot) => botRow(space.id, bot, true)) : null}
-            </div>
-          );
-        })}
+              return (
+                <Reorder.Item
+                  as="div"
+                  className={styles.group}
+                  data-dragged={draggedId === space.id || undefined}
+                  data-unfolded={(isUnfolded && space.bots.length > 0) || undefined}
+                  key={space.id}
+                  layout="position"
+                  tabIndex={undefined}
+                  value={space.id}
+                  onClickCapture={(event) => {
+                    if (draggedId !== null) {
+                      event.stopPropagation();
+                    }
+                  }}
+                  onDragEnd={() => void dropSpace()}
+                  onDragStart={() => setDraggedId(space.id)}
+                >
+                  <div className={styles.spaceRow}>
+                    {tip(label, (
+                      <button
+                        aria-label={label}
+                        aria-pressed={isCurrent ? botId === null : false}
+                        className={styles.row}
+                        data-calls={calls(sign)}
+                        type="button"
+                        onClick={() => (caller ? onBot(space.id, caller.id) : onSpace(space.id))}
+                      >
+                        <span className={styles.icon}>
+                          <ModuleIcon
+                            icon={icons[space.module] ?? null}
+                            name={space.label}
+                            size={16}
+                          />
+                          {dot(sign)}
+                        </span>
+                        <span className={styles.name} data-has-short={space.shortLabel === null ? undefined : ''}>{space.label}</span>
+                        {space.shortLabel === null ? null : <span className={styles.short}>{space.shortLabel}</span>}
+                        {note(sign)}
+                        {index < 9 ? <span className={styles.key}>{spaceKeyName(index + 1)}</span> : null}
+                      </button>
+                    ))}
+                    {isOpen && space.bots.length > 0 && !isCurrent ? (
+                      <button
+                        aria-expanded={isUnfolded}
+                        aria-label={`${isUnfolded ? 'Hide' : 'Show'} the bots of ${space.label}`}
+                        className={styles.fold}
+                        type="button"
+                        onClick={() => unfold(isUnfolded ? unfolded.filter((id) => id !== space.id) : [...unfolded, space.id])}
+                      >{isUnfolded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
+                    ) : null}
+                  </div>
+                  {isUnfolded ? space.bots.map((bot) => botRow(space.id, bot, true)) : null}
+                </Reorder.Item>
+              );
+            })}
+          </Reorder.Group>
+        </MotionConfig>
         {tip('New space', (
           <button
             aria-label="New space"
@@ -214,7 +253,7 @@ export function SpaceNav({ instances, icons, currentId, botId, onSpace, onBot, o
             <span className={styles.name}>Settings</span>
           </button>
         ))}
-      </div>
+      </motion.div>
       {beyond.below ? (
         <button
           aria-label="Show the bot below that needs you"

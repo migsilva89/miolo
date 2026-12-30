@@ -37,6 +37,15 @@ export function spaceWindowPaneClose(isLoose: boolean, isBotless: boolean, isCha
   return () => set(isChatShown ? { pane: null } : { pane: null, isChatHidden: false });
 }
 
+export function spaceWindowFocus(event: Event) {
+  const content = event.currentTarget;
+
+  if (content instanceof HTMLElement) {
+    event.preventDefault();
+    (content.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]') ?? content).focus();
+  }
+}
+
 export function spaceWindowKind(space: InstanceSummary | null, view: SpaceTypes.SpaceView | null, instances: InstanceSummary[]) {
   if (!space || !view) {
     return 'wide';
@@ -249,6 +258,16 @@ function spaceIsMac() {
 
 export function spaceSwitchable(instances: InstanceSummary[]) {
   return instances.filter((instance) => instance.enabled && instance.id !== BOT_NO_SPACE);
+}
+
+export function spaceOrdered(spaces: InstanceSummary[], order: string[] | null) {
+  if (order === null) {
+    return spaces;
+  }
+
+  const spaceOrderAt = ({ id }: InstanceSummary) => (order.includes(id) ? order.indexOf(id) : order.length);
+
+  return [...spaces].sort((left, right) => spaceOrderAt(left) - spaceOrderAt(right));
 }
 
 export function spaceNavSign(instanceId: string, bots: InstanceSummary['bots'], seen: Record<string, number>): SpaceTypes.SpaceNavSign | null {

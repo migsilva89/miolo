@@ -9,7 +9,8 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .badge:hover { background: var(--control-hover); color: var(--foreground); }
 .badge svg { opacity: .8; }
-.toast { position: absolute; bottom: 22px; left: 50%; z-index: 2; padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); box-shadow: var(--shadow-floating);
+/* Drawn on the body, in front of the page's own layer (46, browser-tag.module.css), and placed by the page's slot. */
+.toast { position: fixed; position-anchor: --browser-page; bottom: calc(anchor(bottom) + 22px); left: anchor(center); z-index: 47; padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); box-shadow: var(--shadow-floating);
   transform: translateX(-50%); pointer-events: none; animation: toastIn var(--duration-fast) var(--ease-standard); animation-name: toastIn; }
 @keyframes toastIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

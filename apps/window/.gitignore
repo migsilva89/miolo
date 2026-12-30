@@ -1,6 +1,7 @@
 node_modules/
-.hutch/
-.cottontail-tmp/
 build/
 artifacts/
 .cache/
+# Left behind in checkouts from before the window moved to Electron
+.hutch/
+.cottontail-tmp/

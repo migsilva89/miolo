@@ -3,10 +3,18 @@
   "private": true,
   "version": "0.1.71",
   "type": "module",
+  "main": "build/app/main.mjs",
   "scripts": {
-    "dev": "electrobun dev",
-    "build": "electrobun build"
+    "dev": "bun scripts/dev.ts"
   },
-  "dependencies": { "@miolo/contracts": "workspace:*", "@miolo/core": "workspace:*", "zod": "^4.1.12" },
-  "devDependencies": { "electrobun": "2.0.8" }
+  "dependencies": {
+    "@miolo/contracts": "workspace:*",
+    "@miolo/core": "workspace:*",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11"
+  }
 }

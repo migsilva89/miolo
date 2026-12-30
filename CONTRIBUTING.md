@@ -36,7 +36,6 @@ You need [Bun](https://bun.sh) 1.4.2.
 ```sh
 git clone <this repository> && cd miolo
 bun install
-cd apps/window && bunx electrobun prepare && cd ../..
 bun run service        # the service, on its own
 ```
 

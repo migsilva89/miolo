@@ -1,10 +1,11 @@
-import { DOCK_EVENT, DOCK_PATH, DOCK_SHORTCUT, dockMessage } from '@miolo/contracts';
-import Electrobun, { BrowserWindow, GlobalShortcut, Screen } from 'electrobun/main';
-import { z } from 'zod';
-import { windowMouseIgnore } from './window-mouse';
-import { windowTaskbarHide } from './window-taskbar';
+import { DOCK_EVENT, DOCK_PATH, DOCK_SHORTCUT } from '@miolo/contracts';
+import { screen } from 'electron';
+import { windowQuitState } from './window-app';
+import { windowPageCreate, windowPageLoad, windowPageTell } from './window-page';
+import { windowShortcutSet } from './window-shortcut';
+import type { WindowShortcutState } from './window-shortcut';
 import type * as ContractsTypes from '@miolo/contracts';
-import type { ElectrobunEvent } from 'electrobun/main';
+import type { BrowserWindow } from 'electron';
 
 // The dock window runs the whole length of its edge, inside the work area, and is this deep: room for the dock at its
 // largest, its magnified faces and a mini chat beside them. The page shrinks the dock only when even the whole edge is
@@ -13,8 +14,6 @@ const WINDOW_DOCK_ACROSS = 560;
 
 // How often the pointer is read while the dock is on screen: sixty times a second, so it adds at most a frame.
 const WINDOW_DOCK_POINTER_MS = 16;
-
-const windowDockHostMessage = z.object({ data: z.object({ detail: dockMessage }) });
 
 // Docks the window itself is closing; any other close request (Cmd+W while the dock has focus) is refused.
 const windowDockClosing = new WeakSet<BrowserWindow>();
@@ -34,8 +33,7 @@ interface WindowDockState {
   url: string;
   frame: WindowDockFrame | null;
   band: WindowDockFrame | null;
-  shortcut: string | null;
-  tried: string | null;
+  keys: WindowShortcutState;
   wasInside: boolean;
   sent: string;
   timer: ReturnType<typeof setInterval> | null;
@@ -46,10 +44,10 @@ function windowDockHas(frame: WindowDockFrame, x: number, y: number) {
 }
 
 function windowDockDisplay(settings: ContractsTypes.DockSettings) {
-  const { x, y } = Screen.getCursorScreenPoint();
-  const atPointer = Screen.getAllDisplays().find(({ bounds }) => windowDockHas(bounds, x, y));
+  const { x, y } = screen.getCursorScreenPoint();
+  const atPointer = screen.getAllDisplays().find(({ bounds }) => windowDockHas(bounds, x, y));
 
-  return (settings.screen === 'pointer' ? atPointer : undefined) ?? Screen.getPrimaryDisplay();
+  return (settings.screen === 'pointer' ? atPointer : undefined) ?? screen.getPrimaryDisplay();
 }
 
 // A dock on the top edge sits under the menu bar, so the screen's edge, where the pointer stops, is in the menu bar and
@@ -80,37 +78,41 @@ function windowDockUrl(serviceUrl: string): string {
 }
 
 export function windowDockSend(window: BrowserWindow, event: ContractsTypes.DockEvent) {
-  window.webview.executeJavascript(`window.dispatchEvent(new CustomEvent(${JSON.stringify(DOCK_EVENT)}, { detail: ${JSON.stringify(event)} }))`);
+  windowPageTell(window.webContents, DOCK_EVENT, event);
 }
 
-// A transparent window above every other app and on every Space, shown without taking focus from the app in use.
-function windowDockCreate(frame: WindowDockFrame, serviceUrl: string, onMessage: (message: ContractsTypes.DockMessage['dock']) => void, onReady: () => void): BrowserWindow {
-  const dock = new BrowserWindow({
+// A transparent window above every other app and on every Space, shown without taking focus from the app in use. It
+// ignores the mouse until the page says the pointer is over what the dock draws, because the system does not pass
+// clicks through a window's transparent pixels by itself.
+function windowDockCreate(frame: WindowDockFrame, serviceUrl: string, onReady: () => void): BrowserWindow {
+  const dock = windowPageCreate({
+    ...frame,
     title: 'Miolo dock',
-    url: windowDockUrl(serviceUrl),
-    frame,
-    titleBarStyle: 'hidden',
-    styleMask: { Resizable: false, Miniaturizable: false },
+    show: false,
+    frame: false,
     transparent: true,
-    hidden: true,
-    activate: false,
+    hasShadow: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
   });
 
-  dock.setAlwaysOnTop(true);
-  dock.setVisibleOnAllWorkspaces(true);
-  windowTaskbarHide(dock);
-  windowMouseIgnore(dock, true);
-  dock.on('will-close', (event: unknown) => {
-    if (!windowDockClosing.has(dock)) {
-      // SAFETY: Electrobun hands every window event handler its ElectrobunEvent; a `will-close` answered with `allow: false` keeps the window.
-      (event as ElectrobunEvent<unknown, { allow: boolean }>).response = { allow: false };
+  dock.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true });
+  dock.setIgnoreMouseEvents(true);
+  dock.on('close', (event) => {
+    if (!windowDockClosing.has(dock) && !windowQuitState.isReady) {
+      event.preventDefault();
     }
   });
 
   const shown = { isFirst: true };
 
   // Shown once its page is drawn, so it never flashes empty; later loads (the service starting again) keep it as it is.
-  dock.webview.on('dom-ready', () => {
+  dock.webContents.on('dom-ready', () => {
     onReady();
 
     if (!shown.isFirst) {
@@ -121,13 +123,7 @@ function windowDockCreate(frame: WindowDockFrame, serviceUrl: string, onMessage:
     dock.showInactive();
   });
 
-  Electrobun.events.on(`host-message-${dock.webview.id}`, (event: unknown) => {
-    const message = windowDockHostMessage.safeParse(event).data?.data.detail.dock;
-
-    if (message) {
-      onMessage(message);
-    }
-  });
+  windowPageLoad(dock, windowDockUrl(serviceUrl));
 
   return dock;
 }
@@ -153,8 +149,7 @@ export function windowDockStart(
     url: firstUrl,
     frame: null,
     band: null,
-    shortcut: null,
-    tried: null,
+    keys: { held: null, tried: null },
     wasInside: false,
     sent: '',
     timer: null,
@@ -177,7 +172,7 @@ export function windowDockStart(
     state.isCatching = message.on;
 
     if (state.dock) {
-      windowMouseIgnore(state.dock, !message.on);
+      state.dock.setIgnoreMouseEvents(!message.on);
     }
   };
 
@@ -213,24 +208,8 @@ export function windowDockStart(
 
   const windowDockKeys = (settings: ContractsTypes.DockSettings) => {
     const fallback = process.platform === 'darwin' ? DOCK_SHORTCUT.mac : DOCK_SHORTCUT.other;
-    const wanted = settings.on ? settings.shortcut ?? fallback : null;
 
-    // Each value is tried once: one the system refuses is not tried again until the setting changes.
-    if (wanted === state.tried) {
-      return;
-    }
-
-    state.tried = wanted;
-
-    if (state.shortcut) {
-      GlobalShortcut.unregister(state.shortcut);
-    }
-
-    state.shortcut = wanted !== null && GlobalShortcut.register(wanted, windowDockShortcut) ? wanted : null;
-
-    if (wanted !== null && state.shortcut === null) {
-      console.error(`The dock's shortcut ${wanted} could not be registered`);
-    }
+    windowShortcutSet(state.keys, settings.on ? settings.shortcut ?? fallback : null, windowDockShortcut, 'dock');
   };
 
   // The pointer is read only while a dock window exists, so a dock turned off costs nothing.
@@ -244,7 +223,7 @@ export function windowDockStart(
   };
 
   const windowDockOpen = (settings: ContractsTypes.DockSettings, frame: WindowDockFrame) => {
-    state.dock = windowDockCreate(frame, state.url, windowDockHear, windowDockPlaced);
+    state.dock = windowDockCreate(frame, state.url, windowDockPlaced);
     // A click on the dock gives it focus with the pointer on it; focus with the pointer elsewhere came from outside.
     state.dock.on('focus', () => {
       if (!state.isCatching) {
@@ -303,7 +282,7 @@ export function windowDockStart(
     }
 
     if (isMoved && !state.isCatching) {
-      state.dock.setFrame(frame.x, frame.y, frame.width, frame.height);
+      state.dock.setBounds(frame);
       state.frame = frame;
       state.band = windowDockBand(settings, frame);
       state.edge = settings.edge;
@@ -314,13 +293,13 @@ export function windowDockStart(
   const windowDockPointer = () => {
     const { dock, frame } = state;
 
-    if (!dock || !frame || !dock.isVisible()) {
+    if (!dock || dock.isDestroyed() || !frame || !dock.isVisible()) {
       state.sent = '';
 
       return;
     }
 
-    const { x, y } = Screen.getCursorScreenPoint();
+    const { x, y } = screen.getCursorScreenPoint();
     const isInside = windowDockHas(frame, x, y) || (state.band !== null && windowDockHas(state.band, x, y));
     const pointer = { do: 'pointer', x: x - frame.x, y: Math.max(0, y - frame.y), width: frame.width, height: frame.height, isInside } as const;
     const sent = JSON.stringify(pointer);
@@ -334,14 +313,16 @@ export function windowDockStart(
     state.wasInside = isInside;
   };
 
-  Electrobun.events.on('before-quit', () => windowDockWatch(false));
-
   return {
     current: () => state.dock,
     apply: windowDockApply,
+    hear: windowDockHear,
     reload: (url: string) => {
       state.url = url;
-      state.dock?.webview.loadURL(windowDockUrl(url));
+
+      if (state.dock) {
+        windowPageLoad(state.dock, windowDockUrl(url));
+      }
     },
   };
 }

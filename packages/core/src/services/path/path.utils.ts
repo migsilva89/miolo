@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
@@ -21,41 +22,26 @@ const PATH_SHELL_MARK = '__MIOLO_PATH__';
 
 const PATH_SHELL_TIMEOUT_MS = 4000;
 
+async function pathAsk(program: string, args: string[]): Promise<string> {
+  return new Promise((resolve) => {
+    const child = execFile(program, args, { timeout: PATH_SHELL_TIMEOUT_MS, windowsHide: true }, (_error, stdout) => resolve(stdout));
+
+    child.stdin?.end();
+  });
+}
+
 async function pathShellRead(): Promise<string[]> {
   const shell = process.env.SHELL ?? '/bin/zsh';
+  const text = await pathAsk(shell, ['-ilc', `printf '${PATH_SHELL_MARK}%s${PATH_SHELL_MARK}' "$PATH"`]);
 
-  try {
-    const child = Bun.spawn([shell, '-ilc', `printf '${PATH_SHELL_MARK}%s${PATH_SHELL_MARK}' "$PATH"`], {
-      stdin: 'ignore',
-      stdout: 'pipe',
-      stderr: 'ignore',
-      timeout: PATH_SHELL_TIMEOUT_MS,
-    });
-
-    const text = await new Response(child.stdout).text();
-
-    return text.split(PATH_SHELL_MARK)[1]?.split(delimiter) ?? [];
-  } catch {
-    return [];
-  }
+  return text.split(PATH_SHELL_MARK)[1]?.split(delimiter) ?? [];
 }
 
 async function pathRegistryRead(key: string): Promise<string[]> {
-  try {
-    const child = Bun.spawn(['reg', 'query', key, '/v', 'Path'], {
-      stdin: 'ignore',
-      stdout: 'pipe',
-      stderr: 'ignore',
-      timeout: PATH_SHELL_TIMEOUT_MS,
-    });
+  const line = (await pathAsk('reg', ['query', key, '/v', 'Path'])).split(/\r?\n/u).find((each) => /\sREG_(EXPAND_)?SZ\s/u.test(each)) ?? '';
+  const value = line.replace(/^.*?REG_(EXPAND_)?SZ\s+/u, '');
 
-    const line = (await new Response(child.stdout).text()).split(/\r?\n/u).find((each) => /\sREG_(EXPAND_)?SZ\s/u.test(each)) ?? '';
-    const value = line.replace(/^.*?REG_(EXPAND_)?SZ\s+/u, '');
-
-    return value.replace(/%([^%]+)%/gu, (whole, name: string) => process.env[name] ?? whole).split(delimiter);
-  } catch {
-    return [];
-  }
+  return value.replace(/%([^%]+)%/gu, (whole, name: string) => process.env[name] ?? whole).split(delimiter);
 }
 
 export async function pathProgramsLoad(): Promise<void> {

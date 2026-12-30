@@ -12,7 +12,7 @@ function attachmentToolOutput(text: string) {
 export function attachmentToolsExtension(dir: string, botId: string) {
   const send = defineTool({
     name: ATTACHMENT_SEND_TOOL,
-    description: 'Send the owner a file from your folder: it shows under your reply in the chat, and in the space\'s Media, where the owner can open and save it. '
+    description: 'Send the owner a file from your folder: it shows at that point of your reply in the chat, and in the space\'s Media, where the owner can open and save it. '
       + 'Make the file first (write it, or make it with a command), then send it by its path in your folder; a file you wrote with file_write is found by the same path. Any type, up to 10 MB.',
     parameters: attachmentSendParameters,
     replay: 'unsafe',

@@ -66,6 +66,12 @@ export function chatBlocks(parts: ContractsTypes.BotMessagePart[]): ChatTypes.Ch
   }, []);
 }
 
+export function chatOwnText(message: ContractsTypes.BotMessage, text: string): string | null {
+  const isOnlyNames = message.attachments.length > 0 && text === message.attachments.map((file) => file.name).join(', ');
+
+  return isOnlyNames ? null : text;
+}
+
 export async function chatImageFit(file: File, maxSide: number): Promise<Blob> {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
     return file;
@@ -339,6 +345,29 @@ export function chatThreadRef(thread: ContractsTypes.BotThread): ChatTypes.ChatT
     botName: owner.name,
     name: thread.name,
   };
+}
+
+export function chatAskingOwn(
+  self: { instanceId: string; bot: ContractsTypes.BotSummary; activeId: number | null },
+  conversations: ContractsTypes.BotConversation[],
+): ChatTypes.ChatThreadRef[] {
+  return conversations.filter((conversation) => conversation.asking && conversation.id !== self.activeId).map((conversation) => ({
+    instanceId: self.instanceId,
+    botId: self.bot.id,
+    conversationId: conversation.id,
+    botName: self.bot.name,
+    name: conversation.name,
+  }));
+}
+
+export function chatAskingOthers(self: { instanceId: string; botId: string }, talks: ContractsTypes.BotTalk[]): ChatTypes.ChatThreadRef[] {
+  return talks.filter((talk) => talk.asking && talk.from.instanceId === self.instanceId && talk.from.botId === self.botId).map((talk) => ({
+    instanceId: talk.to.instanceId,
+    botId: talk.to.botId,
+    conversationId: talk.conversationId,
+    botName: talk.to.name,
+    name: talk.threadName ?? 'its main chat',
+  }));
 }
 
 export function chatTalkToolThread(output: string | null, asked: number | null, otherName: string): { id: number; name: string } | null {

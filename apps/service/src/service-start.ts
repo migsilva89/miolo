@@ -31,6 +31,7 @@ import { serviceBotDirs, serviceCardBots, serviceDraftsStart } from './service-b
 import { serviceCheckoutGone } from './service-checkout';
 import { serviceAttachments, serviceFiles, serviceFilesModule, serviceNoteFiles } from './service-files';
 import { serviceKeyed } from './service-keyed';
+import { serviceListen } from './service-listen';
 import { serviceManage } from './service-manage';
 import { servicePhone, servicePhoneOpen, servicePhonePair } from './service-phone';
 import { servicePush } from './service-push';
@@ -166,6 +167,7 @@ export async function serviceStart(dataDir: string): Promise<void> {
     running: instances.queries.running,
     problems: instances.queries.problems,
     disabled: instances.queries.disabled,
+    ids: instances.queries.ids,
     place: instances.queries.place,
     peek: instances.queries.peek,
     bots: serviceCardBots(instances, () => bots),
@@ -386,9 +388,9 @@ export async function serviceStart(dataDir: string): Promise<void> {
     events,
   });
 
-  const server = Bun.serve({
+  const serve = (port: number) => Bun.serve({
     hostname: '127.0.0.1',
-    port: 0,
+    port,
     idleTimeout: 0,
     maxRequestBodySize: SERVICE_REQUEST_MAX_BYTES,
     websocket: rpc.websocket,
@@ -413,13 +415,24 @@ export async function serviceStart(dataDir: string): Promise<void> {
     fetch: (request, current) => rpc.handle(request, current),
   });
 
-  const lock = { pid: process.pid, port: server.port ?? 0, token };
+  const server = serviceListen(serve, locks.queries.lastPort());
+
+  const lock = {
+    pid: process.pid,
+    port: server.port ?? 0,
+    token,
+    version: servicePackage.parse(await Bun.file(SERVICE_PACKAGE).json()).version,
+  };
 
   phoneHooks.port = () => lock.port;
   phoneHooks.removed = rpc.closeDevice;
   void phone.actions.follow();
   setInterval(() => void phone.actions.follow(), SERVICE_PHONE_FOLLOW_MS);
   servicePush({ list: () => cards.queries.list(), send: async (notice) => phone.actions.pushSend(notice) });
+
+  if (SERVICE_BUILT) {
+    void system.actions.loginKeep().catch((error: unknown) => console.error('The start-at-login entry was not renewed:', error));
+  }
 
   locks.actions.write(lock);
   locks.actions.release(lock);

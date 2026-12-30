@@ -54,6 +54,7 @@ export async function botConversationList(deps: BotTypes.BotServiceDeps, target:
       parentId: record.parent?.conversationId ?? null,
       createdAt: named?.createdAt ?? 0,
       busy: deps.busy.has(botToolChatKey(target, record.id)),
+      asking: false,
       openTodos: counts.get(record.id) ?? 0,
       thread: null,
     };

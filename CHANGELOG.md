@@ -4,12 +4,31 @@ Changes people who use Miolo will notice, newest first.
 
 ## Unreleased
 
-- **The browser no longer covers what you open.** A picture, a file or a dialog opened over a space with its browser
-  showing used to be cut by the page. The page now steps aside and comes back when you close it.
+- **A real browser.** Miolo's browser now runs on the full Chromium engine, inside the page like in other apps. Menus,
+  chats, settings and pictures always open in front of it, "Continue with Google" windows work, and PDFs open.
+- **Saved passwords.** After you sign in to a site, Miolo asks to save the password, and next time fills it in when
+  you press it and pick the account. They are locked with your computer's own key store, never leave it, and are never
+  given to a bot. The list is in Settings → Browser. With more than one account for a site, each space offers the one
+  it used last first.
+- **Bots sign in with your saved password.** When a bot needs you to sign in and you have the password saved, its card
+  has a "Sign in…" button: press it, pick the account, and the bot goes on.
+- **Sites ask first.** Camera, microphone, location and notices are asked for site by site, in each space.
+- **You sign in to your sites once more.** This browser cannot read the old one's logins. Bookmarks stay.
+- **On Windows, Miolo moves to a new folder.** The first update takes about a minute and says so. If another app
+  talks to your bots through Settings → Outside agents, copy its command again from there.
 - **A bot's small browser stays closed when you close it.** It used to come back as soon as the bot changed page. The
   browser still opens beside the chat when the bot needs you on a page.
 - **Bots no longer see a password you typed.** Reading a page used to show a bot what was in a password field; now it
   only says the field is filled in.
+- **Put your spaces in your own order.** Hold a space in the sidebar and drag it up or down. ⌘1 to ⌘9 (Ctrl on
+  Windows) and the phone follow the same order.
+- **A bot asks you where it works.** When a bot working for another one needs an answer or a permission, the card is now
+  in their own conversation, not in the bot's main chat. The tab gets a "?", and the other conversations, including the
+  one of the bot that asked, show "Planner asks you in …" with Open.
+- **Pictures stay in their place.** A picture or file a bot sends shows where it was sent in the answer. It used to
+  move to the end, under text written after it.
+- **Your own pictures show at once.** They used to show only their name, "image.png", until the bot was free. A message
+  with nothing but pictures no longer repeats their names.
 
 ## 0.1.71
 

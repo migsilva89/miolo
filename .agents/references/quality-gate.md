@@ -8,7 +8,7 @@ Run from the repository root:
 
 ```sh
 bun install --frozen-lockfile
-bun run check                                   # TypeScript, every workspace and the window (run `bunx electrobun prepare` in apps/window once)
+bun run check                                   # TypeScript, every workspace and the window
 bun run lint                                    # Oxlint with an architecture preset (oxlint-plugin-arch)
 bun run lint:dead                               # Fallow: unused files, exports and dependencies
 bun run lint:cycles                             # Fallow: no import cycles

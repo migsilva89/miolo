@@ -55,7 +55,7 @@ The Implementation Status table says the same as the Status line; when they disa
 - **Window closed.** Anything that must happen on time lives in the service, never the window.
 - **Both systems.** Every platform-specific piece names its Windows counterpart.
 - **Nothing personal.** Accounts, emails, hosts and names live in settings, never in code or spec examples.
-- **Library first.** Is there a pi, Electrobun, Bun or zod feature that does this already?
+- **Library first.** Is there a pi, Electron, Bun or zod feature that does this already?
 - **Copy, never import** from `references/`; name the source file of anything copied.
 - **Smallest design.** Cut options, layers and settings nobody asked for.
 

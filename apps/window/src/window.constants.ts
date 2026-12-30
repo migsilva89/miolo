@@ -1,6 +1,14 @@
-// The page the window shows when the service could not start: the welcome's black, dot and one line with the reason. It loads nothing from the network, so it shows at once on macOS and Windows alike.
-export const WINDOW_STARTING_WAIT_MS = 1_000;
+export const WINDOW_APP_ID = 'app.miolo.window';
 
+export const WINDOW_CHANNEL = 'miolo';
+
+export const WINDOW_LOGIN_CHANNEL = 'miolo-login';
+
+export const WINDOW_BACKGROUND = '#060606';
+
+export const WINDOW_MIN_SIZE = { minWidth: 640, minHeight: 480 };
+
+// The page the window shows when the service could not start: the welcome's black, dot and one line with the reason. It loads nothing from the network, so it shows at once on macOS and Windows alike.
 const WINDOW_FAILED_HTML = `<!doctype html>
 <html><head><meta charset="utf-8"><title>Miolo</title><style>
 html, body { height: 100%; margin: 0; background: #060606; font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }

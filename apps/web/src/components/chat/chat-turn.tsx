@@ -17,7 +17,7 @@ import { ChatThought } from './chat-thought';
 import { ChatTool } from './chat-tool';
 import { chatTraceSeconds, chatTraceSkill, chatTraceTools } from './chat-trace.utils';
 import styles from './chat.module.css';
-import { chatBlocks, chatOpenUrl, chatQuietFrom, chatSpaceLinkId, chatSpaceLinks, chatUsedSpaces } from './chat.utils';
+import { chatBlocks, chatOpenUrl, chatOwnText, chatQuietFrom, chatSpaceLinkId, chatSpaceLinks, chatUsedSpaces } from './chat.utils';
 import type { ChatSpaces as ChatSpacesType, ChatTraceRange } from '../../types/chat.types';
 import type { ArtifactSummary, BotMessage, BotSettingPage } from '@miolo/contracts';
 
@@ -118,7 +118,7 @@ export function ChatTurn(props: ChatTurnProps) {
           className={styles.message}
           data-role="user"
         >
-          {text}
+          {chatOwnText(message, text)}
           {message.attachments.length > 0 ? (
             <div className={styles.attachments}>
               {message.attachments.map((attachment) => (
@@ -206,6 +206,14 @@ export function ChatTurn(props: ChatTurnProps) {
                         tool={tool}
                       />
                     ) : null}
+                    {tool.file ? (
+                      <PanelAttachment
+                        attachment={tool.file}
+                        botId={botId}
+                        conversationId={conversationId}
+                        instanceId={instanceId}
+                      />
+                    ) : null}
                     {skill ? <span className={styles.skill}><Sparkles size={12} />Used skill · {skill}</span> : null}
                     {superseded.has(tool.id) ? null : (
                       <ArtifactChatCard
@@ -269,19 +277,6 @@ export function ChatTurn(props: ChatTurnProps) {
           </div>
         );
       })}
-      {message.attachments.length > 0 ? (
-        <div className={styles.attachments} data-role="assistant">
-          {message.attachments.map((attachment) => (
-            <PanelAttachment
-              attachment={attachment}
-              botId={botId}
-              conversationId={conversationId}
-              instanceId={instanceId}
-              key={attachment.id}
-            />
-          ))}
-        </div>
-      ) : null}
       {spaces && revealed === null ? (
         <ChatSpaces
           spaces={spaces}

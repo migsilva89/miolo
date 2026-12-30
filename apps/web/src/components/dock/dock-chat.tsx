@@ -13,7 +13,7 @@ interface DockChatProps {
   isLeaving: boolean;
   isStill: boolean;
   onPin: () => void;
-  onOpen: () => void;
+  onOpen: (instanceId: string, botId: string) => void;
   onClose: () => void;
 }
 
@@ -24,6 +24,8 @@ export function DockChat({ seat, edge, isPinned, isLeaving, isStill, onPin, onOp
     return null;
   }
 
+  const dockChatOpen = () => onOpen(seat.instanceId, seat.bot.id);
+
   return (
     <HomeMini
       isFixed
@@ -33,11 +35,12 @@ export function DockChat({ seat, edge, isPinned, isLeaving, isStill, onPin, onOp
       instanceId={seat.instanceId}
       isPinned={isPinned}
       side={dockAway(edge)}
-      onArtifact={onOpen}
+      onArtifact={dockChatOpen}
       onClose={onClose}
-      onLink={(url) => (fileLinkOf(url) ? onOpen() : chatOpenUrl(url))}
-      onOpen={onOpen}
+      onLink={(url) => (fileLinkOf(url) ? dockChatOpen() : chatOpenUrl(url))}
+      onOpen={dockChatOpen}
       onPin={onPin}
+      onThread={(other) => onOpen(other.instanceId, other.botId)}
     />
   );
 }

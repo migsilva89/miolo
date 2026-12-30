@@ -157,6 +157,7 @@ export const botToolCall = z.object({
   input: z.string(),
   status: z.enum(['running', 'done', 'failed']),
   output: z.string().nullable(),
+  file: botAttachment.optional(),
   judged: botJudged.optional(),
 });
 
@@ -245,6 +246,7 @@ export const botTalk = z.object({
   threadName: z.string().nullable(),
   kind: z.enum(['ask', 'send']),
   state: z.enum(['waiting', 'answering', 'done', 'failed']),
+  asking: z.boolean().default(false),
   startedAt: z.number(),
   endedAt: z.number().nullable(),
 });
@@ -313,6 +315,7 @@ export const botConversation = z.object({
   parentId: z.number().nullable(),
   createdAt: z.number(),
   busy: z.boolean(),
+  asking: z.boolean().default(false),
   openTodos: z.number().int().default(0),
   thread: z.object({ other: botTalkSide }).nullable().default(null),
 });

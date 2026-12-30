@@ -227,9 +227,9 @@ export function DockRoot() {
           key={chatSeat.key}
           seat={chatSeat}
           onClose={dockChatClose}
-          onOpen={() => {
+          onOpen={(instanceId, botId) => {
             dockChatClose();
-            dockSend({ dock: { do: 'open', instanceId: chatSeat.instanceId, botId: chatSeat.bot.id } });
+            dockSend({ dock: { do: 'open', instanceId, botId } });
           }}
           onPin={() => setChat({ ...chat, isPinned: !chat.isPinned })}
         />

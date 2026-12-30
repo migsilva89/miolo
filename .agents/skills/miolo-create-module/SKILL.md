@@ -87,7 +87,7 @@ Values from outside (files, network, settings) are parsed with zod before use. P
 
 1. `bun run check` and `bun run lint` cover the new module like any other code in the repository;
    fix what they report. Run the whole gate (`miolo-green`) before a pull request.
-2. Restart the service: quit the window and open it again (`cd apps/window && bunx electrobun dev`).
+2. Restart the service: quit the window and open it again (`cd apps/window && bun run dev`).
    The window page is built at start, so every change to `card.tsx` or `board.tsx` needs a restart.
 3. If the service stops with an error, it names the file that failed (`Invalid bots.ts in …`); fix it
    and restart.

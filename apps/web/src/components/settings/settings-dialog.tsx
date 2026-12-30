@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, Skeleton } from '@miolo/ui';
-import { Bot, BotMessageSquare, Database, Info, KeyRound, LayoutGrid, Link2, Mic, PanelRight, Settings, Smartphone, StickyNote, X } from 'lucide-react';
+import { Bot, BotMessageSquare, Database, Globe, Info, KeyRound, LayoutGrid, Link2, Mic, PanelRight, Settings, Smartphone, StickyNote, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { rpc } from '../../services/rpc/rpc.client';
 import { DialogExpand } from '../dialog/dialog-expand';
@@ -9,6 +9,7 @@ import { SettingsAbout } from './settings-about';
 import { SettingsAccounts } from './settings-accounts';
 import { SettingsAi } from './settings-ai';
 import { SettingsBots } from './settings-bots';
+import { SettingsBrowser } from './settings-browser';
 import { SettingsDock } from './settings-dock';
 import { SettingsGeneral } from './settings-general';
 import { SettingsModules } from './settings-modules';
@@ -27,6 +28,7 @@ const SETTINGS_TABS = [
   { id: 'bots', label: 'Bots', icon: BotMessageSquare, note: 'Every bot reads this before its own instructions. A bot\'s own instructions win when they disagree.' },
   { id: 'ai', label: 'AI', icon: KeyRound, note: 'The models your bots think with. Kept on this computer only.' },
   { id: 'dock', label: 'Dock', icon: PanelRight, note: 'Your bots along the border of the screen, floating over other apps, even with this window closed.' },
+  { id: 'browser', label: 'Browser', icon: Globe, note: 'The browser inside your spaces.' },
   { id: 'notes', label: 'Notes', icon: StickyNote, note: 'Your own notes, written by hand. Nothing here calls a model.' },
   { id: 'voice', label: 'Voice', icon: Mic, note: 'Speak to your bots instead of typing. Your choice, for every bot on this computer.' },
   { id: 'phone', label: 'Phone', icon: Smartphone, note: 'Open Miolo on your phone, through your own private network.' },
@@ -72,7 +74,6 @@ export function SettingsDialog({ instances, isAtStorage, onClose, onChanged, onO
     >
       <DialogContent
         bare
-        data-browser-mask
         className={`${frame.frame} ${styles.dialog} ${styles.settings}`}
         data-expanded={isExpanded || undefined}
         overlayClassName={frame.backdrop}
@@ -84,7 +85,7 @@ export function SettingsDialog({ instances, isAtStorage, onClose, onChanged, onO
           role="tablist"
         >
           <h2 className={styles.railTitle}>Settings</h2>
-          {SETTINGS_TABS.map(({ id, label, icon: Icon }) => (
+          {SETTINGS_TABS.filter(({ id }) => id !== 'browser' || window.mioloWindow).map(({ id, label, icon: Icon }) => (
             <button
               aria-selected={id === tabId}
               className={styles.tab}
@@ -131,6 +132,7 @@ export function SettingsDialog({ instances, isAtStorage, onClose, onChanged, onO
                 onChanged={reloadInfo}
               />
             ) : null}
+            {tabId === 'browser' ? <SettingsBrowser /> : null}
             {tabId === 'notes' && info ? (
               <SettingsNotes
                 quickNote={info.quickNote}

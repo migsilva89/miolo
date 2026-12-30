@@ -15,7 +15,7 @@ export function useWindowUpdate() {
     };
 
     window.addEventListener(UPDATE_EVENT, heard);
-    window.__electrobunSendToHost?.({ updateAsk: true });
+    void window.mioloWindow?.tell({ updateAsk: true }).catch(() => undefined);
 
     return () => window.removeEventListener(UPDATE_EVENT, heard);
   }, []);
@@ -23,6 +23,6 @@ export function useWindowUpdate() {
   return {
     version: update?.version ?? null,
     notes: update?.notes ?? [],
-    restart: () => window.__electrobunSendToHost?.({ updateApply: true }),
+    restart: () => void window.mioloWindow?.tell({ updateApply: true }).catch(() => undefined),
   };
 }

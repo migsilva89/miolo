@@ -6,6 +6,10 @@ import { panelAttachmentUrl } from './panel-attachment.utils';
 import styles from './panel-chat.module.css';
 import type { BotAttachment } from '@miolo/contracts';
 
+const PANEL_ATTACHMENT_TRIES = 5;
+
+const PANEL_ATTACHMENT_RETRY_MS = 3000;
+
 interface PanelAttachmentProps {
   instanceId: string;
   botId: string;
@@ -19,8 +23,9 @@ export function PanelAttachment({ instanceId, botId, conversationId, attachment 
   const isMarkdown = attachment.mediaType === 'text/markdown' || /\.(?:md|markdown)$/iu.test(attachment.name);
   const isText = isMarkdown || attachment.mediaType.startsWith('text/') || attachment.mediaType === 'application/json' || /\.(?:txt|csv|json|log)$/iu.test(attachment.name);
   const [isGone, setIsGone] = useState(false);
-  const isMedia = attachment.mediaType.startsWith('video/') || attachment.mediaType.startsWith('audio/');
-  const isWindow = window.__electrobunSendToHost !== undefined;
+  const [tries, setTries] = useState(0);
+  const isMedia = /^(?:video|audio|image)\//u.test(attachment.mediaType);
+  const isWindow = window.mioloWindow !== undefined;
 
   const address = panelAttachmentUrl({
     instanceId,
@@ -59,6 +64,16 @@ export function PanelAttachment({ instanceId, botId, conversationId, attachment 
     };
   }, [instanceId, botId, conversationId, attachment.id, isText, isMedia]);
 
+  const imageFailed = async () => {
+    const answer = await fetch(address).catch(() => null);
+
+    if (answer?.status === 404) {
+      setIsGone(true);
+    } else if (tries < PANEL_ATTACHMENT_TRIES) {
+      setTimeout(() => setTries(tries + 1), PANEL_ATTACHMENT_RETRY_MS);
+    }
+  };
+
   if (isGone) {
     return <span className={styles.attachmentGone}>{`${attachment.name} (deleted)`}</span>;
   }
@@ -90,13 +105,15 @@ export function PanelAttachment({ instanceId, botId, conversationId, attachment 
   }
 
   if (attachment.mediaType.startsWith('image/')) {
-    return url ? (
+    return (
       <ChatLightbox
         alt={attachment.name}
         className={styles.attachmentImage}
-        src={url}
+        key={tries}
+        src={address}
+        onFailed={() => void imageFailed()}
       />
-    ) : <span>{attachment.name}</span>;
+    );
   }
 
   if (isText && text !== null) {

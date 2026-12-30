@@ -8,9 +8,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-const NEEDED = ['Miolo.dmg', 'stable-macos-arm64-update.json', 'win-x64-Miolo-Setup.zip', 'stable-win-x64-update.json'];
+// What people download, what this kind of app reads to update itself (latest…), and what the kind before it reads
+// (stable-…). One missing would leave some installed copies without updates.
+const NEEDED = [
+  'Miolo.dmg',
+  'Miolo-mac-arm64.zip',
+  'latest-mac.yml',
+  'stable-macos-arm64-update.json',
+  'stable-macos-arm64-checksum.json',
+  'stable-macos-arm64-Miolo.app.tar.zst',
+  'Miolo-Setup.exe',
+  'latest.yml',
+  'stable-win-x64-update.json',
+  'stable-win-x64-checksum.json',
+  'stable-win-x64-Miolo.tar.zst',
+];
 
-const WINDOWS_FILES = /^(win-x64-.+|stable-win-x64-.+)$/u;
+const WINDOWS_FILES = /^(?:Miolo-Setup\.exe|latest\.yml|stable-win-x64-.+)$/u;
 
 const releasePublishRelease = z.object({ isDraft: z.boolean(), assets: z.array(z.object({ name: z.string() })) });
 
@@ -49,7 +63,7 @@ function releasePublishWindows(version: string, tag: string): void {
   try {
     releasePublishRun(['run', 'download', String(run.databaseId), '--name', `miolo-windows-${version}`, '--dir', dir]);
 
-    const files = readdirSync(dir).filter((name) => WINDOWS_FILES.test(name) || name.endsWith('.patch'));
+    const files = readdirSync(dir).filter((name) => WINDOWS_FILES.test(name));
 
     releasePublishRun(['release', 'upload', tag, ...files.map((name) => join(dir, name)), '--repo', UPDATE_RELEASES_REPOSITORY, '--clobber']);
     console.log(`Added ${files.join(', ')} from run ${run.databaseId}.`);

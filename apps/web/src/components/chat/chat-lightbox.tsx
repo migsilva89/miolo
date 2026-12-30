@@ -7,9 +7,10 @@ interface ChatLightboxProps {
   src: string;
   alt: string;
   className?: string;
+  onFailed?: () => void;
 }
 
-export function ChatLightbox({ src, alt, className }: ChatLightboxProps) {
+export function ChatLightbox({ src, alt, className, onFailed }: ChatLightboxProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -24,6 +25,7 @@ export function ChatLightbox({ src, alt, className }: ChatLightboxProps) {
           alt={alt}
           className={className}
           src={src}
+          onError={onFailed}
         />
       </button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>

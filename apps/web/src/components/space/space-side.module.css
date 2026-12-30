@@ -10,7 +10,7 @@
 .top[data-bleed] > * { flex-shrink: 1; min-height: 0; }
 .bottom { flex-shrink: 0; min-height: 0; }
 .full { height: 100%; min-height: 0; }
-/* The line is the divider itself; its grab area is a clear border below it. The browser's native page leaves a hole for it (data-browser-mask). */
+/* The line is the divider itself; its grab area is a clear border below it. */
 .divider { position: relative; z-index: 1; flex-shrink: 0; box-sizing: content-box; height: 1px; margin: 0 0 -10px; padding: 0; border: 0; border-bottom: 10px solid transparent;
   background: var(--border-subtle); background-clip: padding-box; cursor: row-resize; touch-action: none; transition: background-color var(--duration-fast) var(--ease-standard); }
 .divider:hover, .divider:active { background-color: var(--border-strong); }

@@ -1,4 +1,5 @@
 import { botConversationList } from './bot-conversation.utils';
+import { botQuestionAsking } from './bot-question.utils';
 import { botThreadConversations } from './bot-thread.utils';
 import { botOpen } from './bot.utils';
 import type * as BotTypes from '../../types/bot.types';
@@ -14,5 +15,8 @@ export async function botQueryConversations(deps: BotTypes.BotServiceDeps, { ins
     botThreadConversations(deps, target, open),
   ]);
 
-  return [...conversations, ...threads];
+  return [...conversations, ...threads].map((conversation) => ({
+    ...conversation,
+    asking: botQuestionAsking(deps, { ...target, conversationId: conversation.id }),
+  }));
 }

@@ -1,9 +1,11 @@
-import { NOTE_QUICK_EVENT, NOTE_QUICK_PATH, NOTE_QUICK_SHORTCUT, noteQuickMessage } from '@miolo/contracts';
-import Electrobun, { BrowserWindow, GlobalShortcut, Screen } from 'electrobun/main';
-import { z } from 'zod';
-import { windowTaskbarHide } from './window-taskbar';
+import { NOTE_QUICK_EVENT, NOTE_QUICK_PATH, NOTE_QUICK_SHORTCUT } from '@miolo/contracts';
+import { screen } from 'electron';
+import { windowQuitState } from './window-app';
+import { windowPageCreate, windowPageLoad, windowPageTell } from './window-page';
+import { windowShortcutSet } from './window-shortcut';
+import type { WindowShortcutState } from './window-shortcut';
 import type * as ContractsTypes from '@miolo/contracts';
-import type { ElectrobunEvent } from 'electrobun/main';
+import type { BrowserWindow } from 'electron';
 
 // The bar is drawn at the top of a transparent window this size, room for a few lines of text and its shadow.
 const WINDOW_QUICK_WIDTH = 680;
@@ -13,15 +15,12 @@ const WINDOW_QUICK_HEIGHT = 220;
 // How far down the screen the bar sits, as a share of the work area's height (Spotlight sits about here).
 const WINDOW_QUICK_FROM_TOP = 0.22;
 
-const windowQuickHostMessage = z.object({ data: z.object({ detail: noteQuickMessage }) });
-
 interface WindowQuickState {
   window: BrowserWindow | null;
   isReady: boolean;
   isWanted: boolean;
   url: string;
-  shortcut: string | null;
-  tried: string | null;
+  keys: WindowShortcutState;
 }
 
 function windowQuickUrl(serviceUrl: string): string {
@@ -30,9 +29,9 @@ function windowQuickUrl(serviceUrl: string): string {
 
 // Near the top of the screen the pointer is on, centred, so it opens where the owner is looking.
 function windowQuickFrame() {
-  const { x, y } = Screen.getCursorScreenPoint();
-  const under = Screen.getAllDisplays().find(({ bounds }) => x >= bounds.x && x < bounds.x + bounds.width && y >= bounds.y && y < bounds.y + bounds.height);
-  const { workArea } = under ?? Screen.getPrimaryDisplay();
+  const { x, y } = screen.getCursorScreenPoint();
+  const under = screen.getAllDisplays().find(({ bounds }) => x >= bounds.x && x < bounds.x + bounds.width && y >= bounds.y && y < bounds.y + bounds.height);
+  const { workArea } = under ?? screen.getPrimaryDisplay();
 
   return {
     x: workArea.x + Math.round((workArea.width - WINDOW_QUICK_WIDTH) / 2),
@@ -51,41 +50,45 @@ export function windowQuickNoteStart(firstUrl: string) {
     isReady: false,
     isWanted: false,
     url: firstUrl,
-    shortcut: null,
-    tried: null,
+    keys: { held: null, tried: null },
   };
 
   const windowQuickShow = (quick: BrowserWindow) => {
-    const frame = windowQuickFrame();
-
-    quick.setFrame(frame.x, frame.y, frame.width, frame.height);
+    quick.setBounds(windowQuickFrame());
     quick.show();
-    quick.webview.executeJavascript(`window.dispatchEvent(new CustomEvent(${JSON.stringify(NOTE_QUICK_EVENT)}, { detail: { do: 'shown' } }))`);
+    windowPageTell(quick.webContents, NOTE_QUICK_EVENT, { do: 'shown' });
   };
 
   const windowQuickCreate = () => {
-    const quick = new BrowserWindow({
+    const quick = windowPageCreate({
+      ...windowQuickFrame(),
       title: 'Miolo quick note',
-      url: windowQuickUrl(state.url),
-      frame: windowQuickFrame(),
-      titleBarStyle: 'hidden',
-      styleMask: { Resizable: false, Miniaturizable: false },
+      show: false,
+      frame: false,
       transparent: true,
-      hidden: true,
-      activate: false,
+      hasShadow: false,
+      resizable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      alwaysOnTop: true,
+      // macOS: a panel takes the keyboard without bringing the rest of Miolo forward, and gives it back when it hides.
+      type: process.platform === 'darwin' ? 'panel' : undefined,
     });
 
-    quick.setAlwaysOnTop(true);
-    quick.setVisibleOnAllWorkspaces(true);
-    windowTaskbarHide(quick);
-    quick.on('will-close', (event: unknown) => {
+    quick.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true });
+    quick.on('close', (event) => {
+      if (windowQuitState.isReady) {
+        return;
+      }
+
+      event.preventDefault();
       quick.hide();
-      // SAFETY: Electrobun hands every window event handler its ElectrobunEvent; a `will-close` answered with `allow: false` keeps the window.
-      (event as ElectrobunEvent<unknown, { allow: boolean }>).response = { allow: false };
     });
     quick.on('blur', () => quick.hide());
     // Shown once its page is drawn, and only when a press is waiting for it, so a reload never opens it on its own.
-    quick.webview.on('dom-ready', () => {
+    quick.webContents.on('dom-ready', () => {
       state.isReady = true;
 
       if (state.isWanted) {
@@ -94,11 +97,7 @@ export function windowQuickNoteStart(firstUrl: string) {
       }
     });
 
-    Electrobun.events.on(`host-message-${quick.webview.id}`, (event: unknown) => {
-      if (windowQuickHostMessage.safeParse(event).data?.data.detail.quickNote.do === 'close') {
-        quick.hide();
-      }
-    });
+    windowPageLoad(quick, windowQuickUrl(state.url));
 
     return quick;
   };
@@ -126,34 +125,27 @@ export function windowQuickNoteStart(firstUrl: string) {
     windowQuickShow(state.window);
   };
 
-  const windowQuickApply = (settings: ContractsTypes.NoteQuickSettings) => {
-    const fallback = process.platform === 'darwin' ? NOTE_QUICK_SHORTCUT.mac : NOTE_QUICK_SHORTCUT.other;
-    const wanted = settings.on ? settings.shortcut ?? fallback : null;
+  const windowQuickHear = (message: ContractsTypes.NoteQuickMessage['quickNote']) => {
+    if (message.do === 'close') {
+      state.window?.hide();
 
-    // Each value is tried once, as the dock's shortcut is: one the system refuses waits for the setting to change.
-    if (wanted === state.tried) {
       return;
     }
 
-    state.tried = wanted;
+    const fallback = process.platform === 'darwin' ? NOTE_QUICK_SHORTCUT.mac : NOTE_QUICK_SHORTCUT.other;
 
-    if (state.shortcut) {
-      GlobalShortcut.unregister(state.shortcut);
-    }
-
-    state.shortcut = wanted !== null && GlobalShortcut.register(wanted, windowQuickPressed) ? wanted : null;
-
-    if (wanted !== null && state.shortcut === null) {
-      console.error(`The quick note's shortcut ${wanted} could not be registered`);
-    }
+    windowShortcutSet(state.keys, message.settings.on ? message.settings.shortcut ?? fallback : null, windowQuickPressed, 'quick note');
   };
 
   return {
-    apply: windowQuickApply,
+    hear: windowQuickHear,
     reload: (url: string) => {
       state.url = url;
       state.isReady = false;
-      state.window?.webview.loadURL(windowQuickUrl(url));
+
+      if (state.window) {
+        windowPageLoad(state.window, windowQuickUrl(url));
+      }
     },
   };
 }

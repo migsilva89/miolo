@@ -1,92 +1,99 @@
 import { BOT_NO_SPACE, BROWSER_PARTITION_PREFIX } from '@miolo/contracts';
-import { browserZoomTrack, browserZoomUntrack } from './browser-zoom.utils';
-import { BROWSER_AWAY, BROWSER_BLANK, BROWSER_CLOSE_AFTER_MS, BROWSER_HOME, BROWSER_PRELOAD, BROWSER_RENDERER, BROWSER_TAG, BROWSER_WARM_TRIES, BROWSER_WARM_TRY_MS } from './browser.constants';
+import { browserReady, browserReadyDo, browserReadyWatch } from './browser-ready.utils';
+import styles from './browser-tag.module.css';
+import { browserZoomOf, browserZoomTrack, browserZoomUntrack } from './browser-zoom.utils';
+import { BROWSER_BLANK, BROWSER_DESK, BROWSER_HOME } from './browser.constants';
 import type * as BrowserTypes from '../../types/browser.types';
-
-const browserTagWarmed = new Map<string, Promise<void>>();
 
 export function browserTagPartition(instanceId: string): string {
   return `${BROWSER_PARTITION_PREFIX}${instanceId === BOT_NO_SPACE || instanceId.startsWith(`${BOT_NO_SPACE}/`) ? BROWSER_HOME : instanceId}`;
 }
 
-export function browserTagMake(instanceId: string): BrowserTypes.BrowserTag {
-  // SAFETY: Electrobun's preload defines this element with the methods BrowserTypes.BrowserTag lists; browserIsAvailable checks it first.
-  const tag = document.createElement(BROWSER_TAG) as BrowserTypes.BrowserTag;
+export function browserTagMake(instanceId: string, address: string): BrowserTypes.BrowserTag {
+  // SAFETY: Electron defines <webview> in Miolo's window with the methods BrowserTypes.BrowserTag lists; browserIsAvailable checks for that window first.
+  const tag = document.createElement('webview') as BrowserTypes.BrowserTag;
 
-  if (BROWSER_RENDERER === 'cef') {
-    tag.setAttribute('renderer', BROWSER_RENDERER);
-  }
-
+  tag.className = styles.tag;
   tag.setAttribute('partition', browserTagPartition(instanceId));
-  tag.setAttribute('preload', BROWSER_PRELOAD);
+  tag.setAttribute('allowpopups', '');
+  tag.setAttribute('src', address || BROWSER_BLANK);
+  tag.toggleAttribute('data-blank', !address);
+  browserReadyWatch(tag);
   browserZoomTrack(tag, instanceId);
+
+  const browserTagZoom = () => tag.setZoomFactor(browserZoomOf(instanceId) / 100);
+
+  browserReadyDo(tag, browserTagZoom);
+  tag.addEventListener('load-commit', () => {
+    if (browserReady(tag)) {
+      browserTagZoom();
+    }
+  });
+
+  for (const event of ['focusin', 'focusout', 'pointerdown'] as const) {
+    tag.addEventListener(event, (moved) => moved.stopPropagation());
+  }
 
   return tag;
 }
 
-export function browserTagDrop(tag: BrowserTypes.BrowserTag, framesLeft = 120) {
-  if (tag.isConnected && tag.webviewId === null && framesLeft > 0) {
-    requestAnimationFrame(() => browserTagDrop(tag, framesLeft - 1));
-
-    return;
-  }
-
-  browserZoomUntrack(tag);
-
-  if (BROWSER_RENDERER !== 'cef' || tag.webviewId === null) {
-    tag.remove();
-
-    return;
-  }
-
-  window.__electrobunSendToHost?.({ browserClosing: true });
-  tag.toggleHidden(true);
-  tag.togglePassthrough(true);
-  setTimeout(() => tag.remove(), BROWSER_CLOSE_AFTER_MS);
+export function browserTagId(tag: BrowserTypes.BrowserTag): number | null {
+  return browserReady(tag) ? tag.getWebContentsId() : null;
 }
 
-function browserTagWarmTry(instanceId: string, triesLeft: number): Promise<void> {
-  return new Promise((resolve) => {
-    const probe = browserTagMake(instanceId);
-    let isEnded = false;
+export function browserTagDrop(tag: BrowserTypes.BrowserTag) {
+  browserZoomUntrack(tag);
+  tag.remove();
+}
 
-    const browserTagWarmEnd = (isWarm: boolean) => {
-      if (isEnded) {
-        return;
-      }
+export function browserTagLoad(tag: BrowserTypes.BrowserTag, address: string) {
+  tag.removeAttribute('data-blank');
+  tag.setAttribute('src', address);
+}
 
-      isEnded = true;
-      clearTimeout(timer);
-      browserTagDrop(probe);
-      resolve(isWarm || triesLeft <= 1 ? undefined : browserTagWarmTry(instanceId, triesLeft - 1));
-    };
+function browserTagPlace(tag: BrowserTypes.BrowserTag, place: 'shown' | 'away' | 'staged') {
+  if (tag.dataset.place !== place) {
+    tag.dataset.place = place;
+  }
+}
 
-    const timer = setTimeout(() => browserTagWarmEnd(false), BROWSER_WARM_TRY_MS);
-
-    probe.setAttribute('html', BROWSER_BLANK);
-    probe.setAttribute('passthrough', '');
-    Object.assign(probe.style, {
-      position: 'fixed',
-      display: 'block',
-      visibility: 'hidden',
-      ...BROWSER_AWAY,
-    });
-    probe.on('did-navigate', () => browserTagWarmEnd(true));
-    document.body.append(probe);
+function browserTagDesk(tag: BrowserTypes.BrowserTag) {
+  Object.assign(tag.style, {
+    left: '0',
+    top: '0',
+    width: `${BROWSER_DESK.width}px`,
+    height: `${BROWSER_DESK.height}px`,
+    transform: '',
+    clipPath: '',
   });
 }
 
-export function browserTagWarm(instanceId: string): Promise<void> {
-  const partition = browserTagPartition(instanceId);
-  const known = browserTagWarmed.get(partition);
-
-  if (known) {
-    return known;
+export function browserTagHide(tag: BrowserTypes.BrowserTag, isStaged: boolean) {
+  if (isStaged) {
+    browserTagDesk(tag);
   }
 
-  const warming = BROWSER_RENDERER === 'cef' && customElements.get(BROWSER_TAG) !== undefined ? browserTagWarmTry(instanceId, BROWSER_WARM_TRIES) : Promise.resolve();
+  browserTagPlace(tag, isStaged ? 'staged' : 'away');
+}
 
-  browserTagWarmed.set(partition, warming);
+export function browserTagShow(tag: BrowserTypes.BrowserTag, slot: HTMLElement, isSmall: boolean) {
+  const rect = slot.getBoundingClientRect();
+  const scale = isSmall ? rect.width / BROWSER_DESK.width : 1;
+  const frame = slot.closest('[role="dialog"]');
+  const around = frame?.getBoundingClientRect() ?? rect;
+  const radius = frame ? getComputedStyle(frame).borderRadius : '0';
+  const cut = [around.top - rect.top, rect.right - around.right, rect.bottom - around.bottom, around.left - rect.left].map((edge) => `${edge / scale}px`).join(' ');
 
-  return warming;
+  const style = {
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width / scale}px`,
+    height: `${rect.height / scale}px`,
+    transform: isSmall ? `scale(${scale})` : '',
+    clipPath: isSmall ? '' : `inset(${cut} round ${radius})`,
+  };
+
+  Object.assign(tag.style, style);
+  tag.toggleAttribute('data-still', isSmall || slot.closest('[data-resizing]') !== null);
+  browserTagPlace(tag, 'shown');
 }

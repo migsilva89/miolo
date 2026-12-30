@@ -1,64 +1,111 @@
-import { BrowserView, Session, Utils } from 'electrobun/main';
-import { rm } from 'node:fs/promises';
+import { BROWSER_PARTITION_PREFIX, BROWSER_TAB_EVENT } from '@miolo/contracts';
+import { app, dialog, session } from 'electron';
 import { join } from 'node:path';
-import type { BrowserWindow, ElectrobunEvent } from 'electrobun/main';
+import { windowBrowserKey } from './window-browser-keys';
+import { windowBrowserHost, windowBrowserPopup, windowBrowserPopupReady } from './window-browser-popup';
+import { windowCdpIsActing } from './window-cdp';
+import { windowDownloadWatch } from './window-download';
+import { windowLoginWatch } from './window-login';
+import { windowPageTell } from './window-page';
+import { windowPermissionForget, windowPermissionWatch } from './window-permission';
+import { windowPressWatch } from './window-press';
+import type { BrowserTabEvent } from '@miolo/contracts';
+import type { BrowserWindow, Session, WebContents } from 'electron';
 
-const WINDOW_BROWSER_CLEAR_WAIT_MS = 100;
+// Held here: a session nobody holds is collected, and the listeners added to it go with it.
+const windowBrowserSessions = new Map<string, Session>();
 
-const WINDOW_BROWSER_CLEAR_TRIES = 50;
-
-// macOS: each space browser is Chromium (CEF), which keeps a partition's logins in its own folder under the
-// window's user data. Electrobun's Session reaches only WKWebView stores there, so the folder itself goes,
-// once the page has closed every view on it.
-async function windowBrowserClearCef(partition: string, triesLeft: number): Promise<void> {
-  if (triesLeft > 0 && BrowserView.getAll().some((view) => view.partition === partition)) {
-    await Bun.sleep(WINDOW_BROWSER_CLEAR_WAIT_MS);
-
-    return windowBrowserClearCef(partition, triesLeft - 1);
-  }
-
-  await rm(join(Utils.paths.userData, 'CEF', partition.replace(/^persist:/u, '')), { recursive: true, force: true });
-}
-
-// How long after the page says it is removing a view the window refuses a close request. CEF's usually arrives within
-// milliseconds, but at start, with the service and every warm-up view loading, it once came late enough to win, and
-// the main window hid behind the dock (0.1.38, 2026-12-02); three seconds leaves it room.
-const WINDOW_BROWSER_CLOSING_MS = 3_000;
-
-let windowBrowserClosingUntil = 0;
-
-export function windowBrowserClosing() {
-  windowBrowserClosingUntil = Date.now() + WINDOW_BROWSER_CLOSING_MS;
-}
-
-// macOS: Electrobun 2.0.2 lets CEF close a browser's top-level window when the browser closes, so removing any
-// space browser's view asks the Miolo window to close, and the app quits. The page says when it removes a view
-// (`browserClosing`), and the window refuses a close request in the second after; the owner's own close comes
-// with no removal and goes through. WebView2 needs none of this.
-export function windowBrowserGuard(windowMain: BrowserWindow) {
-  if (process.platform !== 'darwin') {
+// Every space keeps its logins in a session of its own, which gets Miolo's rules for downloads and permissions once.
+function windowBrowserSession(partition: string, windowMain: BrowserWindow, tell: (contents: WebContents, tab: BrowserTabEvent['tab']) => void): void {
+  if (windowBrowserSessions.has(partition)) {
     return;
   }
 
-  windowMain.on('will-close', (event: unknown) => {
-    if (Date.now() < windowBrowserClosingUntil) {
-      // SAFETY: Electrobun hands every window event handler its ElectrobunEvent; a `will-close` answered with `allow: false` keeps the window.
-      (event as ElectrobunEvent<unknown, { allow: boolean }>).response = { allow: false };
+  const space = session.fromPartition(partition);
+
+  windowBrowserSessions.set(partition, space);
+  windowPermissionWatch(space, partition, windowMain);
+  windowDownloadWatch(space, tell);
+}
+
+// A space's browser is a <webview> in the main page. The page places it and draws the bars around it; everything a
+// page inside could abuse is decided here: what it may load with, what it may open, and which keys Miolo keeps.
+export function windowBrowserWatch(windowMain: BrowserWindow) {
+  const windowBrowserTell = (contents: WebContents, tab: BrowserTabEvent['tab']) => {
+    windowPageTell(windowMain.webContents, BROWSER_TAB_EVENT, { webviewId: contents.id, tab } satisfies BrowserTabEvent);
+  };
+
+  windowLoginWatch(windowBrowserTell);
+  windowMain.webContents.on('will-attach-webview', (event, preferences, params) => {
+    if (!String(params.partition).startsWith(BROWSER_PARTITION_PREFIX)) {
+      event.preventDefault();
+
+      return;
     }
+
+    Object.assign(preferences, {
+      // The only code of Miolo's beside a page: it sees sign-in forms, in a world the page cannot reach.
+      preload: join(import.meta.dirname, 'login.cjs'),
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      nodeIntegrationInSubFrames: false,
+      webSecurity: true,
+      webviewTag: false,
+      backgroundThrottling: false,
+      // Chromium's own PDF reader counts as a plugin.
+      plugins: true,
+    });
+    windowBrowserSession(params.partition, windowMain, windowBrowserTell);
   });
+
+  app.on('web-contents-created', (_created, contents) => {
+    if (contents.getType() !== 'webview') {
+      return;
+    }
+
+    // A page with unsaved work asks before it is left. Only the owner is asked: a tab a bot is working in just goes.
+    contents.on('will-prevent-unload', (event) => {
+      const isLeaving = !windowMain.isFocused() || windowCdpIsActing(contents) || dialog.showMessageBoxSync(windowMain, {
+        type: 'question',
+        message: 'Leave this page?',
+        detail: 'Changes you made may not be saved.',
+        buttons: ['Leave', 'Stay'],
+        defaultId: 1,
+        cancelId: 1,
+      }) === 0;
+
+      if (isLeaving) {
+        event.preventDefault();
+      }
+    });
+    windowPressWatch(contents);
+    contents.setWindowOpenHandler((details) => windowBrowserPopup(contents, details, (url) => windowBrowserTell(contents, { do: 'open', url })));
+    contents.on('did-create-window', (popup) => windowBrowserPopupReady(popup, windowBrowserHost(contents), (url) => windowBrowserTell(contents, { do: 'open', url })));
+    contents.on('before-input-event', (event, input) => {
+      const key = windowBrowserKey(input);
+
+      if (!key) {
+        return;
+      }
+
+      // Letting go of Ctrl ends the space switcher; the page may see it too.
+      if (key.type === 'keydown') {
+        event.preventDefault();
+      }
+
+      windowBrowserTell(contents, { do: 'key', ...key });
+    });
+  });
+
+  return windowBrowserTell;
 }
 
-export function windowBrowserForget(partition: string) {
-  if (process.platform === 'darwin') {
-    void windowBrowserClearCef(partition, WINDOW_BROWSER_CLEAR_TRIES).catch(() => undefined);
+// A removed space takes its logins, its saved site answers and its files with it.
+export async function windowBrowserForget(partition: string): Promise<void> {
+  const space = session.fromPartition(partition);
 
-    return;
-  }
-
-  // Windows: WebView2's partitions are reached through Electrobun's Session. Each storage type is named,
-  // since Electrobun's 'all' once left a partition's local storage behind.
-  const session = Session.fromPartition(partition);
-
-  session.cookies.clear();
-  session.clearStorageData(['localStorage', 'sessionStorage', 'indexedDB', 'cache', 'webSQL']);
+  windowPermissionForget(partition);
+  await space.clearStorageData();
+  await space.clearCache();
 }

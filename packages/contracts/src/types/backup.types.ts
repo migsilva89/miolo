@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-export const BACKUP_FOLDER_EVENT = 'miolo-folder';
-
 export const BACKUP_PHRASE_MIN = 8;
 
 export const backupRestored = z.object({
@@ -69,17 +67,9 @@ export const backupRestoreInput = z.object({
 
 export const backupRestoreResult = z.object({ safetyCopy: z.string().nullable() });
 
-export const backupServiceRestart = z.object({ serviceRestart: z.literal(true) });
-
-export const backupFolderAsk = z.object({ folderAsk: z.object({ id: z.string().min(1).max(64) }) });
-
-export const backupFolderAnswer = z.object({ id: z.string(), path: z.string().nullable() });
-
 export type BackupSchedule = z.infer<typeof backupSchedule>;
 export type BackupLast = z.infer<typeof backupLast>;
 export type BackupState = z.infer<typeof backupState>;
-export type BackupFolderAnswer = z.infer<typeof backupFolderAnswer>;
-export type BackupFolderAsk = z.infer<typeof backupFolderAsk>;
 export type BackupPreview = z.infer<typeof backupPreview>;
 export type BackupMakeInput = z.infer<typeof backupMakeInput>;
 export type BackupMakeResult = z.infer<typeof backupMakeResult>;
@@ -87,4 +77,3 @@ export type BackupFolderInput = z.infer<typeof backupFolderInput>;
 export type BackupRestoreResult = z.infer<typeof backupRestoreResult>;
 export type BackupRestoreInput = z.infer<typeof backupRestoreInput>;
 export type BackupRestored = z.infer<typeof backupRestored>;
-export type BackupServiceRestart = z.infer<typeof backupServiceRestart>;

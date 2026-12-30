@@ -36,6 +36,9 @@ export const instances = {
   place: authedRouter.instances.place.handler(({ context, input }) => {
     context.instances.actions.place(input);
   }),
+  reorder: authedRouter.instances.reorder.handler(({ context, input }) => {
+    context.instances.actions.reorder(input);
+  }),
   folder: authedRouter.instances.folder.handler(async ({ context, input }) => {
     context.instances.actions.folder(input);
     await context.cards.actions.refresh();

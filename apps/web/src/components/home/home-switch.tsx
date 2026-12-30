@@ -115,7 +115,6 @@ export function HomeSwitch({ instances, currentId, icons, onClose, onSpace, onBo
     >
       <DialogContent
         bare
-        data-browser-mask
         className={styles.panel}
         overlayClassName={frame.backdrop}
         title="Switch space or bot"

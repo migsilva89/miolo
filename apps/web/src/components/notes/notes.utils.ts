@@ -91,7 +91,7 @@ export function notesStamp(at: number): string {
 }
 
 export function notesQuickSend(message: ContractsTypes.NoteQuickMessage) {
-  window.__electrobunSendToHost?.(message);
+  void window.mioloWindow?.tell(message).catch(() => undefined);
 }
 
 export async function notesBase64(file: Blob): Promise<string> {

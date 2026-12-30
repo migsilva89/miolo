@@ -1,0 +1,9 @@
+/* Every tab's page sits in one layer over the whole window: above the space window (44 and 45, space-window.module.css) and
+   below every dialog, menu and tip (50 and up), so those always open in front of it. A page is only ever placed from here:
+   moving a <webview> to another parent loads it again. */
+.tag { position: fixed; z-index: 46; display: flex; background: var(--white); pointer-events: auto; transform-origin: 0 0; }
+.tag[data-place='away'] { visibility: hidden; }
+/* A tab a bot uses out of sight stays drawn, at a desk's size and behind Miolo's own page, so its clicks and pictures work. */
+.tag[data-place='staged'] { z-index: -1; opacity: .01; pointer-events: none; }
+.tag[data-still], .tag[data-blank] { pointer-events: none; }
+.tag[data-blank] { visibility: hidden; }

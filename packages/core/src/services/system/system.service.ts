@@ -3,7 +3,7 @@ import { SYSTEM_BROWSER_HOME } from '@miolo/contracts';
 import { Errors } from '@miolo/errors';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { systemLoginIsOn, systemLoginSet, systemLoginSupported } from './system-login.utils';
+import { systemLoginIsOn, systemLoginKeep, systemLoginSet, systemLoginSupported } from './system-login.utils';
 import { systemStorageMeasure, systemStorageSize } from './system-storage.utils';
 import { SYSTEM_STORAGE_KEPT_MS } from './system.constants';
 import { systemOpenPath } from './system.utils';
@@ -30,6 +30,7 @@ export function makeSystemService(deps: SystemTypes.SystemServiceDeps) {
 
         return { freed: before - await systemStorageSize(folder) };
       },
+      loginKeep: async () => systemLoginKeep(deps.dataDir, [process.execPath, deps.entry]),
       startAtLogin: async ({ on }: ContractsTypes.SystemStartInput) => {
         if (!await systemLoginSet(deps.dataDir, [process.execPath, deps.entry], on)) {
           throw new Errors.VALIDATION_ERROR({ fields: { on: { message: 'Miolo could not change how it starts on this computer' } } });

@@ -21,10 +21,11 @@ interface HomeMiniProps {
   onOpen: () => void;
   onArtifact: (artifact: ArtifactSummary) => void;
   onLink: (url: string) => void;
+  onThread: (other: { instanceId: string; botId: string }) => void;
   onClose: () => void;
 }
 
-export function HomeMini({ instanceId, bot, anchor, side = 'bottom', isFixed = false, isPinned = false, className = '', onPin, onOpen, onArtifact, onLink, onClose }: HomeMiniProps) {
+export function HomeMini({ instanceId, bot, anchor, side = 'bottom', isFixed = false, isPinned = false, className = '', onPin, onOpen, onArtifact, onLink, onThread, onClose }: HomeMiniProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const { size, onGripDown } = useMiniSize((dx) => setOffset((current) => ({ x: current.x + dx, y: current.y })));
 
@@ -131,6 +132,7 @@ export function HomeMini({ instanceId, bot, anchor, side = 'bottom', isFixed = f
             limit={6}
             onArtifact={onArtifact}
             onLink={onLink}
+            onThread={onThread}
           />
         </div>
         <span

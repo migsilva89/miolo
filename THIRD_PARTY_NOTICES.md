@@ -596,7 +596,12 @@ of their own, are:
 
 - **Bun** — https://github.com/oven-sh/bun — the runtime of the service and the window. MIT; it links
   JavaScriptCore (WebKit), which is LGPL-2.1, and other parts listed at https://bun.sh/docs/project/licensing.
-- **Electrobun** — https://github.com/blackboardsh/electrobun — the window. MIT.
+- **Electron** — https://github.com/electron/electron — the window and its browser. MIT. It contains Chromium and
+  Node.js, whose licences and those of their parts are in `LICENSE.electron.txt` and `LICENSES.chromium.html`
+  inside the app, and FFmpeg, LGPL-2.1-or-later, as a library of its own.
+- **electron-updater** — https://github.com/electron-userland/electron-builder — updates the app. MIT.
+- **Electrobun** — https://github.com/blackboardsh/electrobun — only its small `uninstall` helper, which the updater of
+  Miolo 0.1.71 and earlier looks for in the app it installs. MIT, Copyright (c) 2024 Blackboard Technologies Inc.
 - **elkjs** — https://github.com/kieler/elkjs — graph layout for diagrams, a dependency of Mermaid.
   Eclipse Public License 2.0; its source is at that address.
 - **web-push** — https://github.com/web-push-libs/web-push — notifications to a paired phone.
@@ -610,44 +615,6 @@ of their own, are:
   Apache-2.0. The speech models it runs are downloaded on first use and are not shipped.
 - **Geist** — https://github.com/vercel/geist-font — the interface font. SIL Open Font License 1.1,
   reproduced under "Fonts" above.
-
-## Chromium Embedded Framework
-
-https://github.com/chromiumembedded/cef — bundled, unmodified, in the macOS app by Electrobun (`bundleCEF` in
-`apps/window/electrobun.config.ts`) as the engine of every browser in Miolo. CEF is BSD-3-Clause. It contains
-Chromium, whose own licences and those of its third-party parts are listed inside the framework at `about:credits`.
-
-```
-Copyright (c) 2008-2020 Marshall A. Greenblatt. Portions Copyright (c)
-2006-2009 Google Inc. All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
-   * Redistributions of source code must retain the above copyright
-notice, this list of conditions and the following disclaimer.
-   * Redistributions in binary form must reproduce the above
-copyright notice, this list of conditions and the following disclaimer
-in the documentation and/or other materials provided with the
-distribution.
-   * Neither the name of Google Inc. nor the name Chromium Embedded
-Framework nor the names of its contributors may be used to endorse
-or promote products derived from this software without specific prior
-written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
 
 ## Programs downloaded at run time
 

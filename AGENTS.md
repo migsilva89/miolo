@@ -18,7 +18,7 @@ Status: early. The core runs: spaces, bots, tools, routines and the brain. Modul
 ## Layout
 
 ```
-apps/window/      the window (Electrobun): finds or starts the service and opens its page
+apps/window/      the window (Electron): finds or starts the service and opens its page
 apps/web/         the page the window draws (React, CSS modules); bundled and served by the service
 apps/service/     the always-running service (Bun): data, agents, routines
 packages/         core, agents, contracts (the window–service API), errors, module-kit, ui
@@ -46,10 +46,10 @@ references/       your own read-only checkouts of other projects, for reading (g
 - **Nothing imports from outside.** Miolo builds on other open-source projects; what it takes from one is brought
   into this repository and adapted, only when that project's licence allows it, with its notice in
   `THIRD_PARTY_NOTICES.md`. Nothing may import from `references/` or from a path outside this repository.
-- **Runtime:** Bun everywhere, Electrobun for the window, TypeScript throughout. Must run on macOS
+- **Runtime:** Bun everywhere, Electron for the window, TypeScript throughout. Must run on macOS
   and Windows: no macOS-only API without a Windows counterpart.
 - Follow nearby code. Keep changes direct; no compatibility shims or speculative abstractions. Prefer
-  library features (pi, Electrobun, Bun) to custom infrastructure.
+  library features (pi, Electron, Bun) to custom infrastructure.
 - **Styling: CSS modules with Arc's tokens, no Tailwind.** Each component has its own
   `<name>.module.css` and uses Arc's CSS variables (`packages/ui/src/styles.css`). A module outside this
   repository styles itself the same way, with no extra build step.

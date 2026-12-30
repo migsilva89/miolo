@@ -35,6 +35,8 @@ export * from './types/web-search.types';
 export * from './types/judge.types';
 export * from './types/voice.types';
 export * from './types/update.types';
+export * from './types/window.types';
+export * from './types/login.types';
 export * from './types/trash.types';
 export * from './types/backup.types';
 export * from './types/phone.types';

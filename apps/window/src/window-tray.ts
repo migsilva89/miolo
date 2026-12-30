@@ -1,48 +1,46 @@
-import { Tray } from 'electrobun/main';
-import { dirname, join } from 'node:path';
-import { z } from 'zod';
-
-// The tray icon is the one place, on both systems, that always opens Miolo or quits it: on Windows closing the window
-// only hides it, so the notification area is how a person finds Miolo again. electrobun.config.ts copies the images
-// beside the window's code.
-const WINDOW_TRAY_FOLDER = join(dirname(Bun.main), '..', 'tray');
-
-const WINDOW_TRAY_SIZE = 18;
-
-const windowTrayClick = z.object({ data: z.object({ action: z.string() }) });
+import { Menu, nativeImage, Tray } from 'electron';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface WindowTrayActions {
   open: () => void;
   quit: () => void;
 }
 
+// Electron removes an icon whose Tray is no longer held.
+const windowTray: { current: Tray | null } = { current: null };
+
+function windowTrayImage() {
+  const folder = join(import.meta.dirname, 'tray');
+
+  if (process.platform !== 'darwin') {
+    return nativeImage.createFromPath(join(folder, 'miolo.ico'));
+  }
+
+  // One colour, drawn for a Retina screen; macOS paints it for a light or a dark menu bar.
+  const image = nativeImage.createFromBuffer(readFileSync(join(folder, 'trayTemplate.png')), { scaleFactor: 2 });
+
+  image.setTemplateImage(true);
+
+  return image;
+}
+
+// The tray icon is the one place, on both systems, that always opens Miolo or quits it: on Windows closing the window
+// only hides it, so the notification area is how a person finds Miolo again.
 export function windowTrayStart({ open, quit }: WindowTrayActions): void {
-  const isMac = process.platform === 'darwin';
+  const tray = new Tray(windowTrayImage());
 
-  const tray = new Tray({
-    title: '',
-    image: join(WINDOW_TRAY_FOLDER, isMac ? 'trayTemplate.png' : 'miolo.ico'),
-    template: isMac,
-    width: WINDOW_TRAY_SIZE,
-    height: WINDOW_TRAY_SIZE,
-  });
+  tray.setToolTip('Miolo');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Open Miolo', click: open },
+    { type: 'separator' },
+    { label: 'Quit Miolo', click: quit },
+  ]));
 
-  tray.setMenu([
-    { type: 'normal', label: 'Open Miolo', action: 'open' },
-    { type: 'divider' },
-    { type: 'normal', label: 'Quit Miolo', action: 'quit' },
-  ]);
+  // On macOS a click opens the menu above; on Windows it opens Miolo, and the menu is on the right button.
+  if (process.platform !== 'darwin') {
+    tray.on('click', open);
+  }
 
-  // A click on the icon itself, with no menu item, comes with an empty action; it opens Miolo.
-  tray.on('tray-clicked', (event: unknown) => {
-    const action = windowTrayClick.safeParse(event).data?.data.action ?? '';
-
-    if (action === 'quit') {
-      quit();
-
-      return;
-    }
-
-    open();
-  });
+  windowTray.current = tray;
 }

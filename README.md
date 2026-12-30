@@ -60,8 +60,8 @@ brew install --cask migsilva89/miolo/miolo
 
 Or download the latest release:
 
-- **macOS** (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo/releases/latest/download/Miolo.dmg), signed and notarised.
-- **Windows** (x64): the installer on the [releases page](https://github.com/migsilva89/miolo/releases/latest).
+- **macOS** 13 or newer (Apple silicon): [`Miolo.dmg`](https://github.com/migsilva89/miolo/releases/latest/download/Miolo.dmg), signed and notarised.
+- **Windows** 10 or newer (x64): [`Miolo-Setup.exe`](https://github.com/migsilva89/miolo/releases/latest/download/Miolo-Setup.exe).
   It is not signed yet, so Windows asks before running it.
 
 Miolo updates itself from the same releases.
@@ -73,7 +73,6 @@ You need [Bun](https://bun.sh) 1.4.2.
 ```sh
 git clone <this repository> && cd miolo
 bun install
-cd apps/window && bunx electrobun prepare && cd ../..
 bun run service
 ```
 
@@ -93,7 +92,7 @@ outside this repository and needs no change here.
 ## How it is built
 
 ```
-apps/window/      the window (Electrobun): finds or starts the service and opens its page
+apps/window/      the window (Electron): finds or starts the service and opens its page
 apps/web/         the page the window draws (React, CSS modules)
 apps/service/     the always-running service (Bun): data, agents, routines
 packages/         core, agents, contracts, errors, module-kit, ui

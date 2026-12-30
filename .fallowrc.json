@@ -3,8 +3,9 @@
   "entry": [
     "apps/service/src/main.ts",
     "apps/web/src/application/main.tsx",
-    "apps/window/electrobun.config.ts",
     "apps/window/src/main.ts",
+    "apps/window/src/window-login-preload.ts",
+    "apps/window/src/window-preload.ts",
     "apps/window/scripts/*.ts",
     "modules/*/*.ts",
     "modules/*/*.tsx",
@@ -17,9 +18,7 @@
     "references/**",
     ".agents/**",
     ".claude/**",
-    "**/.hutch/**",
-    "**/build/**",
-    "**/.cottontail-tmp/**"
+    "**/build/**"
   ],
   "ignoreDependencies": [
     "oxlint-tsgolint",

@@ -1,11 +1,13 @@
 import { browserDo } from './browser-do.utils';
-import { browserDownloadShow } from './browser-download.utils';
+import { browserTagId } from './browser-tag.utils';
 import type * as BrowserTypes from '../../types/browser.types';
 import type { BrowserMenuItem } from '@miolo/contracts';
 
 const browserMenuAsks = new Map<string, BrowserTypes.BrowserMenuAsk>();
 
 const BROWSER_MENU_ASK = 'ask:';
+
+const BROWSER_MENU_SPELL = 'spell:';
 
 const BROWSER_MENU_IMAGE: BrowserMenuItem[] = [
   { label: 'Open image in new tab', action: 'open-image' },
@@ -15,15 +17,13 @@ const BROWSER_MENU_IMAGE: BrowserMenuItem[] = [
 ];
 
 function browserMenuText(click: BrowserTypes.BrowserMenuClick): BrowserMenuItem[] {
-  const isSelected = click.selection !== '';
+  const isSelected = click.selectionText !== '';
 
-  const items: BrowserMenuItem[] = [
+  return [
     ...click.isEditable && isSelected ? [{ label: 'Cut', action: 'cut' }] : [],
     ...isSelected ? [{ label: 'Copy', action: 'copy' }] : [],
     ...click.isEditable ? [{ label: 'Paste', action: 'paste' }, { label: 'Select all', action: 'select-all' }] : [],
   ];
-
-  return items;
 }
 
 export function browserMenuAskSet(browserId: string, ask: BrowserTypes.BrowserMenuAsk | null): () => void {
@@ -41,14 +41,15 @@ export function browserMenuAskSet(browserId: string, ask: BrowserTypes.BrowserMe
 }
 
 function browserMenuItems(click: BrowserTypes.BrowserMenuClick, bots: BrowserTypes.BrowserMenuBot[]): BrowserMenuItem[] {
-  const isLink = /^https?:/iu.test(click.link);
-  const isImage = /^https?:/iu.test(click.image);
+  const isLink = /^https?:/iu.test(click.linkURL);
+  const isImage = click.mediaType === 'image' && /^https?:/iu.test(click.srcURL);
 
   const groups: BrowserMenuItem[][] = [
+    click.dictionarySuggestions.map((word) => ({ label: word, action: `${BROWSER_MENU_SPELL}${word}` })),
     isLink ? [{ label: 'Open link in new tab', action: 'open-link' }, { label: 'Copy link address', action: 'copy-link' }] : [],
     isImage ? BROWSER_MENU_IMAGE : [],
     browserMenuText(click),
-    (isLink || isImage || click.selection.trim()) && bots.length > 0
+    (isLink || isImage || click.selectionText.trim()) && bots.length > 0
       ? [{ label: 'Ask a bot', submenu: bots.map((bot) => ({ label: bot.name, action: `${BROWSER_MENU_ASK}${bot.id}` })) }]
       : [],
     [{ label: 'Back', action: 'back' }, { label: 'Forward', action: 'forward' }, { label: 'Reload', action: 'reload' }],
@@ -58,49 +59,26 @@ function browserMenuItems(click: BrowserTypes.BrowserMenuClick, bots: BrowserTyp
 }
 
 function browserMenuAskText(click: BrowserTypes.BrowserMenuClick, tab: BrowserTypes.BrowserTab): string {
-  const selection = click.selection.trim();
+  const selection = click.selectionText.trim();
 
   const lines = [
     selection ? selection.split('\n').map((line) => `> ${line}`).join('\n') : null,
-    /^https?:/iu.test(click.link) ? `Link: ${click.link}` : null,
-    /^https?:/iu.test(click.image) ? `Image: ${click.image}` : null,
+    /^https?:/iu.test(click.linkURL) ? `Link: ${click.linkURL}` : null,
+    click.mediaType === 'image' && /^https?:/iu.test(click.srcURL) ? `Image: ${click.srcURL}` : null,
     `From: ${tab.title ? `${tab.title}, ` : ''}${tab.address}`,
   ];
 
   return `${lines.filter((line) => line !== null).join('\n')}\n\n`;
 }
 
-async function browserMenuPng(data: string): Promise<string | null> {
-  if (data.startsWith('data:image/png;base64,')) {
-    return data.slice('data:image/png;base64,'.length);
-  }
-
-  const image = new Image();
-
-  image.src = data;
-  await image.decode().catch(() => undefined);
-
-  if (!image.naturalWidth || !image.naturalHeight) {
-    return null;
-  }
-
-  const canvas = document.createElement('canvas');
-
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  canvas.getContext('2d')?.drawImage(image, 0, 0);
-
-  return canvas.toDataURL('image/png').split(',')[1] ?? null;
-}
-
-async function browserMenuRun(
-  browserId: string,
-  tab: BrowserTypes.BrowserTab,
-  click: BrowserTypes.BrowserMenuClick,
-  action: string,
-  open: (address: string) => void,
-) {
+export async function browserMenuOpen(browserId: string, tab: BrowserTypes.BrowserTab, click: BrowserTypes.BrowserMenuClick, open: (address: string) => void) {
   const { tag } = tab;
+  const webviewId = browserTagId(tag);
+  const action = await browserDo({ do: 'menu', items: browserMenuItems(click, browserMenuAsks.get(browserId)?.bots ?? []) });
+
+  if (!action || webviewId === null || !tag.isConnected) {
+    return;
+  }
 
   if (action.startsWith(BROWSER_MENU_ASK)) {
     browserMenuAsks.get(browserId)?.onAsk(action.slice(BROWSER_MENU_ASK.length), browserMenuAskText(click, tab));
@@ -108,47 +86,32 @@ async function browserMenuRun(
     return;
   }
 
-  if (action === 'open-link' || action === 'open-image') {
-    open(action === 'open-link' ? click.link : click.image);
-  } else if (action === 'copy-link' || action === 'copy-image-address' || action === 'copy') {
-    await browserDo({ do: 'copyText', text: { 'copy-link': click.link, 'copy-image-address': click.image, copy: click.selection }[action] });
-  } else if (action === 'cut') {
-    await browserDo({ do: 'copyText', text: click.selection });
-    tag.executeJavascript('document.execCommand(\'delete\')');
-  } else if (action === 'paste') {
-    const text = await browserDo({ do: 'readText' });
+  if (action.startsWith(BROWSER_MENU_SPELL)) {
+    tag.replaceMisspelling(action.slice(BROWSER_MENU_SPELL.length));
 
-    if (text) {
-      tag.executeJavascript(`document.execCommand('insertText', false, ${JSON.stringify(text)})`);
-    }
-  } else if (action === 'select-all') {
-    tag.executeJavascript('(function () { var field = document.activeElement; if (field && typeof field.select === \'function\') { field.select(); } else { document.execCommand(\'selectAll\'); } })()');
-  } else if (action === 'save-image') {
-    browserDownloadShow(browserId, { state: 'saving', name: 'the image' });
-    const name = await browserDo({ do: 'saveImage', url: click.image });
-
-    browserDownloadShow(browserId, name ? { state: 'saved', name } : { state: 'failed', name: 'The image' });
-  } else if (action === 'copy-image') {
-    const data = await browserDo({ do: 'fetchImage', url: click.image });
-    const png = data ? await browserMenuPng(data) : null;
-
-    if (png) {
-      await browserDo({ do: 'copyImage', png });
-    }
-  } else if (action === 'back') {
-    tag.goBack();
-  } else if (action === 'forward') {
-    tag.goForward();
-  } else if (action === 'reload') {
-    tag.reload();
+    return;
   }
-}
 
-export async function browserMenuOpen(browserId: string, tab: BrowserTypes.BrowserTab, click: BrowserTypes.BrowserMenuClick, open: (address: string) => void) {
-  const items = browserMenuItems(click, browserMenuAsks.get(browserId)?.bots ?? []);
-  const action = await browserDo({ do: 'menu', items });
+  const run = new Map<string, () => void>([
+    ['open-link', () => open(click.linkURL)],
+    ['open-image', () => open(click.srcURL)],
+    ['copy-link', () => void browserDo({ do: 'copyText', text: click.linkURL })],
+    ['copy-image-address', () => void browserDo({ do: 'copyText', text: click.srcURL })],
+    ['copy-image', () => void browserDo({
+      do: 'copyImage',
+      webviewId,
+      x: click.x,
+      y: click.y,
+    })],
+    ['save-image', () => tag.downloadURL(click.srcURL)],
+    ['copy', () => tag.copy()],
+    ['cut', () => tag.cut()],
+    ['paste', () => tag.paste()],
+    ['select-all', () => tag.selectAll()],
+    ['back', () => tag.goBack()],
+    ['forward', () => tag.goForward()],
+    ['reload', () => tag.reload()],
+  ]);
 
-  if (action) {
-    await browserMenuRun(browserId, tab, click, action, open);
-  }
+  run.get(action)?.();
 }

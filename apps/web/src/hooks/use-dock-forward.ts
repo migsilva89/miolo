@@ -5,7 +5,7 @@ import { rpc } from '../services/rpc/rpc.client';
 
 export function useDockForward() {
   useEffect(() => {
-    if (!window.__electrobunSendToHost) {
+    if (!window.mioloWindow) {
       return;
     }
 

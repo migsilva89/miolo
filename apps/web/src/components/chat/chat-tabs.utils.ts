@@ -3,7 +3,8 @@ import type { BotConversation } from '@miolo/contracts';
 const CHAT_TABS_RECENT = 4;
 
 export function chatTabsSplit(all: BotConversation[], activeId: number | null, kept: number[]) {
-  const conversations = all.filter((conversation) => conversation.thread === null || conversation.id === activeId || kept.includes(conversation.id));
+  const chatTabsIsTab = (conversation: BotConversation) => conversation.asking || conversation.id === activeId || kept.includes(conversation.id);
+  const conversations = all.filter((conversation) => conversation.thread === null || chatTabsIsTab(conversation));
 
   const recent = conversations
     .filter((conversation) => !conversation.isRoot && conversation.thread === null)
@@ -11,7 +12,8 @@ export function chatTabsSplit(all: BotConversation[], activeId: number | null, k
     .slice(0, CHAT_TABS_RECENT)
     .map((conversation) => conversation.id);
 
-  const shown = new Set([...recent, ...kept, ...(activeId === null ? [] : [activeId])]);
+  const asking = conversations.filter((conversation) => conversation.asking).map((conversation) => conversation.id);
+  const shown = new Set([...recent, ...asking, ...kept, ...(activeId === null ? [] : [activeId])]);
 
   return {
     tabs: conversations.filter((conversation) => conversation.isRoot || shown.has(conversation.id)),

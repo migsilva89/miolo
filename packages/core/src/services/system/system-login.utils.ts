@@ -90,3 +90,9 @@ export async function systemLoginSet(dataDir: string, command: string[], on: boo
 
   return false;
 }
+
+export async function systemLoginKeep(dataDir: string, command: string[]): Promise<void> {
+  if (await systemLoginIsOn(dataDir)) {
+    await systemLoginSet(dataDir, command, true);
+  }
+}
