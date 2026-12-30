@@ -2,7 +2,7 @@
 
 Changes people who use Miolo will notice, newest first.
 
-## Unreleased
+## 0.1.72
 
 - **A real browser.** Miolo's browser now runs on the full Chromium engine, inside the page like in other apps. Menus,
   chats, settings and pictures always open in front of it, "Continue with Google" windows work, and PDFs open.
