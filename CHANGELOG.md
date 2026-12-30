@@ -2,6 +2,13 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## Unreleased
+
+- **Long approval rules fit.** In a bot's Permissions, a long rule pushed its edit and delete buttons off the page. It now
+  shows in full, with both buttons beside it.
+- **See where a saved password is used.** Settings → Browser says which spaces signed in with each one; Home is the
+  browser on the home screen.
+
 ## 0.1.72
 
 - **A real browser.** Miolo's browser now runs on the full Chromium engine, inside the page like in other apps. Menus,

@@ -45,6 +45,7 @@ export const loginList = z.object({
     origin: z.string(),
     user: z.string(),
     savedAt: z.number(),
+    spaces: z.array(z.string()),
   })),
   never: z.array(z.string()),
 });

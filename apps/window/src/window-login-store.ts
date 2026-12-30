@@ -1,8 +1,12 @@
+import { BROWSER_PARTITION_PREFIX } from '@miolo/contracts';
 import { app, safeStorage } from 'electron';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { LoginList } from '@miolo/contracts';
+
+// How a space's browser folder starts; the rest is the space.
+const WINDOW_LOGIN_SPACE = BROWSER_PARTITION_PREFIX.replace('persist:', '');
 
 const windowLoginFile = z.object({
   logins: z.array(z.object({
@@ -45,13 +49,23 @@ export async function windowLoginIsAvailable(): Promise<boolean> {
   return safeStorage.isAsyncEncryptionAvailable();
 }
 
-// What Settings shows: sites and names, never a password.
+// The spaces that saved it or signed in with it, the latest first.
+function windowLoginSpaces(usedIn: Record<string, number>): string[] {
+  return Object.entries(usedIn).sort(([, a], [, b]) => b - a).map(([space]) => space.replace(WINDOW_LOGIN_SPACE, ''));
+}
+
+// What Settings shows: sites, names and spaces, never a password.
 export async function windowLoginList(): Promise<LoginList> {
   const { logins, never } = windowLoginRead();
 
   return {
     isAvailable: await windowLoginIsAvailable(),
-    logins: logins.map(({ origin, user, savedAt }) => ({ origin, user, savedAt })),
+    logins: logins.map(({ origin, user, savedAt, usedIn }) => ({
+      origin,
+      user,
+      savedAt,
+      spaces: windowLoginSpaces(usedIn),
+    })),
     never,
   };
 }
