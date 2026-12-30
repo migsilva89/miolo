@@ -2,11 +2,13 @@ import { BROWSER_PARTITION_PREFIX, BROWSER_TAB_EVENT } from '@miolo/contracts';
 import { app, dialog, session } from 'electron';
 import { join } from 'node:path';
 import { windowBrowserKey } from './window-browser-keys';
-import { windowBrowserPopup, windowBrowserPopupReady } from './window-browser-popup';
+import { windowBrowserHost, windowBrowserPopup, windowBrowserPopupReady } from './window-browser-popup';
+import { windowCdpIsActing } from './window-cdp';
 import { windowDownloadWatch } from './window-download';
 import { windowLoginWatch } from './window-login';
 import { windowPageTell } from './window-page';
 import { windowPermissionForget, windowPermissionWatch } from './window-permission';
+import { windowPressWatch } from './window-press';
 import type { BrowserTabEvent } from '@miolo/contracts';
 import type { BrowserWindow, Session, WebContents } from 'electron';
 
@@ -62,9 +64,9 @@ export function windowBrowserWatch(windowMain: BrowserWindow) {
       return;
     }
 
-    // A page with unsaved work asks before it is left. Only the owner is asked: a tab a bot works in just goes.
+    // A page with unsaved work asks before it is left. Only the owner is asked: a tab a bot is working in just goes.
     contents.on('will-prevent-unload', (event) => {
-      const isLeaving = !windowMain.isFocused() || contents.debugger.isAttached() || dialog.showMessageBoxSync(windowMain, {
+      const isLeaving = !windowMain.isFocused() || windowCdpIsActing(contents) || dialog.showMessageBoxSync(windowMain, {
         type: 'question',
         message: 'Leave this page?',
         detail: 'Changes you made may not be saved.',
@@ -77,8 +79,9 @@ export function windowBrowserWatch(windowMain: BrowserWindow) {
         event.preventDefault();
       }
     });
-    contents.setWindowOpenHandler((details) => windowBrowserPopup(details, (url) => windowBrowserTell(contents, { do: 'open', url })));
-    contents.on('did-create-window', (popup) => windowBrowserPopupReady(popup, (url) => windowBrowserTell(contents, { do: 'open', url })));
+    windowPressWatch(contents);
+    contents.setWindowOpenHandler((details) => windowBrowserPopup(contents, details, (url) => windowBrowserTell(contents, { do: 'open', url })));
+    contents.on('did-create-window', (popup) => windowBrowserPopupReady(popup, windowBrowserHost(contents), (url) => windowBrowserTell(contents, { do: 'open', url })));
     contents.on('before-input-event', (event, input) => {
       const key = windowBrowserKey(input);
 

@@ -68,6 +68,22 @@ async function windowStart(): Promise<void> {
     }
   };
 
+  const windowReload = (url: string) => {
+    windowPageLoad(window, url);
+    others.dock?.reload(url);
+    others.quickNote?.reload(url);
+  };
+
+  const windowUpdateFailed = async () => {
+    windowReload(await windowServiceUrl());
+    main.show('an update did not install');
+    await dialog.showMessageBox(window, {
+      type: 'warning',
+      message: 'The update did not install',
+      detail: 'Miolo goes on with the version you have. Check that the disk has room and try again, or download Miolo again from its page.',
+    });
+  };
+
   const windowDockAsked = (message: DockMessage['dock']) => {
     if (message.do === 'open') {
       windowOpen('the dock asked for it', message.instanceId, message.botId);
@@ -91,7 +107,7 @@ async function windowStart(): Promise<void> {
     }
 
     if ('login' in message) {
-      return windowLoginAsked(message.login, windowTabTell);
+      return windowLoginAsked(window, message.login, windowTabTell);
     }
 
     if ('browserDo' in message) {
@@ -112,15 +128,11 @@ async function windowStart(): Promise<void> {
       return filePaths[0] ?? null;
     } else if ('serviceRestart' in message) {
       // After opening a copy the service starts again on the restored folder, with a new token.
-      const url = await windowServiceRestarted();
-
-      windowPageLoad(window, url);
-      others.dock?.reload(url);
-      others.quickNote?.reload(url);
+      windowReload(await windowServiceRestarted());
     } else if ('updateAsk' in message) {
       windowUpdateAsked(window.webContents);
     } else {
-      await windowUpdateApply();
+      await windowUpdateApply(windowUpdateFailed);
     }
 
     return null;

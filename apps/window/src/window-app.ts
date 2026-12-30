@@ -17,6 +17,12 @@ function windowAppFolder(): string {
 }
 
 export function windowAppPrepare(): void {
+  // Another program could start Miolo with a debugging port, read its pages through it and use the saved passwords.
+  if (app.isPackaged) {
+    app.commandLine.removeSwitch('remote-debugging-port');
+    app.commandLine.removeSwitch('remote-debugging-pipe');
+  }
+
   app.setName(app.isPackaged ? 'Miolo' : 'Miolo-dev');
   app.setPath('userData', windowAppFolder());
   app.setPath('sessionData', windowAppFolder());

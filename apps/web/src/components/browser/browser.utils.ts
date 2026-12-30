@@ -107,6 +107,7 @@ function browserTabHear(entry: BrowserTypes.BrowserEntry, tab: BrowserTypes.Brow
       browserTabSet({ problem: failed.validatedURL });
     }
   });
+  tag.addEventListener('render-process-gone', () => browserTabSet({ problem: tab.address, isLoading: false }));
   tag.addEventListener('close', () => browserCloseTab(entry.instanceId, tab.id));
   tag.addEventListener('context-menu', (event) => {
     const click = browserMenuEvent.safeParse(event).data?.params;

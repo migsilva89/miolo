@@ -16,6 +16,8 @@ export const loginOffer = z.discriminatedUnion('kind', [
   }),
 ]);
 
+export const LOGIN_NOT_PICKED = 'not picked';
+
 export const loginMessage = z.object({
   login: z.discriminatedUnion('do', [
     z.object({ do: z.literal('ask'), ...loginTab }),
@@ -25,7 +27,6 @@ export const loginMessage = z.object({
     z.object({
       do: z.literal('fill'),
       ...loginTab,
-      user: z.string(),
       isSent: z.boolean(),
     }),
     z.object({ do: z.literal('list') }),

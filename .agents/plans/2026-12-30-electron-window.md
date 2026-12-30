@@ -21,8 +21,8 @@ Made with the owner on 2026-12-30:
 
 Changed while building, 2026-12-30:
 
-- **No new bot tool.** A bot already hands a page over with `browser_takeover`. Its card in the chat now has "Sign in
-  as …" when a password is saved for that site, so one press fills it in, sends it and lets the bot go on. A second
+- **No new bot tool.** A bot already hands a page over with `browser_takeover`. Its card in the chat now has
+  "Sign in…" when a password is saved for that site: it fills it in, sends it and lets the bot go on. A second
   tool for the same moment would have made bots choose between the two.
 - **The old engine's folder is removed on both systems**, about 20 seconds after the new Miolo opens. It held logins
   that this browser cannot read.
@@ -31,6 +31,9 @@ Changed while building, 2026-12-30:
   so a password is typed once, and a space is offered first the account it used last.
 - **Each update downloads whole on Windows.** Fetching only what changed never works with a file name that stays the
   same between releases: it failed and then downloaded everything after all.
+- **Which account to fill in is picked in a system menu**, not in the page. A review of the code showed that a space's
+  own code, which runs in Miolo's page, could wait for any click and answer for the owner. It cannot press that menu.
+- **A page opens a window only after a click in it.** What a bot opens is a tab, the only thing its tools see.
 - **Chat fixes ship together with this**, asked for by the owner: a bot that asks inside a conversation with another bot
   is answered there, and a picture stays where the bot sent it.
 
@@ -94,7 +97,7 @@ sentence in the bots' browser notes in `packages/agents`. No module changes.
   reads. They never reach the service, a bot, a backup or the phone.
 - A password is offered only on the exact site it was saved on, over https or on this computer, in the main page and
   not in a frame inside it. It is filled **only after a press on Fill in Miolo's own window**.
-- **For bots:** the card of `browser_takeover` offers "Sign in as …" when a password is saved for that site. If a bot
+- **For bots:** the card of `browser_takeover` offers "Sign in…" when a password is saved for that site. If a bot
   touches the tab before the form is sent, what Miolo filled in is taken out first, and a password the page shows is
   hidden again. A page read says only that the field is filled in.
 - Settings → Browser lists saved sites and user names, with Remove. It never shows a password.
@@ -184,7 +187,7 @@ test page in a hidden tab, on both systems.
 ### Phase 4 — Saved passwords
 
 - [x] Step 1: Save, offer, Fill, Never for this site, and the list in Settings.
-- [x] Step 2: "Sign in as …" on the takeover card (see Decisions).
+- [x] Step 2: "Sign in…" on the takeover card (see Decisions).
 - [x] Step 3: Look for a way a bot or a page can get a password without a press on Fill.
 
 Done when: a saved password fills after a restart, and a bot signs in with it without the password appearing in its
@@ -201,6 +204,8 @@ Done when: an installed 0.1.x on each system updates itself and opens with its s
 
 ## Known limits
 
+- The code of a module from outside Miolo runs in Miolo's own page (off by default, and it runs with the owner's access).
+  It cannot fill a password in, but it could read a page after the owner does, as an extension of a browser could.
 - Passkeys are untested. Protected video (Netflix and others) does not play: it needs Google's Widevine.
 - A site that asks for a password in the browser's own box (HTTP sign-in) shows its refusal instead.
 - A password typed in a separate sign-in window is not offered for saving.

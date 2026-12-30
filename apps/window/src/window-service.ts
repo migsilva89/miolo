@@ -1,3 +1,4 @@
+import { app } from 'electron';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,13 +19,45 @@ const WINDOW_SERVICE_SHIPPED = join(process.resourcesPath, 'app', 'service', 'ma
 
 const WINDOW_SERVICE_BUN = join(dirname(process.execPath), process.platform === 'win32' ? 'bun.exe' : 'bun');
 
-export async function windowServiceUrl(): Promise<string> {
+async function windowServiceGone(locks: ReturnType<typeof makeLockService>, deadline: number): Promise<void> {
+  if (!await locks.queries.find() || Date.now() >= deadline) {
+    return;
+  }
+
+  await windowServicePause(WINDOW_SERVICE_POLL_MS);
+
+  return windowServiceGone(locks, deadline);
+}
+
+// The service outlives the window on purpose, so quitting Miolo or restarting into an update stops it here and waits
+// until it is gone (or 15 seconds pass).
+export async function windowServiceStop(): Promise<void> {
   const locks = makeLockService({ dataDir: pathDataDir() });
   const running = await locks.queries.find();
+
+  if (running) {
+    process.kill(running.pid, 'SIGTERM');
+    await windowServiceGone(locks, Date.now() + WINDOW_SERVICE_STOP_MS);
+  }
+}
+
+export async function windowServiceUrl(): Promise<string> {
+  const locks = makeLockService({ dataDir: pathDataDir() });
+  const isShipped = existsSync(WINDOW_SERVICE_SHIPPED);
+  const found = await locks.queries.find();
+  // Another version's service may still run, when Miolo was installed over it by hand: its page and this window do not
+  // understand each other, and its program is about to be cleaned up.
+  const isOther = isShipped && found !== undefined && found.version !== app.getVersion();
+  const running = isOther ? undefined : found;
   const started = { hasExited: false };
 
+  if (isOther) {
+    console.log(`[window] The service of ${found.version ?? 'an older Miolo'} stops; ${app.getVersion()} starts its own`);
+    await windowServiceStop();
+  }
+
   if (!running) {
-    const [program, entry] = existsSync(WINDOW_SERVICE_SHIPPED)
+    const [program, entry] = isShipped
       ? [WINDOW_SERVICE_BUN, WINDOW_SERVICE_SHIPPED]
       : [process.env.MIOLO_SERVICE_BUN, process.env.MIOLO_SERVICE_ENTRY];
 
@@ -102,26 +135,4 @@ export async function windowServiceRestarted(): Promise<string> {
   };
 
   return windowServiceNext();
-}
-
-async function windowServiceGone(locks: ReturnType<typeof makeLockService>, deadline: number): Promise<void> {
-  if (!await locks.queries.find() || Date.now() >= deadline) {
-    return;
-  }
-
-  await windowServicePause(WINDOW_SERVICE_POLL_MS);
-
-  return windowServiceGone(locks, deadline);
-}
-
-// The service outlives the window on purpose, so quitting Miolo or restarting into an update stops it here and waits
-// until it is gone (or 15 seconds pass).
-export async function windowServiceStop(): Promise<void> {
-  const locks = makeLockService({ dataDir: pathDataDir() });
-  const running = await locks.queries.find();
-
-  if (running) {
-    process.kill(running.pid, 'SIGTERM');
-    await windowServiceGone(locks, Date.now() + WINDOW_SERVICE_STOP_MS);
-  }
 }

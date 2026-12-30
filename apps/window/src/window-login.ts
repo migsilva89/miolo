@@ -1,6 +1,8 @@
+import { LOGIN_NOT_PICKED } from '@miolo/contracts';
 import { ipcMain } from 'electron';
 import { basename } from 'node:path';
 import { windowCdpTab } from './window-cdp';
+import { windowLoginPick } from './window-login-pick';
 import {
   windowLoginIsAvailable,
   windowLoginIsNever,
@@ -16,7 +18,7 @@ import { windowPageWasPressed } from './window-page';
 import { WINDOW_LOGIN_CHANNEL } from './window.constants';
 import type { WindowLoginFill, WindowLoginForm, WindowLoginSeen } from './window-login-types';
 import type * as ContractsTypes from '@miolo/contracts';
-import type { WebContents } from 'electron';
+import type { BrowserWindow, WebContents } from 'electron';
 
 // A failed sign-in often shows an empty page for a moment before its form comes back, so the question waits this long.
 const WINDOW_LOGIN_GONE_MS = 1200;
@@ -287,7 +289,7 @@ async function windowLoginSignIn(contents: WebContents, tab: WindowLoginTab, ori
   return isOver() && tab.form === 'none' ? null : 'refused';
 }
 
-async function windowLoginTabAsked(message: Extract<ContractsTypes.LoginMessage['login'], { webviewId: number }>, tell: WindowLoginTell): Promise<string | null> {
+async function windowLoginTabAsked(windowMain: BrowserWindow, message: Extract<ContractsTypes.LoginMessage['login'], { webviewId: number }>, tell: WindowLoginTell): Promise<string | null> {
   const contents = windowCdpTab(message.webviewId);
 
   if (!contents) {
@@ -303,15 +305,25 @@ async function windowLoginTabAsked(message: Extract<ContractsTypes.LoginMessage[
       return 'gone';
     }
 
+    const user = await windowLoginPick(windowMain, new URL(origin).host, windowLoginUsers(origin, windowLoginSpace(contents)));
+
+    if (user === null) {
+      return LOGIN_NOT_PICKED;
+    }
+
+    if (contents.isDestroyed()) {
+      return 'gone';
+    }
+
     tell(contents, { do: 'login', offer: null });
 
     if (message.isSent) {
-      return windowLoginSignIn(contents, tab, origin, message.user);
+      return windowLoginSignIn(contents, tab, origin, user);
     }
 
     return await windowLoginFill(contents, tab, {
       origin,
-      user: message.user,
+      user,
       isSent: false,
     }) ? null : 'gone';
   }
@@ -335,8 +347,8 @@ async function windowLoginTabAsked(message: Extract<ContractsTypes.LoginMessage[
 }
 
 // Everything that uses or changes a saved password needs the owner's own click or key a moment before: a space's code
-// runs in the same page, and it must not be able to press for them.
-export async function windowLoginAsked(message: ContractsTypes.LoginMessage['login'], tell: WindowLoginTell): Promise<ContractsTypes.WindowAnswer> {
+// runs in the same page, and it must not be able to press for them. Filling one in is asked once more, outside the page.
+export async function windowLoginAsked(windowMain: BrowserWindow, message: ContractsTypes.LoginMessage['login'], tell: WindowLoginTell): Promise<ContractsTypes.WindowAnswer> {
   if (message.do === 'list') {
     return windowLoginList();
   }
@@ -361,7 +373,7 @@ export async function windowLoginAsked(message: ContractsTypes.LoginMessage['log
   } else if (message.do === 'allow') {
     windowLoginNever(message.origin, false);
   } else {
-    return windowLoginTabAsked(message, tell);
+    return windowLoginTabAsked(windowMain, message, tell);
   }
 
   return null;

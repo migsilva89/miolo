@@ -78,8 +78,9 @@ export function windowUpdateAsked(page: WebContents): void {
   windowUpdateTell(page);
 }
 
-// The service outlives the window, so it stops first; the updated window starts the updated service.
-export async function windowUpdateApply(): Promise<void> {
+// The service outlives the window, so it stops first; the updated window starts the updated service. When the update will
+// not install (a full disk, a folder that cannot be written), Miolo goes on as it was: `onFailed` starts it again.
+export async function windowUpdateApply(onFailed: () => Promise<void>): Promise<void> {
   // The look before restarting can take a while, and a second press must not start a second update.
   if (!windowUpdateState.version || windowUpdateState.isApplying) {
     return;
@@ -87,17 +88,26 @@ export async function windowUpdateApply(): Promise<void> {
 
   windowUpdateState.isApplying = true;
 
-  try {
-    // Releases come often, so the one downloaded hours ago may be old by now: look again so a restart lands on the latest,
-    // and keep the one already here if the feed cannot be reached.
-    await windowUpdateFetch().catch((error: unknown) => console.error('Update check before restart failed:', error));
+  const windowUpdateFailed = async (error: unknown) => {
+    console.error('The update could not be installed:', error);
+    windowQuitState.isStarted = false;
+    windowQuitState.isReady = false;
+    await onFailed();
+    windowUpdateState.isApplying = false;
+  };
 
+  // Releases come often, so the one downloaded hours ago may be old by now: look again so a restart lands on the latest,
+  // and keep the one already here if the feed cannot be reached.
+  await windowUpdateFetch().catch((error: unknown) => console.error('Update check before restart failed:', error));
+
+  try {
     await windowServiceStop();
     windowQuitState.isStarted = true;
     windowQuitState.isReady = true;
+    // On macOS the system checks and unpacks the update only now, and says later when that failed.
+    autoUpdater.once('error', (error) => void windowUpdateFailed(error));
     autoUpdater.quitAndInstall(true, true);
-  } finally {
-    // On success the window has already quit; on a failure the owner may press Restart again.
-    windowUpdateState.isApplying = false;
+  } catch (error) {
+    await windowUpdateFailed(error);
   }
 }

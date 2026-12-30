@@ -415,7 +415,13 @@ export async function serviceStart(dataDir: string): Promise<void> {
   });
 
   const server = serviceListen(serve, locks.queries.lastPort());
-  const lock = { pid: process.pid, port: server.port ?? 0, token };
+
+  const lock = {
+    pid: process.pid,
+    port: server.port ?? 0,
+    token,
+    version: servicePackage.parse(await Bun.file(SERVICE_PACKAGE).json()).version,
+  };
 
   phoneHooks.port = () => lock.port;
   phoneHooks.removed = rpc.closeDevice;

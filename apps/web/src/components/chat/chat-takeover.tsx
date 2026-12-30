@@ -1,8 +1,9 @@
+import { LOGIN_NOT_PICKED } from '@miolo/contracts';
 import { Button } from '@miolo/ui';
 import { Globe } from 'lucide-react';
 import { useState } from 'react';
 import { useBrowserLogin } from '../../hooks/use-browser-login';
-import { browserLoginName, browserLoginTell } from '../browser/browser-login.utils';
+import { browserLoginTell } from '../browser/browser-login.utils';
 import { browserTagId } from '../browser/browser-tag.utils';
 import panel from '../panel/panel-chat.module.css';
 import styles from './chat-takeover.module.css';
@@ -20,7 +21,7 @@ export function ChatTakeover({ question, onContinue, onOpen }: ChatTakeoverProps
   const [isSigning, setIsSigning] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const signIn = async (user: string) => {
+  const signIn = async () => {
     const webviewId = saved ? browserTagId(saved.tag) : null;
 
     if (webviewId === null) {
@@ -33,7 +34,6 @@ export function ChatTakeover({ question, onContinue, onOpen }: ChatTakeoverProps
     const answer = await browserLoginTell({
       do: 'fill',
       webviewId,
-      user,
       isSent: true,
     });
 
@@ -41,7 +41,7 @@ export function ChatTakeover({ question, onContinue, onOpen }: ChatTakeoverProps
 
     if (answer === null) {
       onContinue();
-    } else {
+    } else if (answer !== LOGIN_NOT_PICKED) {
       setProblem('The site did not let you in. Open the browser and finish there.');
     }
   };
@@ -60,15 +60,14 @@ export function ChatTakeover({ question, onContinue, onOpen }: ChatTakeoverProps
             onClick={() => onOpen(takeover.tab)}
           >Open browser</Button>
         ) : null}
-        {saved?.login?.kind === 'fill' ? saved.login.users.map((user) => (
+        {saved ? (
           <Button
             disabled={isSigning}
-            key={user}
             size="sm"
-            title="Miolo fills in the password. The bot never sees it."
-            onClick={() => void signIn(user)}
-          >Sign in as {browserLoginName(user)}</Button>
-        )) : null}
+            title="Miolo fills in the saved password. The bot never sees it."
+            onClick={() => void signIn()}
+          >Sign in…</Button>
+        ) : null}
         <Button
           disabled={isSigning}
           size="sm"

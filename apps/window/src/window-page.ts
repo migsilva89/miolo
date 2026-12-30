@@ -1,6 +1,7 @@
 import { BROWSER_LINK_EVENT, windowMessage } from '@miolo/contracts';
 import { BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
+import { windowPressIs } from './window-press';
 import { WINDOW_CHANNEL } from './window.constants';
 import type { WindowMessage } from '@miolo/contracts';
 import type { BrowserWindowConstructorOptions, IpcMainInvokeEvent, WebContents } from 'electron';
@@ -11,6 +12,8 @@ const windowPages = new Set<number>();
 
 // How long after a click or a key in one of Miolo's own windows it still counts as the owner's doing.
 const WINDOW_PRESSED_MS = 2000;
+
+const WINDOW_CRASHED_MS = 30_000;
 
 const windowPagePressed = { at: 0 };
 
@@ -75,11 +78,23 @@ export function windowPageCreate(options: BrowserWindowConstructorOptions, isBro
 
   windowPages.add(webContents.id);
   webContents.on('input-event', (_event, input) => {
-    if (input.type === 'mouseUp' || input.type === 'mouseDown' || input.type === 'keyDown' || input.type === 'rawKeyDown') {
+    if (windowPressIs(input)) {
       windowPagePressed.at = Date.now();
     }
   });
   webContents.once('destroyed', () => windowPages.delete(webContents.id));
+
+  // A page that crashed comes back by itself, but not in a circle.
+  const crashed = { at: 0 };
+
+  webContents.on('render-process-gone', (_event, { reason }) => {
+    console.error('[window] A Miolo page stopped:', reason);
+
+    if (reason !== 'clean-exit' && Date.now() - crashed.at > WINDOW_CRASHED_MS) {
+      crashed.at = Date.now();
+      webContents.reload();
+    }
+  });
 
   // A link in a Miolo page never replaces the page: it opens in the space's browser, which the page decides.
   webContents.setWindowOpenHandler(({ url }) => {

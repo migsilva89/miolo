@@ -1,5 +1,5 @@
 import { KeyRound } from 'lucide-react';
-import { browserLoginName, browserLoginTell } from './browser-login.utils';
+import { browserLoginTell } from './browser-login.utils';
 import styles from './browser-pane.module.css';
 import { browserTagId } from './browser-tag.utils';
 import type * as BrowserTypes from '../../types/browser.types';
@@ -32,19 +32,15 @@ export function BrowserLogin({ tab }: BrowserLoginProps) {
       >
         <KeyRound size={14} />
         <span className={styles.driverText}>Fill in your sign-in for {login.host}</span>
-        {login.users.map((user) => (
-          <button
-            className={styles.takeOver}
-            key={user}
-            type="button"
-            onClick={() => void browserLoginTell({
-              do: 'fill',
-              webviewId,
-              user,
-              isSent: false,
-            })}
-          >{browserLoginName(user)}</button>
-        ))}
+        <button
+          className={styles.takeOver}
+          type="button"
+          onClick={() => void browserLoginTell({
+            do: 'fill',
+            webviewId,
+            isSent: false,
+          })}
+        >Fill in…</button>
         {skip}
       </fieldset>
     );

@@ -8,6 +8,15 @@ const WINDOW_CDP_TIMEOUT_MS = 15_000;
 
 const WINDOW_CDP_VERSION = '1.3';
 
+// How long after a bot's last action what a page does still counts as the bot's doing.
+const WINDOW_CDP_ACTED_MS = 5000;
+
+const windowCdpActs = new Map<number, number>();
+
+export function windowCdpIsActing({ id }: WebContents): boolean {
+  return Date.now() - (windowCdpActs.get(id) ?? 0) < WINDOW_CDP_ACTED_MS;
+}
+
 export function windowCdpTab(webviewId: number): WebContents | null {
   const contents = webContents.fromId(webviewId);
 
@@ -26,7 +35,10 @@ export async function windowCdpRun({ webviewId, method, params }: BrowserCdpMess
   try {
     if (!contents.debugger.isAttached()) {
       contents.debugger.attach(WINDOW_CDP_VERSION);
+      contents.once('destroyed', () => windowCdpActs.delete(webviewId));
     }
+
+    windowCdpActs.set(webviewId, Date.now());
 
     const result: unknown = await Promise.race([
       contents.debugger.sendCommand(method, params),
