@@ -157,6 +157,12 @@ Result on Windows (2026-12-30): it crosses. The old app opened the starter, the 
 app opened by itself, and the Desktop and Start Menu shortcuts point to it. The next version then came through
 `electron-updater` while a Bun program was running from the install folder.
 
+Result with the real Miolo (2026-12-30, GitHub's machines): the published 0.1.71 became this window after Restart, in 78
+seconds on macOS and 96 on Windows, and this window then became a newer version by its own updater. The space, the start
+at login and, on macOS, the signature held, and the old engine's folder went. On macOS the second update asked for the
+Keychain password, because that build had a made-up certificate. Two builds of a small app signed with the real one read
+each other's passwords without a question, so **every release has to be signed by the same team**.
+
 ### Phase 2 — The window
 
 - [x] Step 1: Electron main process, bridge and shipped Bun; the page opens from the service on both systems.
@@ -206,7 +212,7 @@ Done when: an installed 0.1.x on each system updates itself and opens with its s
 
 | Phase | Status | Date | Notes |
 |---|---|---|---|
-| Phase 1 — Prove the crossing | In progress | 2026-12-30 | Both systems cross; a passkey and a real Google account wait for the owner |
+| Phase 1 — Prove the crossing | In progress | 2026-12-30 | Both systems cross, also with the real 0.1.71; a passkey and a real Google account wait for the owner |
 | Phase 2 — The window | Done | 2026-12-30 | The quick note's shortcut, the tray and a notice's click wait for a person |
 | Phase 3 — The browser | Done | 2026-12-30 | Tried by hand on macOS only |
 | Phase 4 — Saved passwords | Done | 2026-12-30 | Tried by hand on macOS only |
