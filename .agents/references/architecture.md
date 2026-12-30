@@ -65,8 +65,8 @@ Miolo builds on other open-source projects; their licences are in `THIRD_PARTY_N
   through Electron's debugger inside the window (`window-cdp.ts`); no debugging port is open.
 - **Saved passwords** belong to the window alone (`window-login*.ts`): encrypted with the system's key store in a file
   of its own, never sent to the page, the service, a bot or a backup. One is filled only on the exact site it was
-  saved on, after the owner picks the account in a system menu, which no page can press. Before a bot touches a tab, what Miolo filled in is
-  emptied and a shown password is hidden.
+  saved on, after the owner picks the account in a system menu, which no page can press. Before a bot touches a
+  tab, what Miolo filled in is emptied and a shown password is hidden.
 - **Mini chat**: a bot's face on the home opens a small chat below its card, without the space window.
 - **Welcome**: a first run, with no spaces, explains spaces, modules and bots, connects a model, and
   offers the Space Builder, a bot that sets up spaces in its chat; creating it opens that chat.

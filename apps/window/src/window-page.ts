@@ -1,6 +1,7 @@
 import { BROWSER_LINK_EVENT, windowMessage } from '@miolo/contracts';
 import { BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
+import { setTimeout as windowPagePause } from 'node:timers/promises';
 import { windowPressIs } from './window-press';
 import { WINDOW_CHANNEL } from './window.constants';
 import type { WindowMessage } from '@miolo/contracts';
@@ -14,6 +15,13 @@ const windowPages = new Set<number>();
 const WINDOW_PRESSED_MS = 2000;
 
 const WINDOW_CRASHED_MS = 30_000;
+
+const WINDOW_LOAD_AGAIN_MS = 1000;
+
+const WINDOW_LOAD_TRIES = 15;
+
+// The address each window was last sent to, so an older load does not try again over it.
+const windowPageLoads = new WeakMap<BrowserWindow, string>();
 
 const windowPagePressed = { at: 0 };
 
@@ -118,8 +126,35 @@ export function windowPageHtml(window: BrowserWindow, html: string): void {
   void window.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => undefined);
 }
 
-// A load is cut short when the service restarts or another load starts; the one that follows shows the page.
+async function windowPageLoadTry(window: BrowserWindow, url: string, left: number): Promise<void> {
+  const error: unknown = await window.loadURL(url).then(() => null, (failure: unknown) => failure);
+
+  if (error === null) {
+    return;
+  }
+
+  // The address carries the service's token, so only the reason is written down.
+  console.error('[window] A page did not load:', error instanceof Error && 'code' in error ? error.code : 'unknown');
+  await windowPagePause(WINDOW_LOAD_AGAIN_MS);
+
+  if (window.isDestroyed() || left === 0 || windowPageLoads.get(window) !== url) {
+    return;
+  }
+
+  // The service answers this address with another one, so a window still on it has nothing to show.
+  const { pathname, origin } = new URL(window.webContents.getURL() || url);
+
+  if (origin === new URL(url).origin && pathname !== new URL(url).pathname) {
+    return;
+  }
+
+  return windowPageLoadTry(window, url, left - 1);
+}
+
+// A load is cut short when the service restarts or another load starts: the one that follows shows the page, and a load
+// that failed with nothing after it is tried again, or the window would stay empty.
 export function windowPageLoad(window: BrowserWindow, url: string): void {
   windowPageServiceSet(url);
-  void window.loadURL(url).catch((error: unknown) => console.error('[window] A page did not load:', error));
+  windowPageLoads.set(window, url);
+  void windowPageLoadTry(window, url, WINDOW_LOAD_TRIES);
 }
