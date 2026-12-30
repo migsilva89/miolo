@@ -353,6 +353,7 @@ export function HomeRoot() {
             onClose={() => setMini(null)}
             onLink={(url) => openMiniLink(url, mini)}
             onOpen={() => openCard(mini.instanceId, mini.botId)}
+            onThread={(other) => openCard(other.instanceId, other.botId)}
           />
         ) : null}
         <SpaceWindow

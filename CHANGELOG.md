@@ -10,6 +10,13 @@ Changes people who use Miolo will notice, newest first.
   browser still opens beside the chat when the bot needs you on a page.
 - **Bots no longer see a password you typed.** Reading a page used to show a bot what was in a password field; now it
   only says the field is filled in.
+- **A bot asks you where it works.** When a bot working for another one needs an answer or a permission, the card is now
+  in their own conversation, not in the bot's main chat. The tab gets a "?", and the other conversations, including the
+  one of the bot that asked, show "Planner asks you in …" with Open.
+- **Pictures stay in their place.** A picture or file a bot sends shows where it was sent in the answer. It used to
+  move to the end, under text written after it.
+- **Your own pictures show at once.** They used to show only their name, "image.png", until the bot was free. A message
+  with nothing but pictures no longer repeats their names.
 
 ## 0.1.71
 

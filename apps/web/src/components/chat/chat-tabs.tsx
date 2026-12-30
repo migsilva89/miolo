@@ -166,7 +166,8 @@ export function ChatTabs({
                   <Icon size={13} />
                   <span className={styles.label}>{conversation.name}</span>
                   {conversation.openTodos > 0 ? <span aria-label={`${conversation.openTodos} open todos`} className={styles.todos}>{conversation.openTodos}</span> : null}
-                  {conversation.busy && !isShown ? <span aria-label="Working" className={styles.busy} /> : null}
+                  {conversation.asking && !isShown ? <span aria-label="Asking you" className={styles.asking}>?</span> : null}
+                  {conversation.busy && !conversation.asking && !isShown ? <span aria-label="Working" className={styles.busy} /> : null}
                 </button>
               )}
               {conversation.thread ? (

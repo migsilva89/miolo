@@ -20,6 +20,7 @@ import backdrop from './chat-backdrop.module.css';
 import { ChatBackground } from './chat-background';
 import { ChatBotsContext } from './chat-bots-context';
 import { ChatComposer } from './chat-composer';
+import { ChatElsewhere } from './chat-elsewhere';
 import { ChatEmpty } from './chat-empty';
 import { ChatMemory } from './chat-memory';
 import { chatMentionNotes } from './chat-mention.utils';
@@ -89,8 +90,8 @@ export function ChatRoot({
       return;
     }
 
-    conversationsPick(thread.instanceId, thread.botId, thread.conversationId);
     onThread?.(thread);
+    conversationsPick(thread.instanceId, thread.botId, thread.conversationId);
   };
 
   const { conversationId } = tabs;
@@ -359,6 +360,15 @@ export function ChatRoot({
             )}
           </div>
           {failure ? <p className={styles.failure}>{failure}</p> : null}
+          <ChatElsewhere
+            activeId={tabs.activeId}
+            bot={bot}
+            conversations={tabs.conversations}
+            hasOthers={onThread !== undefined}
+            instanceId={instanceId}
+            talks={talks}
+            onOpen={(waiting) => threadOpen(waiting, false)}
+          />
           <ChatWaits
             botName={bot.name}
             waits={waits.waits.filter((wait) => wait.kind !== 'routine' && wait.id !== `question:${question?.id ?? ''}`)}

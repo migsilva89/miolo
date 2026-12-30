@@ -2,6 +2,7 @@ import { BACKGROUND_CONTEXT } from '@earendil-works/chord/context';
 import { Errors } from '@miolo/errors';
 import { collaborationThreadLinks, collaborationThreads } from '../collaboration/collaboration.constants';
 import { collaborationBot, collaborationThreadIsOpen } from '../collaboration/collaboration.utils';
+import { botQuestionAsking } from './bot-question.utils';
 import { botToolKey } from './bot-tool.utils';
 import { BOT_THREAD_SUMMARY } from './bot.constants';
 import { botOpen } from './bot.utils';
@@ -59,13 +60,14 @@ export async function botThreadConversations(
 ): Promise<BotConversation[]> {
   const threads = await botThreadList(deps, target, open);
 
-  return threads.flatMap((thread) => (thread.side === 'received' && !thread.archived ? [{
+  return threads.flatMap((thread) => (thread.side === 'received' && (!thread.archived || botQuestionAsking(deps, { ...target, conversationId: thread.conversationId })) ? [{
     id: thread.conversationId,
     name: thread.name,
     isRoot: false,
     parentId: null,
     createdAt: thread.lastAt,
     busy: thread.busy,
+    asking: false,
     openTodos: 0,
     thread: { other: thread.other },
   }] : []));

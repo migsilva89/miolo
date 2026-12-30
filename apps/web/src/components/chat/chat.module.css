@@ -30,6 +30,7 @@ div.reactionChoices { display: flex; gap: 2px; min-width: 0; padding: 4px; borde
 .reactionChoice { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 999px; background: none; font-size: 16px; cursor: pointer; }
 .reactionChoice:hover, .reactionChoice[aria-pressed='true'] { background: var(--surface-muted); }
 .attachments { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.attachments:first-child { margin-top: 0; }
 .tools { display: grid; gap: 4px; width: min(100%, 560px); }
 .tools:empty { display: none; }
 .tool { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in oklab, var(--surface-muted) 35%, transparent); }
@@ -94,6 +95,12 @@ div.reactionChoices { display: flex; gap: 2px; min-width: 0; padding: 4px; borde
 .unread { position: absolute; top: -2px; right: -2px; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 2px var(--c-0b0a09); pointer-events: none; }
 .queue { box-sizing: border-box; width: calc(100% - 2 * var(--space-3)); max-width: calc(var(--chat-max, 100vw) - 2 * var(--space-3)); margin: 0 auto calc(var(--space-1) * -1); padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface-muted); }
 .waits { width: 100%; max-width: var(--chat-max, none); margin: 0 auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: 14px; background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }
+/* The bot waits for an answer in another of its conversations. */
+.elsewhere { display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; width: 100%; max-width: var(--chat-max, none); min-height: 32px; margin: 0 auto; padding: var(--space-1) var(--space-3); border: 1px solid color-mix(in oklab, var(--peach) 45%, transparent); border-radius: 14px; background: color-mix(in oklab, var(--peach) 8%, transparent); color: var(--text-secondary); font: inherit; font-size: var(--text-xs); text-align: start; cursor: pointer; }
+.elsewhere:hover, .elsewhere strong { color: var(--foreground); }
+.elsewhere strong { font-weight: 500; }
+.elsewhere svg { flex-shrink: 0; color: var(--peach); }
+.elsewhereOpen { flex-shrink: 0; color: var(--foreground); font-weight: 500; }
 .queueList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .queueItem { display: flex; min-width: 0; align-items: center; gap: var(--space-2); padding: 2px 2px 2px 6px; color: var(--text-secondary); font-size: var(--text-xs); }
 .queueText { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

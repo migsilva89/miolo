@@ -101,7 +101,7 @@ function botChatAssistantParts(assistant: AssistantMessage, results: ReturnType<
         id: call.id, name: call.name, input: JSON.stringify(call.arguments, null, 2).slice(0, BOT_TOOL_TEXT_MAX), status, output: result?.output ?? null,
       };
 
-      return [{ type: 'tool' as const, tool }];
+      return [{ type: 'tool' as const, tool: { ...tool, file: botChatSentFile(tool) } }];
     })
     .otherwise(() => []))
     .reduce<ContractsTypes.BotMessagePart[]>((merged, part) => {
@@ -120,17 +120,15 @@ function botChatAssistantParts(assistant: AssistantMessage, results: ReturnType<
   return assistant.stopReason === 'error' ? [...parts, { type: 'failure' as const, text: botChatFailureText(assistant.errorMessage) }] : parts;
 }
 
-function botChatSentFile(part: ContractsTypes.BotMessagePart): ContractsTypes.BotAttachment[] {
-  if (part.type !== 'tool' || ![ATTACHMENT_SEND_TOOL, IMAGE_TOOL, BROWSER_SHOT_TOOL].includes(part.tool.name) || part.tool.status !== 'done' || !part.tool.output?.startsWith('{')) {
-    return [];
+function botChatSentFile(tool: ContractsTypes.BotToolCall): ContractsTypes.BotAttachment | undefined {
+  if (![ATTACHMENT_SEND_TOOL, IMAGE_TOOL, BROWSER_SHOT_TOOL].includes(tool.name) || tool.status !== 'done' || !tool.output?.startsWith('{')) {
+    return undefined;
   }
 
   try {
-    const parsed = botAttachment.safeParse(JSON.parse(part.tool.output.split('\n')[0] ?? ''));
-
-    return parsed.success ? [parsed.data] : [];
+    return botAttachment.safeParse(JSON.parse(tool.output.split('\n')[0] ?? '')).data;
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -173,7 +171,6 @@ function botChatMessageAdd(messages: ContractsTypes.BotMessage[], entry: PiDurab
       const parts = botChatAssistantParts(assistant, results);
       const last = messages.at(-1);
       const hasText = parts.some((part) => part.type === 'text');
-      const sent = parts.flatMap(botChatSentFile);
 
       const usage = { model: assistant.model, tokens: assistant.usage.totalTokens, cached: assistant.usage.cacheRead, cost: assistant.usage.cost.total };
       const thought = botChatThinking(assistant) ?? '';
@@ -191,13 +188,12 @@ function botChatMessageAdd(messages: ContractsTypes.BotMessage[], entry: PiDurab
       if (last?.role === 'assistant') {
         last.parts.push(...parts);
         last.thinking = [last.thinking, thought].filter(Boolean).join('\n\n');
-        last.attachments.push(...sent);
         last.entryId = hasText ? entry.id : last.entryId;
         last.endedAt = assistant.timestamp;
         last.usage = botChatUsageAdd(last.usage, usage);
       } else {
         messages.push({
-          id: String(entry.id), entryId: entry.id, role: 'assistant', at: assistant.timestamp, endedAt: assistant.timestamp, reactions: [], pinned: false, attachments: sent, from: null, parts, thinking: thought, usage,
+          id: String(entry.id), entryId: entry.id, role: 'assistant', at: assistant.timestamp, endedAt: assistant.timestamp, reactions: [], pinned: false, attachments: [], from: null, parts, thinking: thought, usage,
         });
       }
     })

@@ -28,6 +28,7 @@ function collaborationDeliveryTalk(bots: CollaborationTypes.CollaborationDeps['b
     threadName: input.threadName,
     kind: input.mode,
     state: 'waiting',
+    asking: false,
     startedAt: task.startedAt ?? Date.now(),
     endedAt: null,
   } : null;

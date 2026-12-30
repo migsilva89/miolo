@@ -1,6 +1,7 @@
 import { BotFace } from '@miolo/ui';
 import { ChevronLeft, Ellipsis } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
+import { useBotConversationsPickWaiting } from '../../hooks/use-bot-conversations';
 import { useInstances } from '../../hooks/use-instances';
 import { pageLazy } from '../../services/page/page.utils';
 import { rpc } from '../../services/rpc/rpc.client';
@@ -42,6 +43,7 @@ export function MobileRoot() {
   const [tab, setTab] = useState<MobileTab>('home');
   const [isSheet, setIsSheet] = useState(false);
   const shown = (instances ?? []).filter((instance) => instance.enabled);
+  const pickWaiting = useBotConversationsPickWaiting(shown);
   const instance = open ? shown.find((entry) => entry.id === open.instanceId) : undefined;
   const bot = open?.kind === 'chat' ? instance?.bots.find((entry) => entry.id === open.botId) : undefined;
 
@@ -49,11 +51,14 @@ export function MobileRoot() {
     void fetch('/health').then((answer) => setIsLocked(answer.status === 401), () => setIsLocked(true));
   }, []);
 
-  const go = (kind: MobileRootOpen['kind'], instanceId: string, botId: string | null = null) => setOpen({
-    kind,
-    instanceId,
-    botId,
-  });
+  const go = (kind: MobileRootOpen['kind'], instanceId: string, botId: string | null = null) => {
+    pickWaiting(instanceId, botId);
+    setOpen({
+      kind,
+      instanceId,
+      botId,
+    });
+  };
 
   if (isLocked) {
     return (
@@ -141,6 +146,7 @@ export function MobileRoot() {
               bot={bot}
               instanceId={instance.id}
               onLink={openUrl}
+              onThread={(other) => setOpen({ kind: 'chat', ...other })}
             />
           </Suspense>
         </div>

@@ -55,6 +55,8 @@ Miolo builds on other open-source projects; their licences are in `THIRD_PARTY_N
   On its right edge (or left, in Settings), a sidebar of every space and bot, the bots without a space
   first: a column of icons, with names under them if Settings says so, that a button at its foot opens into a named tree.
   A dot there means something for the owner (amber asks, white is an unread answer), and a click on it opens that conversation.
+  A question or approval belongs to the conversation the bot works in, also a thread with another bot; the bot's other
+  conversations, and the bot that asked for the work, only point at it.
 - **Mini chat**: a bot's face on the home opens a small chat below its card, without the space window.
 - **Welcome**: a first run, with no spaces, explains spaces, modules and bots, connects a model, and
   offers the Space Builder, a bot that sets up spaces in its chat; creating it opens that chat.

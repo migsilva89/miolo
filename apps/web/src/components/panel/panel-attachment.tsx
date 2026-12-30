@@ -19,7 +19,7 @@ export function PanelAttachment({ instanceId, botId, conversationId, attachment 
   const isMarkdown = attachment.mediaType === 'text/markdown' || /\.(?:md|markdown)$/iu.test(attachment.name);
   const isText = isMarkdown || attachment.mediaType.startsWith('text/') || attachment.mediaType === 'application/json' || /\.(?:txt|csv|json|log)$/iu.test(attachment.name);
   const [isGone, setIsGone] = useState(false);
-  const isMedia = attachment.mediaType.startsWith('video/') || attachment.mediaType.startsWith('audio/');
+  const isMedia = /^(?:video|audio|image)\//u.test(attachment.mediaType);
   const isWindow = window.__electrobunSendToHost !== undefined;
 
   const address = panelAttachmentUrl({
@@ -90,13 +90,14 @@ export function PanelAttachment({ instanceId, botId, conversationId, attachment 
   }
 
   if (attachment.mediaType.startsWith('image/')) {
-    return url ? (
+    return (
       <ChatLightbox
         alt={attachment.name}
         className={styles.attachmentImage}
-        src={url}
+        src={address}
+        onFailed={() => setIsGone(true)}
       />
-    ) : <span>{attachment.name}</span>;
+    );
   }
 
   if (isText && text !== null) {
