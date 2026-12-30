@@ -167,6 +167,7 @@ export async function serviceStart(dataDir: string): Promise<void> {
     running: instances.queries.running,
     problems: instances.queries.problems,
     disabled: instances.queries.disabled,
+    ids: instances.queries.ids,
     place: instances.queries.place,
     peek: instances.queries.peek,
     bots: serviceCardBots(instances, () => bots),

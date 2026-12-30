@@ -48,6 +48,11 @@
 .beyond[data-side='above'] { top: 6px; }
 .beyond[data-side='below'] { bottom: 50px; }
 
+/* Hold a space and drag it to where it should be; the others make room. */
+.spaces { display: flex; flex: none; flex-direction: column; gap: 2px; }
+.group[data-dragged] { border-radius: var(--radius-control); background: var(--control-active); box-shadow: var(--shadow-floating); }
+.group[data-dragged] * { cursor: grabbing; }
+
 .spaceRow { display: flex; align-items: center; }
 .group[data-unfolded] { display: flex; flex: none; flex-direction: column; gap: 2px; padding-bottom: 2px; border-radius: var(--radius-control); background: color-mix(in oklab, var(--surface-muted) 55%, transparent); box-shadow: inset 0 0 0 1px var(--border); }
 .fold { display: grid; flex: none; place-items: center; width: 22px; height: 22px; margin-left: 2px; border: 0; border-radius: 6px; background: none; color: var(--text-muted); cursor: pointer; }

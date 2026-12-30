@@ -11,6 +11,7 @@ import { instanceActionPeek } from './instance-action.peek';
 import { instanceActionPlace } from './instance-action.place';
 import { instanceActionRefreshEvery } from './instance-action.refresh-every';
 import { instanceActionRemove } from './instance-action.remove';
+import { instanceActionReorder } from './instance-action.reorder';
 import { instanceActionResetPlaces } from './instance-action.reset-places';
 import { instanceActionSecretSave } from './instance-action.secret-save';
 import { instanceActionStart } from './instance-action.start';
@@ -66,6 +67,7 @@ export function makeInstanceService(deps: InstanceTypes.InstanceServiceDeps) {
         change: (instance) => ({ ...instance, ...tint }),
       }),
       place: (params: InstanceTypes.InstancePlaceParams) => instanceActionPlace(deps, params),
+      reorder: (params: ContractsTypes.InstanceReorderInput) => instanceActionReorder(deps, params),
       peek: (params: InstanceTypes.InstancePeekParams) => instanceActionPeek(deps, params),
       folder: (params: InstanceTypes.InstanceFolderParams) => instanceActionFolder(deps, params),
       refreshEvery: (params: ContractsTypes.InstanceRefreshInput) => instanceActionRefreshEvery(deps, params),

@@ -5,6 +5,7 @@ export interface CardServiceDeps {
   running: () => InstanceRunning[];
   problems: () => InstanceProblem[];
   disabled: () => InstanceSleeping[];
+  ids: () => string[];
   place: (instanceId: string) => ContractsTypes.InstancePlace | null;
   peek: (instanceId: string) => { shortLabel: string | null; peek: ContractsTypes.InstancePeek | null; isPeekOn: boolean; folder: string | null; colour: ContractsTypes.InstanceSummary['colour']; tint: ContractsTypes.InstanceTint; isTintOn: boolean };
   bots: (instanceId: string) => ContractsTypes.BotSummary[];
@@ -50,7 +51,7 @@ export interface CardReads {
   queued: Promise<ContractsTypes.CardState | null> | null;
 }
 
-export type CardServiceSources = Pick<CardServiceDeps, 'running' | 'problems' | 'disabled' | 'place' | 'peek' | 'bots' | 'onRefreshed' | 'refreshOf' | 'onRound'>;
+export type CardServiceSources = Pick<CardServiceDeps, 'running' | 'problems' | 'disabled' | 'place' | 'peek' | 'bots' | 'onRefreshed' | 'refreshOf' | 'onRound' | 'ids'>;
 
 export interface CardCopy {
   at: number;

@@ -370,6 +370,10 @@ export function HomeRoot() {
                 setSpaceRequest((count) => count + 1);
               }}
               onBot={navOpen}
+              onOrder={async (instanceIds) => {
+                await rpc.instances.reorder({ instanceIds });
+                await reload();
+              }}
               onSettings={() => setIsSettingsOpen(true)}
               onSpace={(instanceId) => navOpen(instanceId, null)}
             />

@@ -260,6 +260,16 @@ export function spaceSwitchable(instances: InstanceSummary[]) {
   return instances.filter((instance) => instance.enabled && instance.id !== BOT_NO_SPACE);
 }
 
+export function spaceOrdered(spaces: InstanceSummary[], order: string[] | null) {
+  if (order === null) {
+    return spaces;
+  }
+
+  const spaceOrderAt = ({ id }: InstanceSummary) => (order.includes(id) ? order.indexOf(id) : order.length);
+
+  return [...spaces].sort((left, right) => spaceOrderAt(left) - spaceOrderAt(right));
+}
+
 export function spaceNavSign(instanceId: string, bots: InstanceSummary['bots'], seen: Record<string, number>): SpaceTypes.SpaceNavSign | null {
   const asking = bots.find((bot) => bot.asking);
 

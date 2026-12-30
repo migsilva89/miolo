@@ -51,6 +51,8 @@ export const instancePlaceInput = z.object({
   place: instancePlace,
 });
 
+export const instanceReorderInput = z.object({ instanceIds: z.array(z.string()).min(1).max(500) });
+
 export const instancePeekInput = z.object({
   instanceId: z.string(),
   peek: instancePeek.nullable().optional(),
@@ -138,6 +140,8 @@ export type InstanceTarget = z.infer<typeof instanceTarget>;
 export type InstanceAddInput = z.infer<typeof instanceAddInput>;
 
 export type InstancePlaceInput = z.infer<typeof instancePlaceInput>;
+
+export type InstanceReorderInput = z.infer<typeof instanceReorderInput>;
 
 export type InstancePeekInput = z.infer<typeof instancePeekInput>;
 

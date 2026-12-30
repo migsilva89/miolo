@@ -67,7 +67,7 @@ import {
 import { brainGraph, brainReadInput, brainReadResult } from '../types/brain.types';
 import { browserAnswer, browserChangeResult, browserJob } from '../types/browser.types';
 import { cardDataRead, cardFrame, cardRunInput, cardRunResult } from '../types/card.types';
-import { instanceAddInput, instanceChangeResult, instanceColourInput, instanceEnableInput, instanceExportInput, instanceExportResult, instanceFolderInput, instanceImportInput, instanceList, instancePeekInput, instancePlaceInput, instanceRefreshInput, instanceRenameInput, instanceSummary, instanceTarget, instanceTintInput } from '../types/instance.types';
+import { instanceAddInput, instanceChangeResult, instanceColourInput, instanceEnableInput, instanceExportInput, instanceExportResult, instanceFolderInput, instanceImportInput, instanceList, instancePeekInput, instancePlaceInput, instanceRefreshInput, instanceRenameInput, instanceReorderInput, instanceSummary, instanceTarget, instanceTintInput } from '../types/instance.types';
 import { judgeInput, judgeRules, judgeSaveResult, judgeState } from '../types/judge.types';
 import { mediaChangeResult, mediaData, mediaList, mediaManyResult, mediaManyTarget, mediaSaved, mediaTarget } from '../types/media.types';
 import { memoryChangeResult, memoryGiveBackInput, memoryList, memoryRemoveInput, memorySaveInput, memoryTarget } from '../types/memory.types';
@@ -124,6 +124,7 @@ export const contract = {
     colour: ocWrite.input(instanceColourInput).output(instanceChangeResult),
     tint: ocWrite.input(instanceTintInput).output(instanceChangeResult),
     place: ocWrite.input(instancePlaceInput).output(instanceChangeResult),
+    reorder: ocWrite.input(instanceReorderInput).output(instanceChangeResult),
     peek: ocWrite.input(instancePeekInput).output(instanceChangeResult),
     folder: ocWrite.input(instanceFolderInput).output(instanceChangeResult),
     refreshEvery: ocWrite.input(instanceRefreshInput).output(instanceChangeResult),

@@ -5,10 +5,11 @@ import type * as CardTypes from '../../types/card.types';
 import type { InstanceSummary } from '@miolo/contracts';
 
 export function cardQueryList(deps: CardTypes.CardServiceDeps): InstanceSummary[] {
-  const { running, problems, disabled, place, peek, bots } = deps;
+  const { running, problems, disabled, ids, place, peek, bots } = deps;
+  const order = new Map(ids().map((id, index) => [id, index]));
   const loose = bots(BOT_NO_SPACE);
 
-  return [
+  const spaces = [
     ...running().map(({ module, context }) => ({
       id: context.instanceId,
       module: module.definition.id,
@@ -54,6 +55,10 @@ export function cardQueryList(deps: CardTypes.CardServiceDeps): InstanceSummary[
       changedAt: null,
       bots: [],
     })),
+  ].sort((left, right) => (order.get(left.id) ?? order.size) - (order.get(right.id) ?? order.size));
+
+  return [
+    ...spaces,
     ...(loose.length > 0 ? [{
       id: BOT_NO_SPACE,
       module: BOT_NO_SPACE,
