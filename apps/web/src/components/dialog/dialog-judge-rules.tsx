@@ -67,7 +67,7 @@ export function DialogJudgeRules({ rules, title, text, onSave }: DialogJudgeRule
         <div className={dialogStyles.rows}>
           {rules.map((rule, index) => (
             <div className={dialogStyles.rowItem} key={`${rule.behavior}-${rule.when}`}>
-              <span className={styles.when} title={rule.when}>{rule.when}</span>
+              <span className={styles.when}>{rule.when}</span>
               <span className={styles.behavior}>{DIALOG_JUDGE_BEHAVIOR[rule.behavior]}</span>
               <button
                 aria-label={`Edit rule: ${rule.when}`}

@@ -132,7 +132,7 @@ export function SettingsDialog({ instances, isAtStorage, onClose, onChanged, onO
                 onChanged={reloadInfo}
               />
             ) : null}
-            {tabId === 'browser' ? <SettingsBrowser /> : null}
+            {tabId === 'browser' ? <SettingsBrowser instances={instances} /> : null}
             {tabId === 'notes' && info ? (
               <SettingsNotes
                 quickNote={info.quickNote}

@@ -1,13 +1,17 @@
 import { Button } from '@miolo/ui';
 import { useEffect, useState } from 'react';
-import { browserLoginList, browserLoginName, browserLoginTell } from '../browser/browser-login.utils';
+import { browserLoginList, browserLoginName, browserLoginSpaces, browserLoginTell } from '../browser/browser-login.utils';
 import styles from '../dialog/dialog.module.css';
 import { panelBotFilesWhen } from '../panel/panel-bot-files.utils';
 import own from './settings-modules.module.css';
 import storage from './settings-storage.module.css';
-import type { LoginList, LoginMessage } from '@miolo/contracts';
+import type { InstanceSummary, LoginList, LoginMessage } from '@miolo/contracts';
 
-export function SettingsBrowser() {
+interface SettingsBrowserProps {
+  instances: InstanceSummary[];
+}
+
+export function SettingsBrowser({ instances }: SettingsBrowserProps) {
   const [saved, setSaved] = useState<LoginList | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
@@ -50,12 +54,14 @@ export function SettingsBrowser() {
       <div className={styles.rows}>
         {saved.logins.map((login) => {
           const id = `${login.origin} ${login.user}`;
+          const spaces = browserLoginSpaces(login.spaces, instances);
 
           return (
             <div className={styles.rowItem} key={id}>
               <span className={styles.rowText}>
                 {new URL(login.origin).host}
                 <span>{`${browserLoginName(login.user)} · saved ${panelBotFilesWhen(login.savedAt)}`}</span>
+                {spaces ? <span>{`Used in ${spaces}`}</span> : null}
               </span>
               {asking === id ? (
                 <>
