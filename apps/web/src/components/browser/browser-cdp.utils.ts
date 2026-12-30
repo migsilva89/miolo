@@ -1,76 +1,23 @@
-import { BROWSER_CDP_EVENT, browserCdpAnswer, browserPage, browserShot } from '@miolo/contracts';
-import { browserCdpEvaluated, browserCdpLayout, browserCdpShotAbout, browserCdpShotData, browserCdpTarget } from '../../types/browser.types';
+import { browserCdpAnswer, browserPage, browserShot } from '@miolo/contracts';
+import { browserCdpEvaluated, browserCdpShotAbout, browserCdpShotData, browserCdpTarget } from '../../types/browser.types';
 import { browserScriptRead } from './browser-script.utils';
-import { BROWSER_CDP_FRAME, BROWSER_CDP_KEYS, BROWSER_CDP_NOT_CEF, BROWSER_CDP_ODD, BROWSER_CDP_QUEUE_MS, BROWSER_CDP_SELECT_ALL, BROWSER_CDP_SHOT_QUALITY, BROWSER_CDP_UNAVAILABLE, BROWSER_CDP_VIEWPORT, BROWSER_SCRIPT_TIMEOUT_MS } from './browser.constants';
+import { browserTagId } from './browser-tag.utils';
+import { BROWSER_CDP_FRAME, BROWSER_CDP_KEYS, BROWSER_CDP_ODD, BROWSER_CDP_QUEUE_MS, BROWSER_CDP_SELECT_ALL, BROWSER_CDP_SHOT_QUALITY } from './browser.constants';
 import type * as BrowserTypes from '../../types/browser.types';
-import type { BrowserAction, BrowserCdpAnswer } from '@miolo/contracts';
-
-const browserCdpWaits = new Map<string, (answer: BrowserCdpAnswer) => void>();
-
-const browserCdpState = { isListening: false, isMissing: false };
-
-const browserCdpSized = new WeakSet<BrowserTypes.BrowserTag>();
+import type { BrowserAction } from '@miolo/contracts';
 
 const browserCdpQueues = new WeakMap<BrowserTypes.BrowserTag, Promise<BrowserTypes.BrowserOutcome>>();
 
-function browserCdpListen() {
-  if (browserCdpState.isListening) {
-    return;
-  }
-
-  browserCdpState.isListening = true;
-  window.addEventListener(BROWSER_CDP_EVENT, (event) => {
-    // SAFETY: the window dispatches BROWSER_CDP_EVENT only as a CustomEvent; its detail is parsed before use.
-    const answer = browserCdpAnswer.safeParse((event as CustomEvent).detail).data;
-    const wait = answer ? browserCdpWaits.get(answer.id) : undefined;
-
-    if (answer && wait) {
-      browserCdpWaits.delete(answer.id);
-      wait(answer);
-    }
-  });
-}
-
 async function browserCdp(tag: BrowserTypes.BrowserTag, method: string, params: BrowserTypes.BrowserCdpParams = {}): Promise<BrowserTypes.BrowserCdpStep> {
-  const { webviewId } = tag;
+  const webviewId = browserTagId(tag);
 
-  if (!window.__electrobunSendToHost) {
-    return { value: null, error: BROWSER_CDP_UNAVAILABLE };
-  }
-
-  if (webviewId === null) {
+  if (webviewId === null || !window.mioloWindow) {
     return { value: null, error: 'The tab is still opening; try again in a moment.' };
   }
 
-  browserCdpListen();
+  const answer = browserCdpAnswer.safeParse(await window.mioloWindow.tell({ browserCdp: { webviewId, method, params } }).catch(() => null)).data;
 
-  const id = crypto.randomUUID();
-
-  const answer = await new Promise<BrowserCdpAnswer>((resolve) => {
-    const timer = setTimeout(() => {
-      browserCdpWaits.delete(id);
-      resolve({
-        id,
-        result: null,
-        error: 'The page did not answer in time.',
-      });
-    }, BROWSER_SCRIPT_TIMEOUT_MS);
-
-    browserCdpWaits.set(id, (got) => {
-      clearTimeout(timer);
-      resolve(got);
-    });
-    window.__electrobunSendToHost?.({
-      browserCdp: {
-        id,
-        webviewId,
-        method,
-        params,
-      },
-    });
-  });
-
-  return { value: answer.result, error: answer.error };
+  return answer ? { value: answer.result, error: answer.error } : { value: null, error: BROWSER_CDP_ODD };
 }
 
 async function browserCdpEvaluate(tag: BrowserTypes.BrowserTag, expression: string): Promise<BrowserTypes.BrowserCdpStep> {
@@ -188,6 +135,10 @@ async function browserCdpChoose(tag: BrowserTypes.BrowserTag, ref: number, optio
   return chosen.error ?? (chosen.value === option ? null : `The list did not take "${option}"; it shows "${String(chosen.value)}".`);
 }
 
+function browserCdpDrawn(tag: BrowserTypes.BrowserTag) {
+  return browserCdp(tag, 'Page.captureScreenshot', { format: 'jpeg', quality: 1 });
+}
+
 async function browserCdpInput(tag: BrowserTypes.BrowserTag, input: BrowserAction & { action: 'click' | 'type' }): Promise<string | null> {
   const found = await browserCdpEvaluate(tag, browserCdpTargetScript(input.ref));
 
@@ -232,26 +183,7 @@ async function browserCdpShot(tag: BrowserTypes.BrowserTag): Promise<BrowserType
     return { result: null, error: about.error };
   }
 
-  const metrics = await browserCdp(tag, 'Page.getLayoutMetrics');
-  const view = browserCdpLayout.safeParse(metrics.value).data?.cssVisualViewport;
-
-  if (!view) {
-    return { result: null, error: metrics.error ?? BROWSER_CDP_ODD };
-  }
-
-  const taken = await browserCdp(tag, 'Page.captureScreenshot', {
-    format: 'jpeg',
-    quality: BROWSER_CDP_SHOT_QUALITY,
-    captureBeyondViewport: true,
-    clip: {
-      x: view.pageX,
-      y: view.pageY,
-      width: view.clientWidth,
-      height: view.clientHeight,
-      scale: 1,
-    },
-  });
-
+  const taken = await browserCdp(tag, 'Page.captureScreenshot', { format: 'jpeg', quality: BROWSER_CDP_SHOT_QUALITY });
   const data = browserCdpShotData.safeParse(taken.value).data;
   const page = browserCdpShotAbout.safeParse(about.value).data;
 
@@ -283,6 +215,10 @@ async function browserCdpAct(tag: BrowserTypes.BrowserTag, input: BrowserAction)
 
   let error: string | null = `Miolo cannot ${input.action} through input.`;
 
+  if (input.action === 'click' || input.action === 'type' || input.action === 'press') {
+    await browserCdpDrawn(tag);
+  }
+
   if (input.action === 'press') {
     error = await browserCdpKey(tag, input.key);
   }
@@ -294,45 +230,10 @@ async function browserCdpAct(tag: BrowserTypes.BrowserTag, input: BrowserAction)
   return error ? { result: null, error } : { result: { done: true }, error: null };
 }
 
-export function browserCdpRelease(tag: BrowserTypes.BrowserTag) {
-  if (browserCdpSized.delete(tag)) {
-    void browserCdp(tag, 'Emulation.clearDeviceMetricsOverride');
-  }
-}
+export async function browserCdpRun(tag: BrowserTypes.BrowserTag, input: BrowserAction): Promise<BrowserTypes.BrowserOutcome> {
+  const { error } = await browserCdpEvaluate(tag, BROWSER_CDP_FRAME);
 
-async function browserCdpSize(tag: BrowserTypes.BrowserTag, isVisible: boolean): Promise<string | null> {
-  if (isVisible) {
-    browserCdpRelease(tag);
-
-    return null;
-  }
-
-  if (!browserCdpSized.has(tag)) {
-    const sized = await browserCdp(tag, 'Emulation.setDeviceMetricsOverride', BROWSER_CDP_VIEWPORT);
-
-    if (sized.error) {
-      return sized.error;
-    }
-
-    browserCdpSized.add(tag);
-  }
-
-  return (await browserCdpEvaluate(tag, BROWSER_CDP_FRAME)).error;
-}
-
-export async function browserCdpRun(tag: BrowserTypes.BrowserTag, input: BrowserAction, isVisible: boolean): Promise<BrowserTypes.BrowserOutcome | null> {
-  if (browserCdpState.isMissing) {
-    return null;
-  }
-
-  const sizeError = await browserCdpSize(tag, isVisible);
-  const outcome = sizeError ? { result: null, error: sizeError } : await browserCdpAct(tag, input);
-
-  if (outcome.error === BROWSER_CDP_UNAVAILABLE) {
-    browserCdpState.isMissing = true;
-  }
-
-  return outcome.error === BROWSER_CDP_UNAVAILABLE || outcome.error === BROWSER_CDP_NOT_CEF ? null : outcome;
+  return error ? { result: null, error } : browserCdpAct(tag, input);
 }
 
 export function browserCdpQueue(tag: BrowserTypes.BrowserTag, run: () => Promise<BrowserTypes.BrowserOutcome>): Promise<BrowserTypes.BrowserOutcome> {

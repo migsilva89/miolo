@@ -13,7 +13,7 @@ No fix before the cause is proven.
 2. **Shrink.** Remove everything that is not needed to fail: the smallest command, config or module
    that still breaks.
 3. **Trace.** Follow the value from where it is right to where it is wrong: service, core, module
-   part, window. Read library source (pi, Electrobun, Bun) when the bug crosses into it; do not assume
+   part, window. Read library source (pi, Electron, Bun) when the bug crosses into it; do not assume
    its behaviour. Check `git log -p` on the lines involved.
 4. **Name the cause** in one sentence: the invariant that should hold, the line that breaks it, and why.
 5. **Prove it.** A small script or command that fails because of that line and passes once it

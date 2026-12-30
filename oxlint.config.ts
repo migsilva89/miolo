@@ -13,5 +13,5 @@ export default {
       'apps/web': { tailwind: false, shadcn: false },
     },
   }),
-  ignorePatterns: ['references/**', '.agents/**', '.claude/**', '**/.hutch/**', '**/build/**', '**/.cottontail-tmp/**', 'packages/ui/src/components/arc/**', 'apps/web/src/components/brain/hub/**'],
+  ignorePatterns: ['references/**', '.agents/**', '.claude/**', '**/build/**', 'packages/ui/src/components/arc/**', 'apps/web/src/components/brain/hub/**'],
 };

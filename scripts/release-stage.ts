@@ -1,6 +1,6 @@
 // The part of a release both systems share: the service bundled into one file, with the page, the official modules
 // and their builds, the bots' core skills and the packages it loads from disk at run time beside it, staged in the
-// window's build folder for electrobun.config.ts to copy into the app.
+// window's build folder for apps/window/scripts/window-pack.ts to copy into the app.
 // It runs on the system the release is for, so the native packages it copies are that system's.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -14,10 +14,8 @@ export const ROOT = join(import.meta.dir, '..');
 
 export const WINDOW = join(ROOT, 'apps', 'window');
 
-// Inside the window's build folder, which every check ignores; electrobun.config.ts copies it into the app.
-export const STAGE_NAME = join('build', 'release-service');
-
-export const STAGE = join(WINDOW, STAGE_NAME);
+// Inside the window's build folder, which every check ignores.
+export const STAGE = join(WINDOW, 'build', 'release-service');
 
 const STAGE_MODULES = join(STAGE, 'node_modules');
 

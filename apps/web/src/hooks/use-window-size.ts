@@ -17,7 +17,7 @@ export function useWindowSize(kind: string, isOpen: boolean) {
   const size = isOpen ? sizes[kind] ?? null : null;
 
   const onGripDown = (event: ReactPointerEvent<HTMLElement>) => {
-    const frame = event.currentTarget.closest<HTMLElement>('[role="dialog"]');
+    const frame = event.currentTarget.closest<HTMLElement>('[role="dialog"]') ?? document.getElementById(event.currentTarget.dataset.frame ?? '');
 
     if (!frame) {
       return;

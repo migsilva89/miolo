@@ -1,11 +1,9 @@
-import { browserZoomKeyMessage, browserZoomSaved } from '../../types/browser.types';
-import { browserSendScript } from './browser-send.utils';
-import { BROWSER_ZOOM_AFTER_MS, BROWSER_ZOOM_DEFAULT, BROWSER_ZOOM_KEYS, BROWSER_ZOOM_STEPS } from './browser.constants';
+import { browserZoomSaved } from '../../types/browser.types';
+import { browserReadyDo } from './browser-ready.utils';
+import { BROWSER_ZOOM_DEFAULT, BROWSER_ZOOM_STEPS } from './browser.constants';
 import type * as BrowserTypes from '../../types/browser.types';
 
 const browserZoomTags = new Map<string, Set<BrowserTypes.BrowserTag>>();
-
-const browserZoomHeld = new WeakMap<BrowserTypes.BrowserTag, number>();
 
 const browserZoomListeners = new Set<(instanceId: string) => void>();
 
@@ -19,31 +17,6 @@ export function browserZoomOf(instanceId: string): number {
   return saved !== undefined && BROWSER_ZOOM_STEPS.includes(saved) ? saved : BROWSER_ZOOM_DEFAULT;
 }
 
-function browserZoomScript(tag: BrowserTypes.BrowserTag, percent: number): string {
-  const zoom = percent === 100 ? '' : String(percent / 100);
-
-  return `document.documentElement.style.zoom = '${zoom}';
-    if (!window.__mioloZoomKeys) {
-      window.__mioloZoomKeys = true;
-      addEventListener('keydown', (event) => {
-        if ((event.metaKey || event.ctrlKey) && ${JSON.stringify(BROWSER_ZOOM_KEYS)}.includes(event.key)) {
-          event.preventDefault();
-          ${browserSendScript(tag)}({ mioloZoomKey: event.key });
-        }
-      }, true);
-    }`;
-}
-
-function browserZoomApply(tag: BrowserTypes.BrowserTag, instanceId: string) {
-  const browserZoomRun = () => tag.executeJavascript(browserZoomScript(tag, browserZoomHeld.get(tag) ?? browserZoomOf(instanceId)));
-
-  browserZoomRun();
-
-  for (const wait of BROWSER_ZOOM_AFTER_MS) {
-    setTimeout(browserZoomRun, wait);
-  }
-}
-
 export function browserZoomStep(percent: number, by: number): number {
   const index = BROWSER_ZOOM_STEPS.indexOf(percent);
   const from = index === -1 ? BROWSER_ZOOM_STEPS.indexOf(BROWSER_ZOOM_DEFAULT) : index;
@@ -55,7 +28,7 @@ export function browserZoomSet(instanceId: string, percent: number) {
   localStorage.setItem(browserZoomKey(instanceId), String(percent));
 
   for (const tag of browserZoomTags.get(instanceId) ?? []) {
-    browserZoomApply(tag, instanceId);
+    browserReadyDo(tag, () => tag.setZoomFactor(percent / 100));
   }
 
   for (const listener of browserZoomListeners) {
@@ -68,34 +41,13 @@ export function browserZoomPress(instanceId: string, key: string) {
 }
 
 export function browserZoomTrack(tag: BrowserTypes.BrowserTag, instanceId: string) {
-  const tags = browserZoomTags.get(instanceId) ?? new Set();
-
-  tags.add(tag);
-  browserZoomTags.set(instanceId, tags);
-  tag.on('did-commit-navigation', () => browserZoomApply(tag, instanceId));
-  tag.on('host-message', (event) => {
-    const key = browserZoomKeyMessage.safeParse(event.detail).data?.mioloZoomKey;
-
-    if (key && BROWSER_ZOOM_KEYS.includes(key)) {
-      browserZoomPress(instanceId, key);
-    }
-  });
+  browserZoomTags.set(instanceId, (browserZoomTags.get(instanceId) ?? new Set()).add(tag));
 }
 
 export function browserZoomUntrack(tag: BrowserTypes.BrowserTag) {
   for (const tags of browserZoomTags.values()) {
     tags.delete(tag);
   }
-}
-
-export function browserZoomHold(tag: BrowserTypes.BrowserTag, instanceId: string, percent: number | null) {
-  if (percent === null) {
-    browserZoomHeld.delete(tag);
-  } else {
-    browserZoomHeld.set(tag, percent);
-  }
-
-  browserZoomApply(tag, instanceId);
 }
 
 export function browserZoomForget(instanceId: string) {

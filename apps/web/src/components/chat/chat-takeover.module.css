@@ -2,3 +2,4 @@
 .host { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 .hostName { color: var(--foreground); font-weight: 600; }
 .hint { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
+.problem { margin: 0; color: var(--danger); font-size: var(--text-xs); }

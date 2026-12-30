@@ -1,4 +1,4 @@
-# Checks Miolo on Windows: the core runs, and an Electrobun window opens and talks to Bun.
+# Checks Miolo on Windows: the core runs, and the window opens and starts the service.
 # Run by hand (Actions → windows-check → Run workflow), for example before a release: Windows minutes cost double,
 # and running on every push used up the account's monthly allowance. Pull requests are checked locally with the gate.
 name: windows-check
@@ -18,9 +18,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - name: Prepare the window's Electrobun SDK
-        working-directory: apps/window
-        run: bunx electrobun prepare
       - run: bun run check
       - run: bun run lint
       - run: bun run lint:dead
@@ -37,16 +34,13 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - name: Prepare the window's Electrobun SDK
-        working-directory: apps/window
-        run: bunx electrobun prepare
       - name: Open the window, let it start the service, and photograph it
         working-directory: apps/window
         shell: pwsh
         run: |
           $env:MIOLO_DATA_DIR = Join-Path $env:RUNNER_TEMP 'miolo'
           $lock = Join-Path $env:MIOLO_DATA_DIR 'service.json'
-          $window = Start-Process -FilePath bunx -ArgumentList 'electrobun','dev' -RedirectStandardOutput window.log -RedirectStandardError window-err.log -PassThru -NoNewWindow
+          $window = Start-Process -FilePath bun -ArgumentList 'run','dev' -RedirectStandardOutput window.log -RedirectStandardError window-err.log -PassThru -NoNewWindow
           for ($i = 0; $i -lt 120 -and -not (Test-Path $lock); $i++) { Start-Sleep -Seconds 2 }
           if (-not (Test-Path $lock)) { Get-Content window.log, window-err.log -ErrorAction SilentlyContinue; throw 'The window did not start the service' }
           Start-Sleep -Seconds 15

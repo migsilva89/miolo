@@ -26,9 +26,6 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - name: Prepare the window's Electrobun SDK
-        working-directory: apps/window
-        run: bunx electrobun prepare
       - run: bun run release:build:windows
         env:
           MIOLO_MICROSOFT_CLIENT_ID: ${{ vars.MIOLO_MICROSOFT_CLIENT_ID }}

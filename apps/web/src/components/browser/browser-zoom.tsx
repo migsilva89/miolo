@@ -1,6 +1,7 @@
 import { Tooltip } from '@miolo/ui';
 import { Minus, Plus, ZoomOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import styles from './browser-zoom.module.css';
 import { browserZoomOf, browserZoomSet, browserZoomStep, browserZoomWatch } from './browser-zoom.utils';
 import { BROWSER_ZOOM_TOAST_MS } from './browser.constants';
@@ -89,5 +90,5 @@ export function BrowserZoomToast({ instanceId }: BrowserZoomToastProps) {
     return null;
   }
 
-  return <div className={styles.toast} data-browser-mask="">Zoom {shown}%</div>;
+  return createPortal(<div className={styles.toast}>Zoom {shown}%</div>, document.body);
 }

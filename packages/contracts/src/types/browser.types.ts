@@ -1,18 +1,14 @@
 import { z } from 'zod';
+import { loginOffer } from './login.types';
 
 export const BROWSER_PARTITION_PREFIX = 'persist:miolo-';
 
 export const browserClearMessage = z.object({ browserClear: z.string().regex(/^persist:miolo-(_home|[a-z0-9][a-z0-9-]*)$/u) });
 
-export const browserClosingMessage = z.object({ browserClosing: z.literal(true) });
-
-export const BROWSER_CDP_EVENT = 'miolo-browser-cdp';
-
 export const BROWSER_LINK_EVENT = 'miolo-browser-link';
 
 export const browserCdpMessage = z.object({
   browserCdp: z.object({
-    id: z.string(),
     webviewId: z.number().int().positive(),
     method: z.string().regex(/^(Runtime|Input|DOM|Page|Emulation)\.[A-Za-z]+$/u),
     params: z.record(z.string(), z.unknown()).default({}),
@@ -20,9 +16,32 @@ export const browserCdpMessage = z.object({
 });
 
 export const browserCdpAnswer = z.object({
-  id: z.string(),
   result: z.unknown().nullable(),
   error: z.string().nullable(),
+});
+
+export const BROWSER_TAB_EVENT = 'miolo-browser-tab';
+
+export const browserTabEvent = z.object({
+  webviewId: z.number().int().positive(),
+  tab: z.discriminatedUnion('do', [
+    z.object({ do: z.literal('open'), url: z.string() }),
+    z.object({
+      do: z.literal('key'),
+      type: z.enum(['keydown', 'keyup']),
+      key: z.string().max(32),
+      metaKey: z.boolean(),
+      ctrlKey: z.boolean(),
+      shiftKey: z.boolean(),
+      altKey: z.boolean(),
+    }),
+    z.object({
+      do: z.literal('download'),
+      state: z.enum(['saving', 'saved', 'failed']),
+      name: z.string(),
+    }),
+    z.object({ do: z.literal('login'), offer: loginOffer.nullable() }),
+  ]),
 });
 
 export const browserAction = z.discriminatedUnion('action', [
@@ -98,17 +117,7 @@ export const browserAnswer = z.object({
   error: z.string().nullable(),
 });
 
-export const browserScriptMessage = z.object({
-  mioloJob: z.string(),
-  result: browserResult.nullable(),
-  error: z.string().nullable(),
-});
-
 export const browserChangeResult = z.object({ ok: z.literal(true) });
-
-export const BROWSER_DO_EVENT = 'miolo-browser-do';
-
-const browserDoAddress = z.string().regex(/^https?:/iu);
 
 const browserMenuAction = z.object({ label: z.string().min(1), action: z.string().min(1) });
 
@@ -120,41 +129,20 @@ export const browserMenuItem = z.union([
 
 export const browserDoMessage = z.object({
   browserDo: z.discriminatedUnion('do', [
-    z.object({
-      do: z.literal('menu'),
-      id: z.string(),
-      items: z.array(browserMenuItem).min(1),
-    }),
-    z.object({
-      do: z.literal('copyText'),
-      id: z.string(),
-      text: z.string(),
-    }),
-    z.object({ do: z.literal('readText'), id: z.string() }),
-    z.object({
-      do: z.literal('saveImage'),
-      id: z.string(),
-      url: browserDoAddress,
-    }),
-    z.object({
-      do: z.literal('fetchImage'),
-      id: z.string(),
-      url: browserDoAddress,
-    }),
+    z.object({ do: z.literal('menu'), items: z.array(browserMenuItem).min(1) }),
+    z.object({ do: z.literal('copyText'), text: z.string() }),
     z.object({
       do: z.literal('copyImage'),
-      id: z.string(),
-      png: z.string().min(1),
+      webviewId: z.number().int().positive(),
+      x: z.number().int(),
+      y: z.number().int(),
     }),
   ]),
 });
 
-export const browserDoAnswer = z.object({ id: z.string(), value: z.string().nullable() });
-
-export type BrowserClearMessage = z.infer<typeof browserClearMessage>;
-export type BrowserClosingMessage = z.infer<typeof browserClosingMessage>;
 export type BrowserCdpMessage = z.infer<typeof browserCdpMessage>;
 export type BrowserCdpAnswer = z.infer<typeof browserCdpAnswer>;
+export type BrowserTabEvent = z.infer<typeof browserTabEvent>;
 export type BrowserAction = z.infer<typeof browserAction>;
 export type BrowserJob = z.infer<typeof browserJob>;
 export type BrowserElement = z.infer<typeof browserElement>;
@@ -164,4 +152,3 @@ export type BrowserResult = z.infer<typeof browserResult>;
 export type BrowserAnswer = z.infer<typeof browserAnswer>;
 export type BrowserMenuItem = z.infer<typeof browserMenuItem>;
 export type BrowserDoMessage = z.infer<typeof browserDoMessage>;
-export type BrowserDoAnswer = z.infer<typeof browserDoAnswer>;

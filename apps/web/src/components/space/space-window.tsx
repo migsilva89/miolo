@@ -1,5 +1,6 @@
 import { Dialog, DialogContent } from '@miolo/ui';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useOpenTodos } from '../../hooks/use-open-todos';
 import { useWindowSize } from '../../hooks/use-window-size';
 import { rpc } from '../../services/rpc/rpc.client';
@@ -27,7 +28,7 @@ import { SpaceSettings } from './space-settings';
 import { SpaceSpaces } from './space-spaces';
 import { SpaceSplit } from './space-split';
 import styles from './space-window.module.css';
-import { spaceAskOther, spaceAskOwn, spaceChatSpaces, spaceTabClose, spaceTabOf, spaceTabOpen, spaceTabPane, spaceTabsOpen, spaceWindowBots, spaceWindowKind, spaceWindowPaneClose } from './space.utils';
+import { spaceAskOther, spaceAskOwn, spaceChatSpaces, spaceTabClose, spaceTabOf, spaceTabOpen, spaceTabPane, spaceTabsOpen, spaceWindowBots, spaceWindowFocus, spaceWindowKind, spaceWindowPaneClose } from './space.utils';
 import type { SpacePane, SpaceTab, SpaceView } from '../../types/space.types';
 import type { InstanceSummary } from '@miolo/contracts';
 import type { ViewAskOptions } from '@miolo/module-kit';
@@ -376,7 +377,8 @@ export function SpaceWindow({ instance, instances, view, nav, onView, onChanged 
             onTerminal={() => set({ isTerminal: !isTerminalShown })}
           />
         )}
-        overlayClassName={frame.backdrop}
+        id="space-window"
+        overlayClassName={`${frame.backdrop} ${styles.backdrop}`}
         style={sizeStyle}
         title={isLoose && bot ? bot.name : space.label}
         onEscapeKeyDown={(event) => {
@@ -387,14 +389,7 @@ export function SpaceWindow({ instance, instances, view, nav, onView, onChanged 
             set(pane ? { pane: null, isChatHidden: false } : { isTerminal: false });
           }
         }}
-        onOpenAutoFocus={(event) => {
-          const content = event.currentTarget;
-
-          if (content instanceof HTMLElement) {
-            event.preventDefault();
-            (content.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]') ?? content).focus();
-          }
-        }}
+        onOpenAutoFocus={spaceWindowFocus}
       >
         <SpaceSplit
           chat={chat}
@@ -421,13 +416,14 @@ export function SpaceWindow({ instance, instances, view, nav, onView, onChanged 
           key={browserKey(space.id, current.botId)}
           onExpand={openBrowserTab}
         />
-        {current.isExpanded ? null : (
+        {current.isExpanded ? null : createPortal(
           <span
-            data-browser-mask
             aria-hidden="true"
-            className={frame.grip}
+            className={`${frame.grip} ${styles.grip}`}
+            data-frame="space-window"
             onPointerDown={onGripDown}
-          />
+          />,
+          document.body,
         )}
       </DialogContent>
     </Dialog>

@@ -13,7 +13,7 @@ with `miolo-root-cause` before going on.
 - **Bun** at the version in `package.json` (`packageManager`).
   macOS: `curl -fsSL https://bun.sh/install | bash`. Windows (PowerShell): `powershell -c "irm bun.sh/install.ps1 | iex"`.
 - **Git**, and **gh** logged in to the account of the person doing the work (only for pull requests).
-- Windows only: the WebView2 runtime (Windows 11 ships it), and Developer Mode on (Settings → System →
+- Windows only: Developer Mode on (Settings → System →
   For developers) so `agents:sync` can create symbolic links; otherwise run the terminal as
   administrator once.
 
@@ -23,7 +23,6 @@ with `miolo-root-cause` before going on.
 git clone https://github.com/migsilva89/miolo.git && cd miolo
 bun install
 bun run agents:sync                        # links CLAUDE.md and .claude/skills to .agents/
-(cd apps/window && bunx electrobun prepare)  # downloads the window's Electrobun SDK, needed by `check`
 ```
 
 A contributor without push rights forks first and clones the fork.
@@ -40,10 +39,10 @@ bun run service:check  # starts the service in a temporary folder, lists the hel
 ## 4. Open the window
 
 ```sh
-cd apps/window && bunx electrobun dev
+cd apps/window && bun run dev
 ```
 
-It starts the service if none is running, and the home screen shows the `hello` card around the brain.
+The first time it downloads Electron. It starts the service if none is running, and the home screen shows the `hello` card around the brain.
 To try things without touching this computer's real data, start it with `MIOLO_DATA_DIR` set to an
 empty folder (PowerShell: `$env:MIOLO_DATA_DIR = "..."`).
 

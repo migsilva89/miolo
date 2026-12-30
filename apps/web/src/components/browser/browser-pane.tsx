@@ -9,8 +9,11 @@ import { BrowserBookmarks } from './browser-bookmarks';
 import { BrowserDownloadBadge } from './browser-download';
 import { BrowserFind } from './browser-find';
 import { browserFindOpen } from './browser-find.utils';
+import { BrowserLogin } from './browser-login';
 import { browserMenuAskSet } from './browser-menu.utils';
 import styles from './browser-pane.module.css';
+import { browserReady, browserReadyDo } from './browser-ready.utils';
+import { BrowserTabIcon } from './browser-tab-icon';
 import { BrowserZoomBadge, BrowserZoomRow, BrowserZoomToast } from './browser-zoom';
 import { browserActive, browserCloseTab, browserDriver, browserEntry, browserHide, browserIsAvailable, browserNewTab, browserOpen, browserSelectTab, browserShow, browserTakeOver } from './browser.utils';
 import type { Bookmark, BotSummary } from '@miolo/contracts';
@@ -113,6 +116,7 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
   // SAFETY: React passes the custom property --bot through style; CSSProperties only lacks its name.
   const botInk = (bot: BotSummary | null) => (bot ? { '--bot': COLOR_BY_ID.get(bot.face.color)?.hex } as CSSProperties : undefined);
   const newPage = () => void rpc.system.info().then((info) => browserNewTab(browserId, info.browserHome), () => browserNewTab(browserId, ''));
+  const canGo = browserReady(tag) ? { back: tag.canGoBack(), forward: tag.canGoForward() } : { back: false, forward: false };
   const starred = bookmarks?.find((item) => item.address === address) ?? null;
 
   const bookmarkChange = async (change: () => Promise<void>) => {
@@ -168,7 +172,7 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
                       mood={browserDriver(tab) ? 'thinking' : 'resting'}
                       size={16}
                     />
-                  ) : <Globe size={13} />}
+                  ) : <BrowserTabIcon icon={tab.icon} isLoading={tab.isLoading} />}
                   <span className={styles.tabName}>{tab.title || browserAddressHost(tab.address)}</span>
                 </button>
                 <button
@@ -241,6 +245,7 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
           <button
             aria-label="Back"
             className={styles.tool}
+            disabled={!canGo.back}
             type="button"
             onClick={() => tag.goBack()}
           ><ArrowLeft size={15} /></button>
@@ -249,17 +254,18 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
           <button
             aria-label="Forward"
             className={styles.tool}
+            disabled={!canGo.forward}
             type="button"
             onClick={() => tag.goForward()}
           ><ArrowRight size={15} /></button>
         </Tooltip>
-        <Tooltip content="Reload" side="top">
+        <Tooltip content={active.isLoading ? 'Stop' : 'Reload'} side="top">
           <button
-            aria-label="Reload"
+            aria-label={active.isLoading ? 'Stop' : 'Reload'}
             className={styles.tool}
             type="button"
-            onClick={() => tag.reload()}
-          ><RotateCw size={14} /></button>
+            onClick={() => browserReadyDo(tag, () => (active.isLoading ? tag.stop() : tag.reload()))}
+          >{active.isLoading ? <X size={15} /> : <RotateCw size={14} />}</button>
         </Tooltip>
         <span className={styles.addressBox}>
           <input
@@ -361,11 +367,25 @@ export function BrowserPane({ instanceId, browserId = instanceId, bots = [], end
           >Take over</button>
         </div>
       ) : null}
+      {driver ? null : <BrowserLogin tab={active} />}
       <BrowserFind browserId={browserId} tab={active} />
       <div
         className={styles.page}
         ref={slot}
-      />
+      >
+        {active.problem ? (
+          <div className={styles.problem} role="alert">
+            <h3>This page did not open</h3>
+            <p>{active.problem}</p>
+            <p>Check the address and your internet connection.</p>
+            <button
+              className={styles.retry}
+              type="button"
+              onClick={() => browserOpen(browserId, address)}
+            >Try again</button>
+          </div>
+        ) : null}
+      </div>
       <BrowserZoomToast instanceId={browserId} />
     </div>
   );

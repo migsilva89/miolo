@@ -22,6 +22,9 @@ const DEV_STOP_POLL_MS = 200;
 
 const DEV_STOP_PROGRAMS = new Set(['bun', 'bun.exe']);
 
+// The window of a checkout runs on the Electron its packages brought.
+const DEV_STOP_ELECTRON = '/node_modules/electron/dist/';
+
 const devStopWindows = z.array(z.object({
   ProcessId: z.number(),
   ParentProcessId: z.number(),
@@ -149,9 +152,19 @@ async function devStopWait(pids: number[], deadline: number): Promise<number[]> 
 const all = DEV_STOP_WINDOWS ? devStopWindowsList() : devStopUnix();
 const kept = devStopAncestors(all);
 
-const found = all.filter((entry) => !kept.has(entry.pid) && !entry.program.replaceAll('\\', '/').includes('.app/')
-  && (DEV_STOP_PROGRAMS.has(basename(entry.program.replaceAll('\\', '/'))) || (devStopInside(entry.program) && !entry.program.includes('node_modules')))
-  && (devStopMentions(entry.command) || (entry.cwd !== null && devStopInside(entry.cwd))));
+function devStopIsOurs({ program, command, cwd }: DevProcess): boolean {
+  const path = program.replaceAll('\\', '/');
+
+  if (path.includes(DEV_STOP_ELECTRON)) {
+    return devStopInside(devStopReal(program));
+  }
+
+  return !path.includes('.app/')
+    && (DEV_STOP_PROGRAMS.has(basename(path)) || (devStopInside(program) && !program.includes('node_modules')))
+    && (devStopMentions(command) || (cwd !== null && devStopInside(cwd)));
+}
+
+const found = all.filter((entry) => !kept.has(entry.pid) && devStopIsOurs(entry));
 
 for (const entry of found) {
   try {

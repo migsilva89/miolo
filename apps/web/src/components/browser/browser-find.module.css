@@ -1,8 +1,8 @@
-.spot { position: relative; height: 0; flex-shrink: 0; }
-.bar { position: absolute; top: var(--space-2); right: var(--space-3); z-index: 2; display: flex; align-items: center; gap: 2px; width: 300px; height: 38px; padding: 0 4px 0 var(--space-3); border: 1px solid var(--border); border-radius: 10px;
-  background: var(--surface-raised); box-shadow: var(--shadow-floating); animation: findIn var(--duration-fast) var(--ease-standard); }
+/* A row of its own above the page: the page is a layer in front of the space window, so nothing here can float over it. */
+.bar { display: flex; flex-shrink: 0; align-items: center; gap: 2px; height: 40px; padding: 0 var(--space-2) 0 var(--space-4); border-bottom: 1px solid var(--border-subtle); animation: findIn var(--duration-fast) var(--ease-standard); }
 .field { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); outline: none; }
 .field::placeholder { color: var(--text-secondary); }
+.count { flex-shrink: 0; padding: 0 var(--space-2); color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .step { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .step:hover:not(:disabled) { color: var(--foreground); background: color-mix(in oklab, var(--surface-muted) 60%, transparent); }

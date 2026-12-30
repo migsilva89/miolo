@@ -33,7 +33,6 @@ export function SpaceSplit({ rail, chat, pane, terminal, corner, isTerminalFull,
       ) : null}
       {chat && (pane || terminal) ? (
         <button
-          data-browser-mask
           data-side
           aria-label={`Resize the side pane (${width ?? 'half'} of at least ${min} pixels; arrow keys move it)`}
           className={styles.handle}

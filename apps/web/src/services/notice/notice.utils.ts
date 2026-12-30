@@ -46,7 +46,14 @@ export function noticePrefsSet(prefs: SystemNotices) {
 }
 
 function noticeSend(title: string, body: string, isSilent: boolean, open?: NoticeOpen) {
-  window.__electrobunSendToHost?.({ notice: { title, body, silent: isSilent, open } });
+  void window.mioloWindow?.tell({
+    notice: {
+      title,
+      body,
+      silent: isSilent,
+      open,
+    },
+  }).catch(() => undefined);
 
   if (!isSilent && document.hasFocus()) {
     noticeChime();

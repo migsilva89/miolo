@@ -1,16 +1,20 @@
+import { windowOldFeed } from '@miolo/window/scripts/window-old';
+import { WINDOW_ARTIFACTS, windowPack } from '@miolo/window/scripts/window-pack';
 // Builds the macOS Miolo.app from the staged service (release-stage.ts). It is signed with the Developer ID found in the
 // keychain, notarised with the notarytool profile named in MIOLO_NOTARY_PROFILE, stapled, and checked as a stranger's
 // Mac would.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { z } from 'zod';
-import { releaseFail, releaseRun, releaseStage, releaseStep, ROOT, STAGE_NAME, WINDOW } from './release-stage';
+import { releaseFail, releaseManifest, releaseRun, releaseStage, releaseStep, ROOT, STAGE, WINDOW } from './release-stage';
 
 const releaseNotarised = z.object({ id: z.string(), status: z.string() });
 
 const NOTARY_PROFILE = 'MIOLO_NOTARY_PROFILE';
+
+const RELEASE_ZIP = 'Miolo-mac-arm64.zip';
 
 // Only names leave the keychain: the certificate's and the notary profile's. Neither secret is read here.
 function releaseIdentity(): { name: string; team: string } {
@@ -46,26 +50,32 @@ function releaseSubmit(upload: string, profile: string): void {
   }
 }
 
-// The app people open is Electrobun's self-extracting wrapper; on first open it unpacks the real app from a .tar.zst
-// in place. Apple does not look inside that archive, so the real app is notarised on its own (it cannot be stapled
-// inside the archive; a copy unpacked on a Mac is not quarantined, and Gatekeeper finds its ticket online).
-function releaseNotariseInner(archive: string, profile: string): void {
-  const dir = mkdtempSync(join(tmpdir(), 'miolo-inner-'));
-
-  try {
-    releaseRun('tar', ['-xf', archive, '-C', dir]);
-    releaseRun('ditto', ['-c', '-k', '--keepParent', join(dir, 'Miolo.app'), join(dir, 'Miolo.zip')]);
-    releaseSubmit(join(dir, 'Miolo.zip'), profile);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
 // Apple's answer is stapled to the file itself, so it opens on a Mac with no network too.
 function releaseNotarise(upload: string, stapled: string, profile: string): void {
   releaseSubmit(upload, profile);
   releaseRun('xcrun', ['stapler', 'staple', stapled]);
   releaseRun('xcrun', ['stapler', 'validate', stapled]);
+}
+
+// What electron-updater reads: the stapled app in a zip, and a small file with its checksum.
+async function releaseFeed(app: string, version: string): Promise<void> {
+  const zip = join(WINDOW_ARTIFACTS, RELEASE_ZIP);
+
+  releaseRun('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, zip]);
+
+  const hash = new Bun.CryptoHasher('sha512').update(await Bun.file(zip).bytes()).digest('base64');
+
+  writeFileSync(join(WINDOW_ARTIFACTS, 'latest-mac.yml'), [
+    `version: ${version}`,
+    'files:',
+    `  - url: ${RELEASE_ZIP}`,
+    `    sha512: ${hash}`,
+    `    size: ${statSync(zip).size}`,
+    `path: ${RELEASE_ZIP}`,
+    `sha512: ${hash}`,
+    `releaseDate: '${new Date().toISOString()}'`,
+    '',
+  ].join('\n'));
 }
 
 // The image people download: the stapled app and a link to Applications, signed itself.
@@ -116,34 +126,22 @@ console.log(`Signing as ${identity.name}; notarising with the "${notaryProfile}"
 
 const size = await releaseStage();
 
-releaseStep('Building the app');
+releaseStep('Building and signing the app');
 
-const built = spawnSync(process.execPath, ['run', 'build', '--env=stable'], {
-  cwd: WINDOW,
-  env: {
-    ...process.env,
-    MIOLO_RELEASE_SERVICE: STAGE_NAME,
-    ELECTROBUN_DEVELOPER_ID: identity.name,
-    ELECTROBUN_TEAMID: identity.team,
-  },
-  stdio: 'inherit',
-});
-
-if (built.status !== 0) {
-  releaseFail('electrobun build failed');
-}
-
-const app = join(WINDOW, 'build', 'stable-macos-arm64', 'Miolo.app');
-const dmg = join(WINDOW, 'artifacts', 'Miolo.dmg');
+const packed = await windowPack({ service: STAGE, signer: identity.name.replace('Developer ID Application: ', '') });
+const { version } = releaseManifest(WINDOW);
+const app = join(packed, 'mac-arm64', 'Miolo.app');
+const dmg = join(WINDOW_ARTIFACTS, 'Miolo.dmg');
 const upload = join(mkdtempSync(join(tmpdir(), 'miolo-notary-')), 'Miolo.zip');
 
-releaseStep('Notarising the app the wrapper unpacks (Apple usually answers within minutes)');
-releaseNotariseInner(join(WINDOW, 'artifacts', 'stable-macos-arm64-Miolo.app.tar.zst'), notaryProfile);
-
-releaseStep('Notarising and stapling the app');
+releaseStep('Notarising and stapling the app (Apple usually answers within minutes)');
 releaseRun('ditto', ['-c', '-k', '--keepParent', app, upload]);
 releaseNotarise(upload, app, notaryProfile);
 rmSync(dirname(upload), { recursive: true, force: true });
+
+releaseStep('Making the update files, for this kind of app and for the one before it');
+await releaseFeed(app, version);
+await windowOldFeed(dirname(app), version, WINDOW_ARTIFACTS);
 
 releaseStep('Making, notarising and stapling the DMG');
 releaseImage(app, dmg, identity.name);

@@ -22,7 +22,7 @@ Miolo builds on other open-source projects; their licences are in `THIRD_PARTY_N
 ## Two programs
 
 ```
- window ── apps/window (Electrobun shell) + apps/web (the page it draws) ──┐
+ window ── apps/window (Electron shell) + apps/web (the page it draws) ────┐
    home: cards around the brain · space window: bot rail, chat, Board     │
  ──────────── oRPC over HTTP on 127.0.0.1, token + cookie ────────────────┘
  service ── apps/service (Bun), always running ─────────────────────────────
@@ -31,15 +31,16 @@ Miolo builds on other open-source projects; their licences are in `THIRD_PARTY_N
    enabled module instances
 ```
 
-- **The window** is an Electrobun shell (`apps/window`) that finds the service through its lock
-  file, starts it when it is not running, and opens its page. The page is `apps/web` (React, CSS
+- **The window** is an Electron shell (`apps/window`) that finds the service through its lock
+  file, starts it when it is not running with the Bun program shipped beside it, and opens its page. The page is `apps/web` (React, CSS
   modules); it only draws and sends actions.
 - **The service** (`apps/service`) does everything else and keeps running when the window is
   closed: reads data, runs bots and routines, keeps settings and secrets. Apart from the window
   finding and starting it, it is the only part that touches files, the network or a model: one
   process, a lock, oRPC.
 - **The connection.** At start the service bundles `apps/web` and serves it on
-  `127.0.0.1:<random port>`. It writes `service.json` in the data folder (pid, port, token) as its
+  `127.0.0.1`, on the port it had last time when that one is free: the page keeps its own small settings per
+  address. It writes `service.json` in the data folder (pid, port, token) as its
   lock. The window opens `/open?token=…`, which sets an httpOnly cookie; every oRPC call carries the
   token or that cookie. The contract between the two is `packages/contracts`.
 - **Start at login** is a toggle in Settings: a LaunchAgent plist on macOS (it takes effect at the
@@ -57,6 +58,15 @@ Miolo builds on other open-source projects; their licences are in `THIRD_PARTY_N
   A dot there means something for the owner (amber asks, white is an unread answer), and a click on it opens that conversation.
   A question or approval belongs to the conversation the bot works in, also a thread with another bot; the bot's other
   conversations, and the bot that asked for the work, only point at it.
+- **Browser**: each space has its own tabs and logins, beside the chat. A tab is an Electron `<webview>` in one fixed
+  layer of the page, under every menu and dialog, and is never moved in the document: moving it would reload it. The
+  window decides what a page may do (`window-browser.ts`): sign-in windows open for real, the camera, microphone and
+  location ask the owner site by site, downloads go to the Downloads folder. A bot's clicks, typing and pictures go
+  through Electron's debugger inside the window (`window-cdp.ts`); no debugging port is open.
+- **Saved passwords** belong to the window alone (`window-login*.ts`): encrypted with the system's key store in a file
+  of its own, never sent to the page, the service, a bot or a backup. One is filled only on the exact site it was
+  saved on and only just after a real click or key in Miolo. Before a bot touches a tab, what Miolo filled in is
+  emptied and a shown password is hidden.
 - **Mini chat**: a bot's face on the home opens a small chat below its card, without the space window.
 - **Welcome**: a first run, with no spaces, explains spaces, modules and bots, connects a model, and
   offers the Space Builder, a bot that sets up spaces in its chat; creating it opens that chat.
@@ -238,7 +248,7 @@ between them but module code. The illustrated version is `docs/miolo-memory.html
 
 ```
 miolo/
-  apps/window/         the Electrobun shell: finds or starts the service, opens its page
+  apps/window/         the Electron shell: finds or starts the service, opens its page
   apps/web/            the page the window draws (React, CSS modules)
   apps/service/        the service
   packages/core/       loader, instances, config, settings, secrets, cards, brain, sign-in, system, rpc
@@ -254,7 +264,7 @@ miolo/
 
 ## Plan
 
-1. **Hello window**: an Electrobun window talking to Bun, on macOS and Windows 11 x64. Done.
+1. **Hello window**: a window talking to Bun, on macOS and Windows 11 x64. Done.
 2. **Minimal core**: loader, instances, settings, cards, the service. Done on macOS; the window's
    drawing on Windows is still to be checked on a real PC.
 3. **First real module**: card, board, tools, a bot, a routine, a question. A GitHub module proved the
@@ -266,7 +276,9 @@ miolo/
 
 ## Decided
 
-- **Runtime: Electrobun + Bun**, TypeScript throughout.
+- **Runtime: Bun for the service, Electron for the window**, TypeScript throughout. Until 0.1.71 the window was
+  Electrobun; its browser could not save passwords or open sign-in windows, and covered Miolo's own
+  menus (`2026-12-30-electron-window.md`). `scripts/window-old.ts` packs the update that brings those copies across.
 - **Local connection: oRPC over HTTP on `127.0.0.1`** with a token made at each start, the same on
   macOS and Windows (2026-11-10). The service also serves the page; the window opens it with the token,
   which it keeps as a cookie.

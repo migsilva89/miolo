@@ -12,7 +12,7 @@ const ARTIFACTS = join(ROOT, 'apps', 'window', 'artifacts');
 
 const GATE = ['check', 'lint', 'lint:dead', 'lint:cycles', 'service:check'];
 
-const UPDATE_FILES = /^stable-macos-arm64-.+|\.patch$/u;
+const UPDATE_FILES = /^(?:stable-macos-arm64-.+|Miolo-mac-arm64\.zip|latest-mac\.yml)$/u;
 
 const [requested = '', ...flags] = process.argv.slice(2);
 const isPreflightSkipped = flags.includes('--skip-preflight');
@@ -106,7 +106,7 @@ releaseRun(process.execPath, ['run', 'release:build'], false);
 
 const files = readdirSync(ARTIFACTS).filter((name) => name === 'Miolo.dmg' || UPDATE_FILES.test(name));
 
-if (!files.includes('Miolo.dmg') || !files.includes('stable-macos-arm64-update.json')) {
+if (!['Miolo.dmg', 'latest-mac.yml', 'stable-macos-arm64-update.json'].every((name) => files.includes(name))) {
   releaseFail(`The build left no DMG or no update feed in ${ARTIFACTS}`);
 }
 
@@ -123,10 +123,10 @@ const notes = [
   changelog,
   UPDATE_NOTES_END,
   '',
-  `Miolo ${version} for Macs with Apple silicon and for Windows (x64).`,
+  `Miolo ${version} for Macs with Apple silicon (macOS 13 or newer) and for Windows 10 or newer (x64).`,
   '',
   '- **Mac:** download **Miolo.dmg**, open it and drag Miolo to Applications.',
-  '- **Windows:** download **win-x64-Miolo-Setup.zip**, extract it and open **Miolo-Setup.exe**. It is not signed yet: if Windows warns, choose "More info" → "Run anyway". It installs for your user only, with no admin password.',
+  '- **Windows:** download **Miolo-Setup.exe** and open it. It is not signed yet: if Windows warns, choose "More info" → "Run anyway". It installs for your user only, with no admin password.',
   '',
   'A copy already installed updates itself and offers a restart on its home bar. The other files are the update feeds; installed copies read them.',
 ].join('\n');

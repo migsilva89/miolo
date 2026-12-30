@@ -26,7 +26,7 @@ export function SettingsCopyOpen({ preview, onClose, onRestarting }: SettingsCop
     try {
       const { safetyCopy } = await rpc.backup.restore({ folder: preview.folder, phrase: preview.hasKeys && phrase ? phrase : null });
 
-      window.__electrobunSendToHost?.({ serviceRestart: true });
+      void window.mioloWindow?.tell({ serviceRestart: true }).catch(() => undefined);
       onRestarting(safetyCopy
         ? `Miolo is starting again with the copy. What was here is kept in ${safetyCopy}.`
         : 'Miolo is starting again with the copy.');

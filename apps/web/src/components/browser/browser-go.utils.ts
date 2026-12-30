@@ -1,24 +1,30 @@
-import { browserNavigationWait } from './browser-navigation.utils';
 import { browserScriptSettle } from './browser-script.utils';
-import { BROWSER_BOT_IDLE_MS } from './browser.constants';
+import { BROWSER_BOT_IDLE_MS, BROWSER_SCRIPT_TIMEOUT_MS } from './browser.constants';
 import type * as BrowserTypes from '../../types/browser.types';
 
-export function browserGoLoad(tab: BrowserTypes.BrowserTab, address: string): BrowserTypes.BrowserTab {
-  if (tab.tag.webviewId === null) {
-    tab.tag.removeAttribute('html');
-    tab.tag.setAttribute('src', address);
-  } else {
-    tab.tag.loadURL(address);
-  }
+function browserGoWait({ tag }: BrowserTypes.BrowserTab): Promise<void> {
+  return new Promise((resolve) => {
+    const browserGoDone = () => {
+      clearTimeout(timer);
+      tag.removeEventListener('did-stop-loading', browserGoDone);
+      resolve();
+    };
 
-  return tab;
+    const timer = setTimeout(browserGoDone, BROWSER_SCRIPT_TIMEOUT_MS);
+
+    tag.addEventListener('did-stop-loading', browserGoDone);
+  });
 }
 
 export async function browserGo(go: () => BrowserTypes.BrowserTab): Promise<BrowserTypes.BrowserOutcome> {
   const tab = go();
 
-  await browserNavigationWait(tab);
+  await browserGoWait(tab);
   await browserScriptSettle();
+
+  if (tab.problem) {
+    return { result: null, error: `${tab.problem} did not open. Check the address, or try again later.` };
+  }
 
   return { result: { address: tab.address, tab: tab.id }, error: null };
 }

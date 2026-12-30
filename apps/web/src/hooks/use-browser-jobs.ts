@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { browserIsAvailable, browserRun } from '../components/browser/browser.utils';
+import { browserRun } from '../components/browser/browser-run.utils';
+import { browserIsAvailable } from '../components/browser/browser.utils';
 import { rpc } from '../services/rpc/rpc.client';
 import type { BrowserJob } from '@miolo/contracts';
 

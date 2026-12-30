@@ -3,7 +3,7 @@ import type { DockMenuSpot, DockSeat } from '../../types/dock.types';
 import type * as ContractsTypes from '@miolo/contracts';
 
 export function dockSend(message: ContractsTypes.DockMessage) {
-  window.__electrobunSendToHost?.(message);
+  void window.mioloWindow?.tell(message).catch(() => undefined);
 }
 
 export function dockEvery(instances: ContractsTypes.InstanceSummary[], routines: ContractsTypes.Routine[]): DockSeat[] {

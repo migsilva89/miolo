@@ -3,6 +3,7 @@ import { lockActionClear } from './lock-action.clear';
 import { lockActionRelease } from './lock-action.release';
 import { lockActionWrite } from './lock-action.write';
 import { lockQueryFind } from './lock-query.find';
+import { lockQueryLastPort } from './lock-query.last-port';
 import { lockQueryStarting } from './lock-query.starting';
 import type * as LockTypes from '../../types/lock.types';
 
@@ -16,6 +17,7 @@ export function makeLockService(deps: LockTypes.LockServiceDeps) {
     },
     queries: {
       find: async () => lockQueryFind(deps),
+      lastPort: () => lockQueryLastPort(deps),
       isStarting: () => lockQueryStarting(deps),
     },
   };

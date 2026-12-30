@@ -1,4 +1,4 @@
-import { BACKUP_FOLDER_EVENT, backupFolderAnswer } from '@miolo/contracts';
+import { windowText } from '@miolo/contracts';
 import type { OutsideSetup } from '@miolo/contracts';
 
 const SETTINGS_KB = 1024;
@@ -16,25 +16,11 @@ export function settingsSize(size: number): string {
 }
 
 export function settingsCanPickFolder(): boolean {
-  return window.__electrobunSendToHost !== undefined;
+  return window.mioloWindow !== undefined;
 }
 
 export async function settingsPickFolder(): Promise<string | null> {
-  const id = crypto.randomUUID();
-
-  return new Promise((resolve) => {
-    const settingsHeard = (event: Event) => {
-      const answer = backupFolderAnswer.safeParse(event instanceof CustomEvent ? event.detail : null);
-
-      if (answer.success && answer.data.id === id) {
-        window.removeEventListener(BACKUP_FOLDER_EVENT, settingsHeard);
-        resolve(answer.data.path);
-      }
-    };
-
-    window.addEventListener(BACKUP_FOLDER_EVENT, settingsHeard);
-    window.__electrobunSendToHost?.({ folderAsk: { id } });
-  });
+  return windowText.parse(await window.mioloWindow?.tell({ folderAsk: true }).catch(() => null));
 }
 
 function settingsOutsideQuote(part: string): string {

@@ -5,8 +5,7 @@ import { browserAddressHost } from './browser-address.utils';
 import styles from './browser-float.module.css';
 import { browserFloatClamp, browserFloatClose, browserFloatStatus, browserFloatTab } from './browser-float.utils';
 import { browserWatch, browserWatchVersion } from './browser-watch.utils';
-import { browserZoomHold } from './browser-zoom.utils';
-import { BROWSER_FLOAT_MARGIN, BROWSER_FLOAT_TOP, BROWSER_FLOAT_ZOOM } from './browser.constants';
+import { BROWSER_FLOAT_MARGIN, BROWSER_FLOAT_TOP } from './browser.constants';
 import { browserDriver, browserFind, browserHide, browserShow } from './browser.utils';
 import type { BrowserFloatDrag, BrowserFloatSpot } from '../../types/browser.types';
 import type { BotSummary } from '@miolo/contracts';
@@ -31,18 +30,6 @@ export function BrowserFloat({ instanceId, bots, isPaneOpen, onExpand }: Browser
   const entry = isPaneOpen ? null : browserFind(instanceId);
   const tab = browserFloatTab(entry);
   const tabId = tab?.id ?? null;
-
-  useEffect(() => {
-    if (!tab) {
-      return undefined;
-    }
-
-    const { tag } = tab;
-
-    browserZoomHold(tag, instanceId, BROWSER_FLOAT_ZOOM);
-
-    return () => browserZoomHold(tag, instanceId, null);
-  }, [instanceId, tab]);
 
   useEffect(() => {
     const shown = slot.current;
@@ -150,7 +137,6 @@ export function BrowserFloat({ instanceId, bots, isPaneOpen, onExpand }: Browser
         </Tooltip>
       </div>
       <button
-        data-browser-passthrough
         aria-label={`Open ${host} in the Web pane`}
         className={styles.page}
         ref={slot}

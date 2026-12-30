@@ -1,4 +1,8 @@
-.window { --base-w: 88vw; --base-h: 88dvh; --min-w: 720px; --min-h: 520px; --gap: 64px;
+/* The space window sits under the browser's page (46, browser-tag.module.css); every other dialog, at 50, over it. */
+.backdrop.backdrop { z-index: 44; }
+/* The corner grip is drawn on the body, or the browser's page would cover it. */
+.grip.grip { position: fixed; position-anchor: --space-window; right: calc(anchor(right) + 2px); bottom: calc(anchor(bottom) + 2px); z-index: 47; pointer-events: auto; }
+.window { anchor-name: --space-window; z-index: 45; --base-w: 88vw; --base-h: 88dvh; --min-w: 720px; --min-h: 520px; --gap: 64px;
   /* A chat alone takes 64% of the screen; everything else (Board, settings) 88%. A size dragged by the owner is kept. */
   width: min(calc(100vw - var(--gap)), max(var(--min-w), var(--space-w, var(--base-w)))); height: min(calc(100dvh - var(--gap)), max(var(--min-h), var(--space-h, var(--base-h))));
   max-height: none; display: flex; flex-direction: column; overflow: hidden;
@@ -39,8 +43,8 @@
 /* A saved width shrinks with the window once the chat is at its minimum; the pane stops at 360 pixels. */
 .pane[data-sized] { flex: 0 1 var(--pane-w); }
 .paneOnly, .pane { overflow: hidden; }
-/* A 1px line with a clear 5px grab border each side, so the browser's native page can leave a hole for all of it (data-browser-mask). */
-.handle { position: relative; z-index: 1; flex-shrink: 0; box-sizing: content-box; width: 1px; margin: 0 -5px; padding: 0; border: 0 solid transparent; border-inline-width: 5px;
+/* A 1px line with a clear 10px grab border on the chat's side: the browser's page is a layer in front of the other side. */
+.handle { position: relative; z-index: 1; flex-shrink: 0; box-sizing: content-box; width: 1px; margin: 0 0 0 -10px; padding: 0; border: 0 solid transparent; border-left-width: 10px;
   background: var(--border-subtle); background-clip: padding-box; cursor: col-resize; outline: none; transition: background-color var(--duration-fast) var(--ease-standard); }
 .handle:hover, .handle:focus-visible, .handle:active { background-color: var(--border-strong); }
 .paneOnly { --window-side: var(--window); flex: 1; }

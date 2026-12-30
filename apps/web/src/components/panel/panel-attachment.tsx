@@ -20,7 +20,7 @@ export function PanelAttachment({ instanceId, botId, conversationId, attachment 
   const isText = isMarkdown || attachment.mediaType.startsWith('text/') || attachment.mediaType === 'application/json' || /\.(?:txt|csv|json|log)$/iu.test(attachment.name);
   const [isGone, setIsGone] = useState(false);
   const isMedia = /^(?:video|audio|image)\//u.test(attachment.mediaType);
-  const isWindow = window.__electrobunSendToHost !== undefined;
+  const isWindow = window.mioloWindow !== undefined;
 
   const address = panelAttachmentUrl({
     instanceId,

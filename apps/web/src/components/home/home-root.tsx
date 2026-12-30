@@ -14,7 +14,7 @@ import { useSpaceSwitch } from '../../hooks/use-space-switch';
 import { useWorkflowState } from '../../hooks/use-workflow-state';
 import { rpc } from '../../services/rpc/rpc.client';
 import { BrainCentre } from '../brain/brain-centre';
-import { browserForget, browserWarmUsed } from '../browser/browser.utils';
+import { browserForget } from '../browser/browser.utils';
 import { chatOpenUrl } from '../chat/chat.utils';
 import { fileLinkOf } from '../file/file.utils';
 import { NotesRoot } from '../notes/notes-root';
@@ -69,7 +69,6 @@ export function HomeRoot() {
     }
 
     browserForget(instances.map((instance) => instance.id));
-    browserWarmUsed();
   }, [instances]);
 
   useEffect(() => {

@@ -37,6 +37,15 @@ export function spaceWindowPaneClose(isLoose: boolean, isBotless: boolean, isCha
   return () => set(isChatShown ? { pane: null } : { pane: null, isChatHidden: false });
 }
 
+export function spaceWindowFocus(event: Event) {
+  const content = event.currentTarget;
+
+  if (content instanceof HTMLElement) {
+    event.preventDefault();
+    (content.querySelector<HTMLTextAreaElement>('textarea[aria-label="Message"]') ?? content).focus();
+  }
+}
+
 export function spaceWindowKind(space: InstanceSummary | null, view: SpaceTypes.SpaceView | null, instances: InstanceSummary[]) {
   if (!space || !view) {
     return 'wide';
