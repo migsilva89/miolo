@@ -2,6 +2,15 @@
 
 Changes people who use Miolo will notice, newest first.
 
+## Unreleased
+
+- **The browser no longer covers what you open.** A picture, a file or a dialog opened over a space with its browser
+  showing used to be cut by the page. The page now steps aside and comes back when you close it.
+- **A bot's small browser stays closed when you close it.** It used to come back as soon as the bot changed page. The
+  browser still opens beside the chat when the bot needs you on a page.
+- **Bots no longer see a password you typed.** Reading a page used to show a bot what was in a password field; now it
+  only says the field is filled in.
+
 ## 0.1.71
 
 - **One click from the dot to the bot.** In the sidebar, clicking a space with a dot opens the bot that needs you, in

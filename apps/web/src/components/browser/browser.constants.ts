@@ -71,6 +71,8 @@ export const BROWSER_MASKS = '[data-browser-mask-part]';
 
 export const BROWSER_MASK_TARGETS = '[data-radix-popper-content-wrapper]:has([data-state$="open"]), [data-browser-mask]';
 
+export const BROWSER_MASK_DIALOGS = '[role="dialog"][data-state="open"]:not([data-browser-mask]), [role="alertdialog"][data-state="open"]:not([data-browser-mask])';
+
 export const BROWSER_MASK_POPPER = '[data-radix-popper-content-wrapper]';
 
 export const BROWSER_MASK_ROW = 0.5;
